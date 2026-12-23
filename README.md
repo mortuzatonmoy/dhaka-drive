@@ -2,7 +2,7 @@
 
 A small original 3D browser driving game set in a fictional neighbourhood inspired by Old Dhaka. Five connected streets, procedural Bengali shopfronts, balconies, overhead wires, parked rickshaws, moving CNGs, a tea stall, and five exploration landmarks. All visual assets are generated in code. This is a stylized prototype, not a recreation of an actual Dhaka neighbourhood or GTA assets.
 
-[এখানে খেলো · Play now](https://mortuzatonmoy.github.io/dhaka-drive/) — opens directly in your browser. No login or installation required.
+[এখানে খেলো · Play now](https://mortuzatonmoy.github.io/dhaka-drive/) — starts the playable driving scene immediately. No login, installation, or separate Start button required.
 
 ## Play locally
 

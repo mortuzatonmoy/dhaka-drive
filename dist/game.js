@@ -171,7 +171,7 @@ function pause(value){if(!started)return;paused=value;clearKeys();$('pause-scree
 function reset(){car=freshCar();syncCar();updateCamera(1,true);toast('গাড়ি আবার রাস্তায়। চলো!');}
 function restart(){for(const p of landmarks){p.visited=false;p.group.visible=true;}distance=0;updateProgress();reset();pause(false);}
 function updateProgress(){const n=landmarks.filter(p=>p.visited).length;$('progress').textContent=bn(n)+' / ৫';$('progress-bar').style.width=(n*20)+'%';if(n===5){$('destination').textContent='পুরো পাড়া দেখা হলো। এবার ইচ্ছেমতো চালাও!';toast('দারুণ! পাঁচটি জায়গাই ঘুরে দেখেছ।');}else $('destination').textContent='আলোকিত জায়গাগুলোর কাছে গাড়ি নিয়ে যাও';}
-$('start').onclick=()=>{started=true;paused=false;$('intro').classList.add('hidden');document.body.classList.add('playing');updateCamera(1,true);toast('স্বাগতম! হলুদ চিহ্নগুলো খুঁজে পাড়াটা ঘুরে দেখো।');};
+function beginGame(){started=true;paused=false;$('loading').classList.add('hidden');document.body.classList.add('playing');updateCamera(1,true);toast('WASD / অ্যারো কী দিয়ে চালাও। মোবাইলে নিচের বোতাম চাপো।');}
 $('pause').onclick=()=>pause(!paused);$('resume').onclick=()=>pause(false);$('restart').onclick=restart;$('reset').onclick=reset;$('sound').onclick=toggleAudio;
 $('camera').onclick=()=>{camMode=(camMode+1)%3;toast(['পেছন থেকে দেখা','উঁচু থেকে দেখা','বনেট থেকে দেখা'][camMode]);updateCamera(1,true);};
 const bindings={KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight'};
@@ -210,4 +210,4 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last
  renderer.render(scene,camera);
 }
 syncCar();updateCamera(1,true);drawMap();requestAnimationFrame(animate);
-$('start').disabled=false;$('start').textContent='চালানো শুরু করো';
+beginGame();
