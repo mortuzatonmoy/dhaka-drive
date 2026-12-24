@@ -1,5 +1,5 @@
-import {WORLD_MIN,WORLD_MAX} from './city-layout.js?v=streetlife-1';
-export {ROAD_CENTERS,roadAt} from './city-layout.js?v=streetlife-1';
+import {WORLD_MIN,WORLD_MAX} from './city-layout.js?v=streetlife-2';
+export {ROAD_CENTERS,roadAt} from './city-layout.js?v=streetlife-2';
 export function freshCar(){return {x:-2.5,z:16,yaw:Math.PI,speed:0,steer:0};}
 function approach(value,target,step){return value<target?Math.min(value+step,target):Math.max(value-step,target);}
 function contact(car,obstacles,ignored){const sin=Math.sin(car.yaw),cos=Math.cos(car.yaw);for(const offset of [-1.12,0,1.12]){const x=car.x+sin*offset,z=car.z+cos*offset;if(x<WORLD_MIN+1||x>WORLD_MAX-1||z<WORLD_MIN+1||z>WORLD_MAX-1)return {obstacle:{kind:'boundary'},normal:{x:0,z:0}};for(const o of obstacles){if(ignored.has(o))continue;const qx=Math.max(o.x-o.hx,Math.min(x,o.x+o.hx)),qz=Math.max(o.z-o.hz,Math.min(z,o.z+o.hz)),dx=x-qx,dz=z-qz,len=Math.hypot(dx,dz);if(len<1){let nx=dx,nz=dz;if(len<.001){nx=car.x-o.x;nz=car.z-o.z;if(Math.hypot(nx,nz)<.001){nx=-sin;nz=-cos;}}const d=Math.hypot(nx,nz)||1;return {obstacle:o,normal:{x:nx/d,z:nz/d}};}}}return null;}

@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,ROAD_SPACING,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=streetlife-1';
-import {pointBlocked} from './physics.js?v=streetlife-1';
-import {personModel,bicycleModel,rickshawModel,cngModel,carModel} from './models.js?v=streetlife-1';
+import {ROAD_CENTERS,ROAD_SPACING,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=streetlife-2';
+import {pointBlocked} from './physics.js?v=streetlife-2';
+import {personModel,bicycleModel,rickshawModel,cngModel,carModel} from './models.js?v=streetlife-2';
 const cube=new THREE.BoxGeometry(1,1,1),cylinder=new THREE.CylinderGeometry(1,1,1,8),leaf=new THREE.IcosahedronGeometry(1,1),plane=new THREE.PlaneGeometry(1,1);
 const colored=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9});
 const transform=new THREE.Object3D(),colorCache=new Map();
@@ -91,7 +91,7 @@ export class CityWorld{
    const shirts=['#bd684f','#5d8e9b','#d0be81','#98749e','#579782','#d7d0bc'];
    for(const [kind,count]of Object.entries(counts))for(let n=0;n<count;n++){const model=kind==='person'?personModel(shirts[n%6]):kind==='bike'?bicycleModel(shirts[n%6]):kind==='rickshaw'?rickshawModel(['#43957c','#528ca2','#a05d78'][n%3]):kind==='car'?carModel(['#d0bb8b','#819caa','#b4554d','#b4bab0'][n%4]):cngModel();const actor={...model,kind,phase:this.rng()*6,plan:null,pose:null,crash:null};actor.rest=[];actor.group.traverse(o=>actor.rest.push({o,p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()}));this.spawn(actor,car,false);actor.group.visible=false;scene.add(actor.group);this.actors.push(actor);}
    // A small randomised group on the starting street makes the additions visible immediately.
-   for(const [kind,along,sign]of [['person',6,-1],['person',24,1],['rickshaw',-12,-1],['bike',0,1]]){const a=this.actors.find(a=>a.kind===kind&&!a.startPlaced);a.startPlaced=true;Object.assign(a.plan,{axis:'z',road:20,along:along+this.rng()*5,sign});a.pose=actorPose(a.plan);}
+   for(const [kind,along,sign]of [['person',6,-1],['person',24,1],['rickshaw',-12,-1],['bike',0,1],['car',-35,-1]]){const a=this.actors.find(a=>a.kind===kind&&!a.startPlaced);a.startPlaced=true;Object.assign(a.plan,{axis:'z',road:20,along:along+this.rng()*5,sign});if(kind==='car')a.plan.speed=4.5;a.pose=actorPose(a.plan);}
    this.actorBatches=[];const grouped=new Map();for(const a of this.actors){a.group.traverse(m=>{if(!m.isMesh)return;const key=m.geometry.type+JSON.stringify(m.geometry.parameters);if(!grouped.has(key))grouped.set(key,{geometry:m.geometry,parts:[]});grouped.get(key).parts.push(m);});}
    for(const {geometry,parts}of grouped.values()){const mesh=bank(scene,geometry,parts.length);mesh.count=parts.length;parts.forEach((p,i)=>mesh.setColorAt(i,p.material.color));mesh.instanceColor.needsUpdate=true;this.actorBatches.push({mesh,parts});}
    this.updateDistrict(car.x,car.z);this.update(0,car);

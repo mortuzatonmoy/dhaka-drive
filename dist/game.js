@@ -1,8 +1,8 @@
 import * as THREE from './vendor/three.module.js';
-import {advanceCar,freshCar,roadAt,exitCar,canEnterCar,walkPlayer,carObstacle} from './physics.js?v=streetlife-1';
-import {ROAD_CENTERS,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,bn} from './city-layout.js?v=streetlife-1';
-import {CityWorld} from './city-world.js?v=streetlife-1';
-import {supercarModel,personModel} from './models.js?v=streetlife-1';
+import {advanceCar,freshCar,roadAt,exitCar,canEnterCar,walkPlayer,carObstacle} from './physics.js?v=streetlife-2';
+import {ROAD_CENTERS,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,bn} from './city-layout.js?v=streetlife-2';
+import {CityWorld} from './city-world.js?v=streetlife-2';
+import {supercarModel,personModel} from './models.js?v=streetlife-2';
 const $=id=>document.getElementById(id),keys=new Set(),compact=matchMedia('(pointer:coarse)').matches||innerWidth<760;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#c3d5cd');scene.fog=new THREE.Fog('#c3d5cd',65,148);
 let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(error){showError('এই ব্রাউজারে 3D চালু করা যায়নি। WebGL সমর্থিত ব্রাউজারে খোলো।');throw error;}
