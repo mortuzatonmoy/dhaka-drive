@@ -1,5 +1,5 @@
-import {WORLD_MIN,WORLD_MAX} from './city-layout.js?v=sound-2';
-export {ROAD_CENTERS,roadAt} from './city-layout.js?v=sound-2';
+import {WORLD_MIN,WORLD_MAX} from './city-layout.js?v=fun-1';
+export {ROAD_CENTERS,roadAt} from './city-layout.js?v=fun-1';
 export function freshCar(){return {x:-2.5,z:16,yaw:Math.PI,speed:0,steer:0};}
 function approach(value,target,step){return value<target?Math.min(value+step,target):Math.max(value-step,target);}
 const DEFAULT_SPEC={max:19,reverse:7,accel:9.5,brake:15,grip:.21,mass:1200,probe:[-1.12,0,1.12],radius:1};
@@ -8,16 +8,21 @@ export function collisionImpulse(speed,normal,kind,heading,otherVelocity={x:0,z:
 export function advanceCar(input,controls,dt,obstacles=[],spec=DEFAULT_SPEC){
  let car={...input},hit=false;const contacts=[],ignored=new Set();dt=Math.max(0,Math.min(.1,dt));const steps=Math.max(1,Math.ceil(dt/.012)),h=dt/steps;
  for(let i=0;i<steps;i++){
-   if(controls.brake)car.speed=approach(car.speed,0,(spec===DEFAULT_SPEC?15:spec.brake)*h);
+   // Handbrake while turning at speed: the tail steps out and the car slides instead of just stopping.
+   const sliding=Boolean(spec.drift&&controls.brake&&car.speed>6&&(controls.left!==controls.right));
+   if(sliding)car.speed=approach(car.speed,0,(controls.up?2.6:5.5)*h);
+   else if(controls.brake)car.speed=approach(car.speed,0,(spec===DEFAULT_SPEC?15:spec.brake)*h);
    else if(controls.up&&!controls.down)car.speed=car.speed>spec.max?approach(car.speed,spec.max,14*h):Math.min(spec.max,car.speed+(car.speed<0?17:spec.accel)*h);
    else if(controls.down&&!controls.up)car.speed=Math.max(-spec.reverse,car.speed-(car.speed>0?19:6)*h);
    else car.speed=approach(car.speed,0,(1.3+Math.abs(car.speed)*.1)*h);
    const steer=(controls.left?1:0)-(controls.right?1:0);
    car.steer=(car.steer||0)+(steer-(car.steer||0))*(1-Math.exp(-18*h));
-   const grip=spec.grip/(1+Math.abs(car.speed)*.055)*(controls.brake?1.5:1);
-   const next={...car,yaw:car.yaw+car.steer*car.speed*grip*h};next.x+=Math.sin(next.yaw)*car.speed*h;next.z+=Math.cos(next.yaw)*car.speed*h;
+   const grip=spec.grip/(1+Math.abs(car.speed)*.055)*(sliding?1.75:controls.brake?1.5:1);
+   if(spec.drift){const goal=sliding?car.steer*.62:0;car.slip=(car.slip||0)+(goal-(car.slip||0))*(1-Math.exp(-(sliding?4.5:3.2)*h));if(Math.abs(car.slip)<.002)car.slip=0;}
+   const course=yaw=>yaw-(car.slip||0);
+   const next={...car,yaw:car.yaw+car.steer*car.speed*grip*h};next.x+=Math.sin(course(next.yaw))*car.speed*h;next.z+=Math.cos(course(next.yaw))*car.speed*h;
    const collision=contact(next,obstacles,ignored,spec);
-   if(collision){hit=true;const {obstacle:o,normal}=collision;if(o.actor){const impact=collisionImpulse(car.speed,normal,o.kind,car.yaw,o.velocity,spec.mass);contacts.push({...collision,...impact});ignored.add(o);car.speed+=impact.impulse/spec.mass*(normal.x*Math.sin(car.yaw)+normal.z*Math.cos(car.yaw));}else{contacts.push({...collision,speed:Math.abs(car.speed)});car.speed=0;break;}}else car=next;
+   if(collision){hit=true;const {obstacle:o,normal}=collision;if(o.actor){const impact=collisionImpulse(car.speed,normal,o.kind,car.yaw,o.velocity,spec.mass);contacts.push({...collision,...impact});ignored.add(o);car.speed+=impact.impulse/spec.mass*(normal.x*Math.sin(car.yaw)+normal.z*Math.cos(car.yaw));}else{contacts.push({...collision,speed:Math.abs(car.speed)});car.speed=0;if(car.slip)car.slip=0;break;}}else car=next;
  }
  return {car,hit,contacts};
 }

@@ -34,3 +34,14 @@
 @media(max-height:550px){
  .journey{top:64px;width:212px}.journey p{display:block}.interaction{flex-direction:row;top:auto;bottom:22px;gap:7px;transform:translateX(-50%)}.interaction button{min-height:44px}.dialog{bottom:84px}.dialog p{font-size:14px}#toast{top:64px}.reset{bottom:auto;top:64px;right:auto;left:15px}.pause-card{padding:14px 22px;max-height:96vh;overflow:auto}.pause-card button{margin-top:9px}.pause-card .keys{display:none}.pause-card h2{margin:4px 0}.speed-panel{bottom:86px;padding:8px 12px}.speed-panel strong{font-size:28px}.map-panel{bottom:86px}}
 @media(prefers-reduced-motion:reduce){.stars.hiding b{animation:none;opacity:.55}}
+
+/* Stunts, nitro and races */
+.nitro-line{display:flex;align-items:center;gap:8px;margin:0 0 9px}.nitro-line small{font-size:10px;color:#bfe6fb}.nitro-line span{flex:1;height:7px;border-radius:5px;background:#ffffff25;overflow:hidden}.nitro-line i{display:block;height:100%;width:0;background:#4db8f0;border-radius:5px}.nitro-line.burning i{background:#d7f3ff}
+.combo{position:absolute;left:50%;top:21%;transform:translateX(-50%);z-index:3;text-align:center;pointer-events:none;text-shadow:0 2px 10px #0b1f26}.combo span{display:block;font-size:19px;font-weight:700;color:#ffe1a3}.combo b{display:block;font-size:40px;line-height:1.25;font-variant-numeric:tabular-nums}.combo.banked b{color:#a9e0a0}.combo.lost b{color:#ff9c86;font-size:24px}
+.race{position:absolute;left:36px;top:104px;z-index:3;font-size:44px;line-height:1.2;font-weight:700;color:#ffd05e;text-shadow:0 2px 12px #0b1f26;pointer-events:none}
+.countdown{position:absolute;inset:0;display:grid;place-items:center;font-size:150px;font-weight:700;color:#ffd05e;text-shadow:0 4px 30px #0b1f26;pointer-events:none;z-index:4}
+.nitro-touch{display:none}
+@media(pointer:coarse),(max-width:760px){.nitro-touch{display:block;position:absolute;z-index:3;right:152px;bottom:98px;width:52px;height:52px;padding:0;border-radius:50%;border:1px solid #9bdcff;background:#1d6f9ce0;font-size:11px;touch-action:none;user-select:none;-webkit-user-select:none}.nitro-touch.active{background:#4db8f0;color:#0d2c3a}.walking .nitro-touch{display:none}.combo{top:39%}.combo span{font-size:15px}.combo b{font-size:28px}.race{left:14px;top:215px;font-size:30px}.countdown{font-size:110px}.nitro-line{margin-bottom:5px}}
+@media(max-height:550px){.combo{top:17%}.race{top:112px;left:15px;font-size:26px}.nitro-line{margin-bottom:3px}}
+@media(pointer:coarse),(max-width:760px){.race{top:306px}.speed-panel .car-name{display:none}.nitro-touch{right:150px;width:46px;height:46px;font-size:10px}.reset{bottom:226px}}
+@media(max-height:550px){.race{top:112px}.reset{bottom:auto}.speed-panel{padding:5px 12px}.speed-panel strong{line-height:1.15}.nitro-touch{width:54px;height:54px;font-size:11px}}

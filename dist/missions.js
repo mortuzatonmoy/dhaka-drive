@@ -1,6 +1,6 @@
 // Story, repeatable jobs and the step engine that runs both.
-import {ROAD_CENTERS,GRID_SIZE,ROAD_SPACING,roadIndex,clamp} from './city-layout.js?v=sound-2';
-import {VEHICLES} from './rules.js?v=sound-2';
+import {ROAD_CENTERS,GRID_SIZE,ROAD_SPACING,roadIndex,clamp} from './city-layout.js?v=fun-1';
+import {VEHICLES} from './rules.js?v=fun-1';
 /** A kerbside point halfway along a block; a and b count blocks from the city centre. */
 export const spot=(a,b)=>({x:a*48+7,z:b*48+24});
 export const crossing=(a,b)=>({x:a*48,z:b*48});
@@ -10,7 +10,12 @@ export const PLACES=[
  {id:'police',name:'থানা',short:'থা',color:'#6fa3e8',...spot(2,-2)},
  {id:'tea',name:'রুবির চায়ের দোকান',short:'চা',color:'#9ed08b',...spot(-1,-1)},
  {id:'tea',name:'মোড়ের চায়ের দোকান',short:'চা',color:'#9ed08b',...spot(4,3)},
- {id:'tea',name:'ঘাটের চায়ের দোকান',short:'চা',color:'#9ed08b',...spot(-5,-4)}
+ {id:'tea',name:'ঘাটের চায়ের দোকান',short:'চা',color:'#9ed08b',...spot(-5,-4)},
+ {id:'fuchka',name:'ঝাল মামার ফুচকা',short:'ফু',color:'#ff9f7a',...spot(1,2)},
+ {id:'fuchka',name:'মিরাজের ফুচকা',short:'ফু',color:'#ff9f7a',...spot(-3,3)},
+ {id:'fuchka',name:'কলেজ গেটের ফুচকা',short:'ফু',color:'#ff9f7a',...spot(5,-3)},
+ {id:'fuchka',name:'নদীর পাড়ের ফুচকা',short:'ফু',color:'#ff9f7a',...spot(-7,-1)},
+ {id:'fuchka',name:'রাতের ফুচকা',short:'ফু',color:'#ff9f7a',...spot(2,-7)}
 ];
 export const place=id=>PLACES.find(p=>p.id===id);
 export const PEOPLE={mamun:{name:'মামুন ভাই',role:'গ্যারেজের মালিক',color:'#f2a24b'},ruby:{name:'রুবি আপা',role:'চায়ের দোকান',color:'#e78aa0'},kalam:{name:'ওস্তাদ কালাম',role:'পুরান ঢাকার রেসার',color:'#8fb7e6'}};
@@ -25,7 +30,7 @@ export const STORY=[
  {id:'night',giver:'kalam',title:'মাঝরাতের বাজি',reward:3500,clock:1420,lines:['আজ রাতে শেষ রেস। পুলিশ খবর পেয়ে গেছে।','থামলেই শেষ। চালিয়ে যাও!'],steps:[{type:'go',...crossing(-2,-2),text:'রেসের শুরুর মোড়ে যাও'},{type:'heat',stars:2},{type:'race',points:[crossing(-2,-6),crossing(-6,-6),crossing(-6,-2),crossing(-4,-2),crossing(-4,1),crossing(0,1)],text:'পুলিশ এড়িয়ে চেকপয়েন্ট পার হও'},{type:'evade',text:'এবার পুলিশের চোখের আড়ালে যাও'}]},
  {id:'final',giver:'ruby',title:'শহরটা আমাদের',reward:8000,clock:1080,lines:['দখলদাররা আমাদের পাড়ার দোকানগুলো ভাঙতে চায়।','দলিলের তিনটা কপি তিন জায়গায় লুকানো। সব এনে দাও, আমরা লড়ব!'],steps:[{type:'go',...spot(5,1),text:'প্রথম দলিল তুলে নাও'},{type:'heat',stars:3},{type:'go',...spot(2,6),text:'দ্বিতীয় দলিল তুলে নাও'},{type:'go',...spot(-4,4),text:'তৃতীয় দলিল তুলে নাও'},{type:'evade',text:'পুলিশের চোখের আড়ালে যাও'},{type:'go',x:tea.x,z:tea.z,text:'দলিল রুবি আপার হাতে দাও'}],outro:'দোকানগুলো বেঁচে গেল। এই শহর তোমাকে মনে রাখবে!'}
 ];
-export const JOBS={passenger:{title:'যাত্রী পৌঁছাও',hint:'সাইকেল ছাড়া যেকোনো গাড়ি লাগবে'},parcel:{title:'পার্সেল ডেলিভারি',hint:'সময়ের মধ্যে পৌঁছাও'},race:{title:'রাস্তার রেস',hint:'সব চেকপয়েন্ট সময়ের মধ্যে'}};
+export const JOBS={passenger:{title:'যাত্রী পৌঁছাও',hint:'সাইকেল ছাড়া যেকোনো গাড়ি লাগবে'},parcel:{title:'পার্সেল ডেলিভারি',hint:'সময়ের মধ্যে পৌঁছাও'},race:{title:'রাস্তার রেস',hint:'তোমার গাড়ির শ্রেণির তিন প্রতিপক্ষ'},rickshaw:{title:'রিকশা রেস',hint:'রিকশা আমরাই দেব, পায়ের জোর তোমার'}};
 const manhattan=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
 /** Generous time: half of the vehicle's own top speed, capped so supercars still have to hurry. */
 export function timeFor(distance,kind){const max=Math.min(19,VEHICLES[kind]?.max||5.2);return Math.ceil(18+distance/(max*.52));}
@@ -33,7 +38,7 @@ export function makeJob(type,from,rng=Math.random){
  const a=roadIndex(from.x),b=roadIndex(from.z);
  const near=(ia,ib,min,max)=>{const step=(v,hi)=>{const d=(min+Math.floor(rng()*(max-min+1)))*(rng()<.5?-1:1);return v+d<0||v+d>hi?clamp(v-d,0,hi):v+d;};return [step(ia,GRID_SIZE-2),step(ib,GRID_SIZE-2)];};
  const kerb=([i,j])=>({x:ROAD_CENTERS[i]+7,z:ROAD_CENTERS[j]+ROAD_SPACING/2});
- if(type==='race'){const points=[];let at=[a,b];for(let n=0;n<5;n++){const axis=n%2,d=(2+Math.floor(rng()*2))*(rng()<.5?-1:1),next=[...at];next[axis]=next[axis]+d<0||next[axis]+d>=GRID_SIZE?next[axis]-d:next[axis]+d;next[axis]=clamp(next[axis],0,GRID_SIZE-1);at=next;points.push({x:ROAD_CENTERS[at[0]],z:ROAD_CENTERS[at[1]]});}return {id:'job',job:type,title:JOBS.race.title,reward:650,steps:[{type:'race',points,text:'সব চেকপয়েন্ট পার হও'}]};}
+ if(type==='race'||type==='rickshaw'){const slow=type==='rickshaw',points=[];let at=[a,b];for(let n=0;n<(slow?4:5);n++){const axis=n%2,d=((slow?1:2)+Math.floor(rng()*2))*(rng()<.5?-1:1),next=[...at];next[axis]=next[axis]+d<0||next[axis]+d>=GRID_SIZE?next[axis]-d:next[axis]+d;next[axis]=clamp(next[axis],0,GRID_SIZE-1);at=next;points.push({x:ROAD_CENTERS[at[0]],z:ROAD_CENTERS[at[1]]});}return {id:'job',job:type,title:JOBS[type].title,reward:slow?500:650,steps:[{type:'race',points,text:'সব চেকপয়েন্ট পার হও'}]};}
  const pick=near(a,b,1,2),drop=near(...pick,2,5),p=kerb(pick),q=kerb(drop),reward=200+Math.round(manhattan(p,q)*.9/10)*10,rider=type==='passenger',need=rider?'seat':undefined;
  return {id:'job',job:type,title:JOBS[type].title,reward,steps:[{type:'go',...p,need,person:rider?'in':undefined,text:rider?'যাত্রীকে তুলে নাও':'পার্সেল তুলে নাও'},{type:'go',...q,need,person:rider?'out':undefined,timed:true,text:rider?'যাত্রীকে নামিয়ে দাও':'পার্সেল পৌঁছে দাও'}]};
 }

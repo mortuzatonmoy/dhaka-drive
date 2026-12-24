@@ -36,11 +36,18 @@ export function busModel(c='#b8443a'){
  const wheels=[];for(const x of [-1.12,1.12])for(const z of [-2.6,2.7])wheels.push(tyre(g,x,.5,z,.5));
  return {group:g,wheels};
 }
-export function policeModel(){
- const m=carModel('#eef0ea'),g=m.group;
- for(const s of [-1,1])box(g,.03,.34,2.2,s*.945,.72,-.05,'#27518f');box(g,1.5,.03,.6,0,.99,1.35,'#27518f');box(g,1.1,.08,.3,0,1.8,-.13,'#30383a');
+export function policeModel(rab=false){
+ const m=carModel(rab?'#1b2024':'#eef0ea'),g=m.group,trim=rab?'#c9b458':'#27518f';
+ for(const s of [-1,1])box(g,.03,rab?.12:.34,2.2,s*.945,.72,-.05,trim);box(g,1.5,.03,.6,0,.99,1.35,rab?'#2c3338':trim);if(rab)box(g,2,.34,.12,0,.72,1.95,'#4b5458');box(g,1.1,.08,.3,0,1.8,-.13,'#30383a');
  const lamp=(x,c)=>{const l=new THREE.Mesh(cube,new THREE.MeshBasicMaterial({color:c}));l.scale.set(.42,.15,.26);l.position.set(x,1.9,-.13);g.add(l);return l;};
  return {...m,lamps:[lamp(-.28,'#ff3b30'),lamp(.28,'#3478ff')]};
+}
+/** A glass-fronted street cart with a striped canopy. */
+export function fuchkaCart(){
+ const g=new THREE.Group();box(g,1.7,.7,1,0,.75,0,'#c0392f');box(g,1.72,.1,1.04,0,1.13,0,'#f0c45c');box(g,1.5,.62,.8,0,1.48,0,'#a9cfcf');
+ for(let k=0;k<9;k++){const m=new THREE.Mesh(headGeometry,mat('#d9a04a'));m.position.set(-.56+k*.14,1.86+(k%2)*.08,(k%3-1)*.18);g.add(m);}
+ for(const x of [-.8,.8])for(const z of [-.45,.45])box(g,.05,1.7,.05,x,1.95,z,'#6d5a3c');for(let k=0;k<6;k++)box(g,.36,.08,1.5,-.9+k*.36,2.8,0,k%2?'#fff1ce':'#c0392f');
+ tyre(g,-.88,.38,0,.36,true);tyre(g,.88,.38,0,.36,true);const seller=personModel('#e8c14c');seller.group.position.set(0,0,-1);g.add(seller.group);bake(g);return g;
 }
 const painted=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.65});
 /** Merge a model's still parts into one mesh, so a detailed car costs one draw call. */
@@ -55,7 +62,7 @@ export function bake(root,keep=[]){
  const mesh=new THREE.Mesh(geometry,painted);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.baked=true;root.add(mesh);return mesh;
 }
 export function vehicleModel(kind,color){
- const m=kind==='gt'||kind==='storm'?supercarModel(color):kind==='cng'?cngModel(color):kind==='rickshaw'?rickshawModel(color):kind==='bike'?bicycleModel(color):kind==='bus'?busModel(color):kind==='police'?policeModel():carModel(color);
+ const m=kind==='gt'||kind==='storm'?supercarModel(color):kind==='cng'?cngModel(color):kind==='rickshaw'?rickshawModel(color):kind==='bike'?bicycleModel(color):kind==='bus'?busModel(color):kind==='police'||kind==='rab'?policeModel(kind==='rab'):carModel(color);
  const driver=m.driver||m.rider||null;for(const w of m.wheels)bake(w);if(driver)bake(driver.group);
  bake(m.group,[...m.wheels,...(driver?[driver.group]:[]),...(m.lamps||[])]);
  return {...m,driver,dispose(){m.group.removeFromParent();m.group.traverse(o=>{if(o.userData.baked)o.geometry.dispose();});}};

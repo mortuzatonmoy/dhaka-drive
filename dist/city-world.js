@@ -1,8 +1,8 @@
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,ROAD_SPACING,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=sound-2';
-import {pointBlocked} from './physics.js?v=sound-2';
-import {signalState,mustStop,lowStreet} from './rules.js?v=sound-2';
-import {personModel,bicycleModel,rickshawModel,cngModel,carModel,busModel} from './models.js?v=sound-2';
+import {ROAD_CENTERS,ROAD_SPACING,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=fun-1';
+import {pointBlocked} from './physics.js?v=fun-1';
+import {signalState,mustStop,lowStreet} from './rules.js?v=fun-1';
+import {personModel,bicycleModel,rickshawModel,cngModel,carModel,busModel} from './models.js?v=fun-1';
 const cube=new THREE.BoxGeometry(1,1,1),cylinder=new THREE.CylinderGeometry(1,1,1,8),leaf=new THREE.IcosahedronGeometry(1,1),plane=new THREE.PlaneGeometry(1,1);
 const colored=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9});
 const transform=new THREE.Object3D(),colorCache=new Map();

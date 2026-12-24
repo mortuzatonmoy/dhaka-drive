@@ -7,20 +7,24 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 ## Open-world play
 
 - **Drive anything:** walk up to a car, CNG, rickshaw, bicycle, bus or an empty police car and press E. Each has its own speed, weight, handling and damage.
-- **Wanted level:** hitting people, crashing, punching and stealing raise up to five stars. Police cars chase along the streets and officers continue on foot. They search where they last saw you, so break away and stay hidden to lose stars. Arrest means a fine.
+- **Wanted level:** hitting people, crashing, punching and stealing raise up to five stars. Police cars chase along the streets and officers continue on foot. They search where they last saw you, so break away and stay hidden to lose stars. Arrest means a fine. From three stars they park roadblocks ahead of you (one side is always open); at five, faster RAB cars join.
+- **Style pays:** hold the handbrake in a corner to drift, squeeze past traffic for near misses, and chain them into a combo that pays out when it ends. A crash loses the chain. Both refill your nitro (Shift).
+- **Races:** three named rivals in the same class as your vehicle, with a countdown and live positions. Jobs pay by place; story races need the top two. Rickshaw races lend you a rickshaw.
+- **Upgrades:** engine, brakes and tyres, body and nitro tank, three levels each, for every vehicle you own.
+- **Thirty hidden keepsakes** on footbridges, in parks, on fields and pavements; five fuchka stalls that fill your nitro; and three daily challenges.
 - **Money and health:** hospital, tea stalls and Mamun's garage (repair, paint, buy vehicles). A repaint out of police sight clears your stars.
 - **Phone (P):** an eight-mission story from Mamun, Ruby and Ustad Kalam, plus endless passenger, parcel and race jobs.
 - **Living city:** day and night, rain and flooded streets, traffic signals, buses, rush-hour jams, fleeing crowds and fist fights (non-graphic).
-- **Sound:** original engine and car-horn recordings generated with Sound, bundled locally as compact mono WAV files. The engine loops smoothly and changes pitch/level with speed and throttle. H or the mobile horn button sounds the horn; Q or “শব্দ চালু / বন্ধ” toggles audio. Sound starts after the first keyboard/touch interaction, stops during pause, and the engine fades out on foot. Driver reactions remain Bengali text. This build contains no radio music or synthesized sound effects.
+- **Sound:** the engine and car horn are original recordings generated with Sound, bundled as mono WAV files. Crashes, tyres, nitro, siren, rain, thunder, phone, coins and bells are made in code (`sfx.js`). H or the mobile horn button sounds the horn; Q toggles audio. Sound starts after the first keyboard/touch interaction and stops during pause. There is no music.
 - **Saving:** money, health, vehicles, story and discoveries are kept in this browser. “সব মুছে নতুন খেলা” in the pause menu erases them.
 
 ## Controls
 
-WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake or run · Shift run · H horn · X or click punch · P phone · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have buttons for all of the essentials.
+WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake / drift or run · Shift (or N) nitro or run · H horn · X or click punch · P phone · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have buttons for all of the essentials.
 
 ## Code map
 
-`rules.js` (vehicles, wanted level, signals, clock, save data), `missions.js` (story, jobs, step engine) and `physics.js` are free of rendering code. `police.js`, `city-world.js`, `sky.js`, `audio.js` and `models.js` build the world; `game.js` connects everything. When changing any file in `dist/`, change the `?v=` tag everywhere too so browsers do not mix old and new files. Open with `?debug` to expose the live game as `dhaka` in the console.
+`rules.js` (vehicles, wanted level, signals, clock, save data), `missions.js` (story, jobs, step engine) `physics.js`, `stunts.js` (nitro, drift, combo) and `extras.js` (upgrades, keepsakes, daily challenge) are free of rendering code. `police.js`, `city-world.js`, `sky.js`, `audio.js`, `sfx.js`, `rivals.js` and `models.js` build the world; `game.js` connects everything. When changing any file in `dist/`, change the `?v=` tag everywhere too so browsers do not mix old and new files. Open with `?debug` to expose the live game as `dhaka` in the console.
 
 ## The city
 
@@ -38,7 +42,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-38 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, street fights and long-running traffic.
+55 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, street fights and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. There are no guns and no multiplayer.
 

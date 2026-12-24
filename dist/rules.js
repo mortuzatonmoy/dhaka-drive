@@ -1,5 +1,6 @@
 // Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
-import {ROAD_CENTERS,ROAD_SPACING,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=sound-2';
+import {ROAD_CENTERS,ROAD_SPACING,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=fun-1';
+import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=fun-1';
 
 export const VEHICLES={
  gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:1,price:18000,color:'#f36b35',sound:'sport',radio:true},
@@ -9,8 +10,11 @@ export const VEHICLES={
  rickshaw:{name:'রিকশা',max:7.5,reverse:2,accel:3.4,brake:8,grip:.3,mass:240,hx:.85,hz:1.45,probe:[-.6,.6],radius:.75,armor:1.8,price:900,color:'#43957c',sound:'bell'},
  bike:{name:'সাইকেল',max:9,reverse:1.5,accel:4.5,brake:9,grip:.34,mass:90,hx:.4,hz:1.15,probe:[-.7,0,.7],radius:.42,armor:2,price:500,color:'#5d8e9b',sound:'bell'},
  bus:{name:'লোকাল বাস',max:15,reverse:5,accel:4.8,brake:11,grip:.15,mass:7000,hx:1.25,hz:4.2,probe:[-3,-1.5,0,1.5,3],radius:1.2,armor:.35,price:12000,color:'#b8443a',sound:'bus',radio:true},
- police:{name:'পুলিশের গাড়ি',max:25,reverse:8,accel:12,brake:20,grip:.21,mass:1300,hx:.98,hz:1.85,armor:.8,color:'#eef0ea',sound:'car',radio:true}
+ police:{name:'পুলিশের গাড়ি',max:25,reverse:8,accel:12,brake:20,grip:.21,mass:1300,hx:.98,hz:1.85,armor:.8,color:'#eef0ea',sound:'car',radio:true},
+ rab:{name:'র‍্যাবের গাড়ি',max:30,reverse:8,accel:14,brake:22,grip:.215,mass:1700,hx:.98,hz:1.85,armor:.6,color:'#1b2024',sound:'sport',radio:true}
 };
+// Anything with four wheels and some pace can slide on the handbrake.
+for(const kind of ['gt','storm','car','cng','police','rab'])VEHICLES[kind].drift=true;
 export const PAINTS=['#f36b35','#c62f36','#263a63','#2f7f68','#e8c14c','#e9e6da','#22272c','#8a4f8f'];
 export const money=n=>'৳'+bn(Math.round(n).toLocaleString('en-IN'));
 
@@ -66,13 +70,14 @@ export function floodAt(x,z){const ix=roadIndex(x),j=blockIndex(z),cz=ROAD_CENTE
 
 // --- Save data ----------------------------------------------------------------
 export const SAVE_KEY='dhaka-drive-save-v1';
-export const newSave=()=>({money:1000,health:100,story:0,jobs:0,clock:480,visited:[],owned:[{kind:'gt',color:VEHICLES.gt.color,hp:100}],active:0,sound:true,speech:true,station:0});
+export const newSave=()=>({money:1000,health:100,story:0,jobs:0,clock:480,visited:[],owned:[{kind:'gt',color:VEHICLES.gt.color,hp:100}],active:0,sound:true,speech:true,station:0,found:[],daily:null});
 export function readSave(text){
  const base=newSave();let raw;try{raw=JSON.parse(text);}catch{return base;}
  if(!raw||typeof raw!=='object')return base;
  const num=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d;
- const owned=(Array.isArray(raw.owned)?raw.owned:[]).filter(v=>v&&VEHICLES[v.kind]?.price).slice(0,8).map(v=>({kind:v.kind,color:/^#[0-9a-f]{6}$/i.test(v.color)?v.color:VEHICLES[v.kind].color,hp:num(v.hp,0,100,100)}));
+ const owned=(Array.isArray(raw.owned)?raw.owned:[]).filter(v=>v&&VEHICLES[v.kind]?.price).slice(0,8).map(v=>({kind:v.kind,color:/^#[0-9a-f]{6}$/i.test(v.color)?v.color:VEHICLES[v.kind].color,hp:num(v.hp,0,100,100),...(v.up?{up:readUpgrades(v.up)}:{})}));
  if(!owned.length)owned.push(...base.owned);
  return {money:Math.floor(num(raw.money,0,1e9,base.money)),health:num(raw.health,20,100,100),story:Math.floor(num(raw.story,0,99,0)),jobs:Math.floor(num(raw.jobs,0,1e6,0)),clock:num(raw.clock,0,DAY_MINUTES-1,base.clock),
-  visited:(Array.isArray(raw.visited)?raw.visited:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<5).filter((n,i,a)=>a.indexOf(n)===i),owned,active:Math.floor(num(raw.active,0,owned.length-1,0)),sound:raw.sound!==false,speech:raw.speech!==false,station:Math.floor(num(raw.station,0,3,0))};
+  visited:(Array.isArray(raw.visited)?raw.visited:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<5).filter((n,i,a)=>a.indexOf(n)===i),owned,active:Math.floor(num(raw.active,0,owned.length-1,0)),sound:raw.sound!==false,speech:raw.speech!==false,station:Math.floor(num(raw.station,0,3,0)),
+  found:[...new Set((Array.isArray(raw.found)?raw.found:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<HIDDEN.length))],daily:readDaily(raw.daily)};
 }

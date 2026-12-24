@@ -1,4 +1,5 @@
-// Plays supplied Sound recordings. No waveform synthesis or musical patterns.
+// Engine and horn are recordings; everything else comes from sfx.js.
+import {Effects} from './sfx.js?v=fun-1';
 const asset=name=>new URL('./audio/'+name,import.meta.url).href;
 export const STATIONS=[];
 export class GameAudio {
@@ -12,6 +13,7 @@ export class GameAudio {
   try{this.ctx=this.contextFactory();if(!this.ctx){this.report('unavailable');return Promise.resolve(false);}}catch{this.report('unavailable');return Promise.resolve(false);}
   const c=this.ctx;this.master=c.createGain();this.master.gain.value=this.on?.7:0;this.master.connect(c.destination);
   this.engineGain=c.createGain();this.engineGain.gain.value=0;this.engineGain.connect(this.master);
+  if(typeof c.createOscillator==='function')this.fx=new Effects(c,this.master);
   if(this.held)c.suspend().catch(()=>{});else c.resume().catch(()=>this.report('blocked'));this.report('loading');
   this.loading=Promise.all(['engine','horn'].map(async name=>{
    const response=await this.fetcher(asset(name+'.wav'));if(!response.ok)throw Error('Audio file unavailable');
@@ -30,13 +32,17 @@ export class GameAudio {
   this.hornCount++;source.onended=()=>{source.disconnect();gain.disconnect();if(this.hornSource===source)this.hornSource=null;};source.start();
  }
  horn(pressed,sound){const active=Boolean(pressed&&sound!=='bell');if(active&&!this.hornHeld){this.hornHeld=true;this.playHorn();}else if(!active)this.hornHeld=false;}
- update({speed=0,throttle=false,sound=null,paused=false}={}){
+ update({speed=0,throttle=false,sound=null,paused=false,police=Infinity,rain=0,skid=0,nitro=false}={}){
+  if(this.fx&&!this.held){const f=this.fx,go=paused?0:1,near=Number.isFinite(police)?Math.max(0,1-police/150):0,fast=Math.max(0,Math.abs(speed)-10)/22;
+   f.level(f.siren,go*near*near*.17,.15);f.level(f.loops.rain,go*rain*.3,.3);f.level(f.loops.skid,go*skid*.34,.05);f.level(f.loops.nitro,go*(nitro?.42:0),.07);f.level(f.loops.wind,go*Math.min(1,fast)*.13,.2);}
   if(!this.engine||this.held)return;const t=this.ctx.currentTime,motor=Boolean(sound&&sound!=='bell'&&!paused),v=Math.min(45,Math.abs(speed)),span=sound==='sport'?7:5,gear=Math.floor(v/span),rev=(v%span)/span;
   const rate=Math.min(2.35,.65+gear*.12+rev*.62+(throttle?.13:0));this.engine.playbackRate.setTargetAtTime(rate,t,.1);
   this.isEngineActive=motor&&this.on;this.engineGain.gain.setTargetAtTime(motor?(throttle?.52:.32):0,t,.09);
  }
- // Compatibility with the open-world game. These events remain silent until
- // corresponding recorded assets are supplied; no generated audio substitutes.
- tone(){} burst(){} crash(){} punch(){} thunder(){} cash(){} good(){} bad(){} ring(){} bell(){} distantHorn(){}
+ play(name,...args){if(this.fx&&this.on&&!this.held&&this.ctx.state==='running')this.fx[name](...args);}
+ tone(f,duration,volume,type){this.play('tone',f,duration,volume,type);}
+ crash(force=5){this.play('crash',force);} punch(hit){this.play('punch',hit);} thunder(){this.play('thunder');}
+ cash(){this.play('cash');} good(){this.play('good');} bad(){this.play('bad');} ring(){this.play('ring');} bell(){this.play('bell');} find(){this.play('find');} munch(){this.play('munch');}
+ distantHorn(){if(!this.fx||!this.on||this.held||!this.buffers.horn)return;const s=this.ctx.createBufferSource(),soft=this.fx.filter('lowpass',700,.5),g=this.ctx.createGain();s.buffer=this.buffers.horn;s.playbackRate.value=.8+Math.random()*.5;g.gain.value=.05+Math.random()*.05;s.connect(soft);soft.connect(g);g.connect(this.master);s.onended=()=>g.disconnect();s.start();}
  nextStation(){this.station=0;return null;}
 }
