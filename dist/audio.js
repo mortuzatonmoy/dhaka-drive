@@ -2,7 +2,7 @@
 const asset=name=>new URL('./audio/'+name,import.meta.url).href;
 export const STATIONS=[];
 export class GameAudio {
- constructor({contextFactory,fetcher=globalThis.fetch,onStatus=()=>{}}={}){
+ constructor({contextFactory,fetcher=(...args)=>globalThis.fetch(...args),onStatus=()=>{}}={}){
   this.on=true;this.held=false;this.station=0;this.status='locked';this.buffers={};this.hornCount=0;this.isEngineActive=false;this.fetcher=fetcher;this.onStatus=onStatus;
   this.contextFactory=contextFactory||(()=>{const C=globalThis.AudioContext||globalThis.webkitAudioContext;return C?new C():null;});
  }
@@ -19,7 +19,7 @@ export class GameAudio {
   })).then(entries=>{
    this.buffers=Object.fromEntries(entries);const source=c.createBufferSource();source.buffer=this.buffers.engine;source.loop=true;source.connect(this.engineGain);source.start();this.engine=source;this.report('ready');
    if(this.hornHeld&&!this.held&&this.on)this.playHorn();return true;
-  }).catch(()=>{this.report('unavailable');return false;});return this.loading;
+  }).catch(error=>{this.error=String(error?.message||error);console.warn('Game audio loading failed:',this.error);this.report('unavailable');return false;});return this.loading;
  }
  setOn(value){this.on=value;if(this.ctx)this.master.gain.setTargetAtTime(value?.7:0,this.ctx.currentTime,.03);if(!value){this.isEngineActive=false;this.stopHorn();}}
  hold(value){this.held=value;if(!this.ctx)return;if(value){this.isEngineActive=false;this.hornHeld=false;this.stopHorn();this.ctx.suspend().catch(()=>{});}else this.ctx.resume().catch(()=>this.report('blocked'));}
