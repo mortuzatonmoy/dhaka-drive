@@ -1,0 +1,78 @@
+// Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
+import {ROAD_CENTERS,ROAD_SPACING,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=openworld-1';
+
+export const VEHICLES={
+ gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:1,price:18000,color:'#f36b35',sound:'sport',radio:true},
+ storm:{name:'তুফান',max:32,reverse:8,accel:15,brake:25,grip:.225,mass:1150,hx:1.03,hz:2.15,armor:.9,price:40000,color:'#263a63',sound:'sport',radio:true},
+ car:{name:'সেডান',max:19,reverse:7,accel:9,brake:17,grip:.21,mass:1100,hx:.98,hz:1.85,armor:1,price:4000,color:'#d0bb8b',sound:'car',radio:true},
+ cng:{name:'সিএনজি',max:13,reverse:5,accel:6.5,brake:13,grip:.25,mass:500,hx:.85,hz:1.3,probe:[-.5,.5],radius:.8,armor:1.5,price:2500,color:'#327963',sound:'cng',radio:true},
+ rickshaw:{name:'রিকশা',max:7.5,reverse:2,accel:3.4,brake:8,grip:.3,mass:240,hx:.85,hz:1.45,probe:[-.6,.6],radius:.75,armor:1.8,price:900,color:'#43957c',sound:'bell'},
+ bike:{name:'সাইকেল',max:9,reverse:1.5,accel:4.5,brake:9,grip:.34,mass:90,hx:.4,hz:1.15,probe:[-.7,0,.7],radius:.42,armor:2,price:500,color:'#5d8e9b',sound:'bell'},
+ bus:{name:'লোকাল বাস',max:15,reverse:5,accel:4.8,brake:11,grip:.15,mass:7000,hx:1.25,hz:4.2,probe:[-3,-1.5,0,1.5,3],radius:1.2,armor:.35,price:12000,color:'#b8443a',sound:'bus',radio:true},
+ police:{name:'পুলিশের গাড়ি',max:25,reverse:8,accel:12,brake:20,grip:.21,mass:1300,hx:.98,hz:1.85,armor:.8,color:'#eef0ea',sound:'car',radio:true}
+};
+export const PAINTS=['#f36b35','#c62f36','#263a63','#2f7f68','#e8c14c','#e9e6da','#22272c','#8a4f8f'];
+export const money=n=>'৳'+bn(Math.round(n).toLocaleString('en-IN'));
+
+// --- Wanted level -------------------------------------------------------------
+export const STAR_HEAT=[20,50,100,170,260];
+export const CRIMES={bump:7,person:26,bike:16,steal:12,stealPolice:45,punch:11,police:28};
+export class Wanted{
+ constructor(){this.heat=0;this.hidden=0;}
+ get stars(){let n=0;while(n<5&&this.heat>=STAR_HEAT[n])n++;return n;}
+ get needed(){return 7+this.stars*3;}
+ crime(kind){return this.add(CRIMES[kind]||0);}
+ add(points){const before=this.stars;this.heat=Math.min(320,this.heat+points);this.hidden=0;return this.stars-before;}
+ raise(stars){this.heat=Math.max(this.heat,STAR_HEAT[clamp(stars,1,5)-1]);this.hidden=0;}
+ clear(){this.heat=0;this.hidden=0;}
+ /** Returns true when a star has just been lost. */
+ update(dt,seen){
+  if(!this.stars){this.heat=Math.max(0,this.heat-dt*.6);this.hidden=0;return false;}
+  if(seen){this.hidden=0;return false;}
+  this.hidden+=dt;if(this.hidden<this.needed)return false;
+  const s=this.stars;this.heat=s>1?STAR_HEAT[s-2]:0;this.hidden=0;return true;
+ }
+}
+export const fineFor=(stars,cash)=>Math.min(cash,250*Math.max(1,stars));
+export const hospitalBill=cash=>Math.min(cash,400);
+export function crashDamage(speed,spec){return {vehicle:Math.max(0,speed-4)*1.7*(spec.armor||1),player:Math.max(0,speed-9)*1.15*(spec.mass<300?2:1)};}
+export const repairCost=hp=>Math.ceil((100-clamp(hp,0,100))*6);
+
+// --- Traffic signals ----------------------------------------------------------
+export const SIGNAL_CYCLE=24;
+export function signalState(axis,ix,iz,time){
+ const t=(((time+((ix*7+iz*5)%4)*6)%SIGNAL_CYCLE)+SIGNAL_CYCLE)%SIGNAL_CYCLE,local=axis==='z'?t:(t+SIGNAL_CYCLE/2)%SIGNAL_CYCLE;
+ return local<9.5?'green':local<11.5?'yellow':'red';
+}
+/** Must this lane follower wait at the next junction? half is half its length. */
+export function mustStop(plan,half,time){
+ const rel=(plan.along-ROAD_CENTERS[0])/ROAD_SPACING,next=plan.sign>0?Math.ceil(rel):Math.floor(rel);
+ if(next<0||next>=GRID_SIZE)return false;
+ const gap=Math.abs(ROAD_CENTERS[next]-plan.along)-11.6-half;if(gap<0||gap>2.4)return false;
+ return signalState(plan.axis,plan.axis==='z'?plan.road:next,plan.axis==='z'?next:plan.road,time)!=='green';
+}
+export function junctionAt(x,z){const ix=roadIndex(x),iz=roadIndex(z);return Math.abs(x-ROAD_CENTERS[ix])<11&&Math.abs(z-ROAD_CENTERS[iz])<11?{ix,iz}:null;}
+
+// --- Clock, light and water ---------------------------------------------------
+export const DAY_MINUTES=1440,CLOCK_RATE=2;
+const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+export function daylight(clock){const h=clock/60;return smooth(5,7,h)*(1-smooth(17.5,19.3,h));}
+export function duskGlow(clock){const h=clock/60;return Math.max(0,1-Math.abs(h-6)/1.3,1-Math.abs(h-18.3)/1.3);}
+export function rushHour(clock){const h=clock/60;return (h>=8&&h<10)||(h>=17&&h<19.5);}
+export function clockText(clock){const h=Math.floor(clock/60)%24,m=Math.floor(clock%60/10)*10,part=h<4?'রাত':h<6?'ভোর':h<12?'সকাল':h<15?'দুপুর':h<18?'বিকাল':h<20?'সন্ধ্যা':'রাত';return part+' '+bn(h%12||12)+':'+bn(String(m).padStart(2,'0'));}
+/** Low-lying stretches of north-south road that fill with rainwater. */
+export const lowStreet=(i,j)=>(i*5+j*11)%6===0;
+export function floodAt(x,z){const ix=roadIndex(x),j=blockIndex(z),cz=ROAD_CENTERS[j]+ROAD_SPACING/2;return lowStreet(ix,j)&&Math.abs(x-ROAD_CENTERS[ix])<11&&Math.abs(z-cz)<12;}
+
+// --- Save data ----------------------------------------------------------------
+export const SAVE_KEY='dhaka-drive-save-v1';
+export const newSave=()=>({money:1000,health:100,story:0,jobs:0,clock:480,visited:[],owned:[{kind:'gt',color:VEHICLES.gt.color,hp:100}],active:0,sound:true,speech:true,station:0});
+export function readSave(text){
+ const base=newSave();let raw;try{raw=JSON.parse(text);}catch{return base;}
+ if(!raw||typeof raw!=='object')return base;
+ const num=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d;
+ const owned=(Array.isArray(raw.owned)?raw.owned:[]).filter(v=>v&&VEHICLES[v.kind]?.price).slice(0,8).map(v=>({kind:v.kind,color:/^#[0-9a-f]{6}$/i.test(v.color)?v.color:VEHICLES[v.kind].color,hp:num(v.hp,0,100,100)}));
+ if(!owned.length)owned.push(...base.owned);
+ return {money:Math.floor(num(raw.money,0,1e9,base.money)),health:num(raw.health,20,100,100),story:Math.floor(num(raw.story,0,99,0)),jobs:Math.floor(num(raw.jobs,0,1e6,0)),clock:num(raw.clock,0,DAY_MINUTES-1,base.clock),
+  visited:(Array.isArray(raw.visited)?raw.visited:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<5).filter((n,i,a)=>a.indexOf(n)===i),owned,active:Math.floor(num(raw.active,0,owned.length-1,0)),sound:raw.sound!==false,speech:raw.speech!==false,station:Math.floor(num(raw.station,0,3,0))};
+}

@@ -11,3 +11,26 @@
 
 @media(pointer:coarse),(max-width:760px){.interaction{top:84px;bottom:auto;left:13px;transform:none;width:112px;gap:5px}.interaction button{width:112px;min-height:44px;padding:8px 6px;font-size:12px;line-height:1.5}.interaction small{display:none}.interaction>span{font-size:9px;letter-spacing:1px;padding:4px 9px}}
 @media(max-height:550px){.interaction{top:auto;bottom:98px;left:50%;transform:translateX(-50%);width:auto}.interaction button{width:auto;min-height:40px;padding:8px 12px}.interaction>span{display:none}}
+
+/* Open-world HUD */
+#hurt{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 130px 30px #b3261e;transition:opacity .25s;z-index:2}
+#phone{position:relative}#phone-dot{position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#ff6a4d;border:2px solid #173238}
+.status-row{display:flex;justify-content:space-between;align-items:center}.status-row b{font-size:21px;color:#a9e0a0;font-weight:600}.stars{font:20px/1 system-ui;letter-spacing:1px;color:#ffffff38}.stars b{color:#ffd05e;font-weight:400}.stars.hiding b{animation:blink .9s steps(2) infinite}@keyframes blink{50%{opacity:.25}}
+.bars{display:flex;gap:14px;margin:11px 0 4px}.bars label{flex:1;font-size:11px;color:#dce5dd}.bars .progress-track{display:block;height:6px;margin-top:4px}#health-bar{background:#ee7564}#vehicle-bar{background:#8cc3dc}.progress-track i{border-radius:5px}
+.journey-title b{font-size:19px;font-variant-numeric:tabular-nums}.journey-title b.late{color:#ff8a73}.journey p{font-size:14px;line-height:1.55;color:#eef2ea;margin-top:0}.journey p.meta{display:flex;justify-content:space-between;font-size:12px;color:#cbd6cf;margin-top:9px}
+.touch-only{display:none}.reset{display:none}
+.dialog{position:absolute;left:50%;bottom:190px;transform:translateX(-50%);z-index:4;width:min(540px,88vw);padding:14px 20px;border-radius:12px;background:#122a30ee;text-align:center;pointer-events:none}.dialog span{font-size:13px;font-weight:700;color:#f3c875}.dialog p{margin:4px 0 0;font-size:18px;line-height:1.6}
+.panel-card{width:min(620px,100%);max-height:100%;overflow:auto;background:#17333bf7;border:1px solid #ffffff22;border-radius:18px;padding:22px 26px 26px}#panel{justify-content:center;background:#0e252ccc;padding:24px;z-index:6}.panel-card header{display:flex;justify-content:space-between;align-items:center}.panel-card h2{font-size:25px;margin:0}.panel-card h3{font-size:15px;color:#f1c577;margin:22px 0 8px}#panel-close{width:44px;height:44px;border:0;border-radius:10px;background:#ffffff14;font:18px system-ui}
+.row{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid #ffffff17}.row>div{flex:1;min-width:0}.row b{display:block;font-size:16px;font-weight:600}.row small{display:block;font-size:13px;line-height:1.55;color:#c6d3cd}.row button{border:0;border-radius:9px;background:#f2c46f;color:#183237;font-weight:700;padding:11px 16px;min-height:44px;white-space:nowrap}.row button:disabled{background:#ffffff1f;color:#c2cdc8;cursor:default;opacity:1}
+.dot{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;color:#14292f;font-weight:700}.paints{display:flex;flex-wrap:wrap;gap:10px;padding:8px 0}.paints button{width:44px;height:44px;border-radius:50%;border:2px solid #ffffff66}.paints button.current{border:4px solid #fff}
+#pause-screen{z-index:7}.toggles{display:flex;gap:10px}.pause-card .keys{font-size:13px;line-height:1.9;margin:20px 0 0}.danger{color:#ffb3a2}
+#down-screen{justify-content:center;background:#0b1a1fd9;z-index:5}.down-card{text-align:center}.down-card h2{font-size:clamp(38px,8vw,68px);margin:0;color:#ffcf73}.down-card p{font-size:18px}
+#toast{top:92px;max-width:min(430px,90vw)}
+@media(min-width:761px) and (pointer:fine){.reset{display:none}}
+@media(pointer:coarse),(max-width:760px){
+ .touch-only{display:block}.journey{top:72px;right:13px;width:212px;padding:10px 13px}.status-row b{font-size:17px}.stars{font-size:16px}.bars{gap:10px;margin:7px 0 2px}.bars label{font-size:10px}.journey-title{font-size:14px;margin:6px 0 2px}.journey p{font-size:12px}.journey p.meta{font-size:11px;margin-top:4px}
+ .interaction{top:72px}.interaction button.touch-only,.walking .interaction button.touch-only{background:#16353edb;color:#fff;border-color:#ffffff44}.reset{display:block;bottom:206px;right:20px;min-height:40px}nav button{min-height:42px;font-size:13px;padding:9px 11px}
+ #toast{top:255px;font-size:14px}.dialog{bottom:285px;padding:11px 15px}.dialog p{font-size:15px}.panel-card{padding:16px 17px 20px}#panel{padding:12px}.touch-controls button{user-select:none}}
+@media(max-height:550px){
+ .journey{top:64px;width:212px}.journey p{display:block}.interaction{flex-direction:row;top:auto;bottom:22px;gap:7px;transform:translateX(-50%)}.interaction button{min-height:44px}.dialog{bottom:84px}.dialog p{font-size:14px}#toast{top:64px}.reset{bottom:auto;top:64px;right:auto;left:15px}.pause-card{padding:14px 22px;max-height:96vh;overflow:auto}.pause-card button{margin-top:9px}.pause-card .keys{display:none}.pause-card h2{margin:4px 0}.speed-panel{bottom:86px;padding:8px 12px}.speed-panel strong{font-size:28px}.map-panel{bottom:86px}}
+@media(prefers-reduced-motion:reduce){.stars.hiding b{animation:none;opacity:.55}}
