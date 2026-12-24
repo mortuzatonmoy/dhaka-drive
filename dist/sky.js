@@ -1,6 +1,6 @@
 // Day, night and rain.
 import * as THREE from './vendor/three.module.js';
-import {daylight,duskGlow} from './rules.js?v=openworld-1';
+import {daylight,duskGlow} from './rules.js?v=sound-1';
 const C=c=>new THREE.Color(c),DAY=C('#c3d5cd'),NIGHT=C('#16243a'),DUSK=C('#d99a6c'),RAIN=C('#7f9092'),SUN=C('#ffdab1'),MOON=C('#8fa9dc'),LOW=C('#ff9c5a');
 export class Sky{
  constructor(scene,sun,ambient,compact){

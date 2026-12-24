@@ -1,5 +1,5 @@
-import {WORLD_MIN,WORLD_MAX} from './city-layout.js?v=openworld-1';
-export {ROAD_CENTERS,roadAt} from './city-layout.js?v=openworld-1';
+import {WORLD_MIN,WORLD_MAX} from './city-layout.js?v=sound-1';
+export {ROAD_CENTERS,roadAt} from './city-layout.js?v=sound-1';
 export function freshCar(){return {x:-2.5,z:16,yaw:Math.PI,speed:0,steer:0};}
 function approach(value,target,step){return value<target?Math.min(value+step,target):Math.max(value-step,target);}
 const DEFAULT_SPEC={max:19,reverse:7,accel:9.5,brake:15,grip:.21,mass:1200,probe:[-1.12,0,1.12],radius:1};

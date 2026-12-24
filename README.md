@@ -11,12 +11,12 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 - **Money and health:** hospital, tea stalls and Mamun's garage (repair, paint, buy vehicles). A repaint out of police sight clears your stars.
 - **Phone (P):** an eight-mission story from Mamun, Ruby and Ustad Kalam, plus endless passenger, parcel and race jobs.
 - **Living city:** day and night, rain and flooded streets, traffic signals, buses, rush-hour jams, fleeing crowds and fist fights (non-graphic).
-- **Sound:** engine, horn, crash, siren and rain, and three radio stations with original generated tunes. No audio files.
+- **Sound:** original engine and car-horn recordings generated with Sound, bundled locally as compact mono WAV files. The engine loops smoothly and changes pitch/level with speed and throttle. H or the mobile horn button sounds the horn; Q or “শব্দ চালু / বন্ধ” toggles audio. Sound starts after the first keyboard/touch interaction, stops during pause, and the engine fades out on foot. Driver reactions remain Bengali text. This build contains no radio music or synthesized sound effects.
 - **Saving:** money, health, vehicles, story and discoveries are kept in this browser. “সব মুছে নতুন খেলা” in the pause menu erases them.
 
 ## Controls
 
-WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake or run · Shift run · H horn · X or click punch · P phone · Q radio · C camera · M map · R back to the nearest road · Esc pause. Touch screens have buttons for all of the essentials.
+WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake or run · Shift run · H horn · X or click punch · P phone · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have buttons for all of the essentials.
 
 ## Code map
 
@@ -41,3 +41,5 @@ Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the ro
 38 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, street fights and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. There are no guns and no multiplayer.
+
+Audio assets: `dist/audio/engine.wav` (7.9 s) and `dist/audio/horn.wav` (1.5 s), 32 kHz mono PCM. Generated source recordings were edited only for level, sample rate, fades and an engine loop crossfade. Original WAVs and continuation data are kept outside the public repository.

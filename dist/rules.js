@@ -1,5 +1,5 @@
 // Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
-import {ROAD_CENTERS,ROAD_SPACING,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=openworld-1';
+import {ROAD_CENTERS,ROAD_SPACING,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=sound-1';
 
 export const VEHICLES={
  gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:1,price:18000,color:'#f36b35',sound:'sport',radio:true},
