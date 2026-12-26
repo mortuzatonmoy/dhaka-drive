@@ -125,7 +125,7 @@ function metroPanel(body){
  body.append(el('small','',why||'গাড়ি এখানেই থাকবে। নেমে R চাপলে নিজের গাড়ি কাছে চলে আসবে।'));
 }
 function ride(from,to){
- const minutes=rideMinutes(from,to);closePanel();pay(-FARE);state.clock=(state.clock+minutes)%DAY_MINUTES;if(missions.time!==null)missions.time=Math.max(5,missions.time-minutes*1.5);
+ const minutes=rideMinutes(from,to);closePanel();pay(-FARE);car.speed=0;car.slip=0;mode='walking';stunts.clearChain();state.clock=(state.clock+minutes)%DAY_MINUTES;if(missions.time!==null)missions.time=Math.max(5,missions.time-minutes*1.5);
  walker={x:to.x+5,z:to.z,y:.22,yaw:-Math.PI/2,speed:0,vy:0};city.updateDistrict(walker.x,walker.z);city.resetPopulation(walker);obstacles=city.obstacles;syncMode();updateCamera(1,true);audio.tone(740,.25,.16,'sine');toast(to.name+'। দরজা বাঁ দিকে খুলবে।');save();
 }
 function settingsPanel(body){
@@ -166,19 +166,19 @@ function lend(kind){
 }
 function clearAround(p,radius){for(const a of city.actors)if(Math.hypot(a.pose.x-p.x,a.pose.z-p.z)<radius)city.spawn(a,car,true);}
 /** Some missions leave their vehicle waiting for you; keep one there until it is taken. */
-function parkLoan(){const s=missions.step;if(s?.type!=='get'||s.x===undefined||vehicles.some(v=>v.kind===s.kind&&v.hp>0&&Math.hypot(v.x-s.x,v.z-s.z)<60))return;clearAround(s,7);addVehicle({kind:s.kind,color:VEHICLES[s.kind].color,x:s.x,z:s.z,yaw:0});syncMode();}
+function parkLoan(){const s=missions.step;if(s?.type!=='get'||s.x===undefined||vehicles.some(v=>v.kind===s.kind&&v.hp>0&&Math.hypot(v.x-s.x,v.z-s.z)<12))return;clearAround(s,7);addVehicle({kind:s.kind,color:VEHICLES[s.kind].color,x:s.x,z:s.z,yaw:0});syncMode();}
 function startTrial(){
  mount();const c=missions.mission.circuit;if(car.hp<30){car.hp=30;if(car.owned)car.owned.hp=30;}Object.assign(car,lineAt(raceLine(c.start,c.points),-6,2.6),{speed:0,steer:0,slip:0});stunts.clearChain();
  for(const v of [...vehicles])if(v!==car&&Math.hypot(v.x-car.x,v.z-car.z)<18)removeVehicle(v);city.updateDistrict(car.x,car.z);city.resetPopulation(car);obstacles=city.obstacles;clearAround(car,17);trialWait=3.2;syncMode();updateCamera(1,true);audio.tone(520,.18,.2,'square');
 }
 function finishTrial(time,circuit){
  const c=circuit,r=recordTrial(state.records,c,time,car.kind),won=beats(challenge,c.id,time);pay(r.cash);audio.good();
- toast(timeText(time)+(r.medal>=0?' · '+MEDALS[r.medal]:'')+(won?' · চ্যালেঞ্জ জিতেছ!':r.best?' · নতুন রেকর্ড!':'')+' · '+money(r.cash));if(won){challenge=null;}save();
+ toast(timeText(time)+(r.medal>=0?' · '+MEDALS[r.medal]:'')+(won?' · চ্যালেঞ্জ জিতেছ!':r.best?' · নতুন রেকর্ড!':'')+' · '+money(r.cash));if(won)challenge=null;ringAt=Math.max(ringAt,elapsed+14);save();
 }
 /** Closes a survival run, however it ended. Returns false when none was running. */
 function endSurvival(){
  if(missions.mission?.id!=='survival')return false;const time=missions.age;missions.stop();if(time<1)return true;const best=recordSurvival(state.records,time),won=beats(challenge,'survival',time),cash=survivalPay(time);if(won)challenge=null;pay(cash);
- toast('টিকেছ '+timeText(time)+(won?' · চ্যালেঞ্জ জিতেছ!':best?' · নতুন রেকর্ড!':'')+' · '+money(cash));save();return true;
+ toast('টিকেছ '+timeText(time)+(won?' · চ্যালেঞ্জ জিতেছ!':best?' · নতুন রেকর্ড!':'')+' · '+money(cash));ringAt=Math.max(ringAt,elapsed+14);save();return true;
 }
 function startRace(){
  if(missions.step.solo){startTrial();return;}
@@ -234,7 +234,7 @@ function interact(){if(frozen())return;
 function placeHere(){const p=focus();return PLACES.find(q=>Math.hypot(p.x-q.x,p.z-q.z)<5.5&&Math.abs(p.speed)<3&&(p.y||0)<1)||null;}
 function usePlace(){const p=placeHere();if(!p||frozen())return false;
  if(p.id==='garage'){openPanel('garage');return true;}
- if(p.id==='metro'){if(!walking())return false;openPanel('metro');return true;}
+ if(p.id==='metro'){openPanel('metro');return true;}
  if(p.id==='tea'||p.id==='hospital'){const cost=p.id==='tea'?50:200,gain=p.id==='tea'?40:100;if(state.health>=100)toast('তুমি একদম সুস্থ আছ।');else if(state.money<cost)toast('টাকা কম। লাগবে '+money(cost));else{pay(-cost);state.health=Math.min(100,state.health+gain);toast(p.id==='tea'?'এক কাপ চা আর বিস্কুট। শরীর চাঙ্গা!':'চিকিৎসা হয়ে গেছে।');}return true;}
  if(p.id==='fuchka'){if(state.money<80)toast('টাকা কম। লাগবে '+money(80));else{pay(-80);state.health=Math.min(100,state.health+15);stunts.nitro=1;spicyUntil=elapsed+60;audio.munch();toast('উফ কী ঝাল! নাইট্রো ফুল, ৬০ সেকেন্ড তাড়াতাড়ি ভরবে।');track('fuchka');}return true;}
  toast(wanted.stars?'নিজে থেকেই থানায়? সাহস আছে!':'থানা। আইন মেনে চলো।');return true;}
@@ -326,7 +326,7 @@ function readPad(){
   else if(open){const buttons=[...open.querySelectorAll('button:not(:disabled)')].filter(b=>b.offsetParent),k=buttons.indexOf(document.activeElement);
    if(a==='down'||a==='up'){const b=buttons[(k+(a==='down'?1:-1)+buttons.length)%buttons.length];b?.focus();b?.scrollIntoView({block:'nearest'});}
    else if(a==='ok')(k<0?buttons[0]:buttons[k])?.click();else if(a==='back'||a==='phone')menu?closePanel():pause(false);}
-  else if(!down){if(a==='action'){padHorn=!walking();action();}else({interact,camera:()=>$('camera').click(),phone:()=>openPanel('phone'),road:toRoad,map:()=>$('map-toggle').click(),garage:()=>{if(placeHere()?.id==='garage')usePlace();}})[a]?.();}
+  else if(!down){if(a==='action'){padHorn=!walking();action();}else({interact,camera:()=>$('camera').click(),phone:()=>openPanel('phone'),road:toRoad,map:()=>$('map-toggle').click(),garage:()=>{if(['garage','metro'].includes(placeHere()?.id))usePlace();}})[a]?.();}
  }
 }
 let lastTime=performance.now(),hudTime=0,saveTime=0,lastSeen=false,siren=Infinity;
@@ -400,11 +400,11 @@ function hud(){
  const here=placeHere();$('objective').textContent=grabbing?'পুলিশ ধরে ফেলছে, পালাও!':m?missions.objective(kindNow())+(t?' · '+bn(Math.round(Math.hypot(t.x-p.x,t.z-p.z)/10)*10)+' মি':''):stars?(lastSeen?'পুলিশের চোখের আড়ালে যাও':'লুকিয়ে থাকো, স্টার কমছে…'):STORY[state.story]?'ফোন খুলে মিশন বা কাজ নাও':'গল্প শেষ। যা খুশি করো!';
  $('phone-dot').classList.toggle('hidden',Boolean(m||!STORY[state.story]||stars));
  const near=w?reachable():null,e=compact?'':'E · ';$('interact').textContent=near?e+near.name+(near.v?.owned||near.v?'তে ওঠো':' নাও'):w&&here?e+(here.id==='garage'?'গ্যারেজ খোলো':here.id==='tea'?'চা খাও ৳৫০':here.id==='fuchka'?'ফুচকা খাও ৳৮০':here.id==='hospital'?'চিকিৎসা ৳২০০':here.id==='metro'?'মেট্রোয় ওঠো':'থানা'):w?'গাড়ির কাছে যাও':e+'নেমে পড়ো';
- $('interaction-hint').textContent=!w&&here?.id==='garage'?'গ্যারেজে ঢুকতে G চাপো':!w&&here?.id==='metro'?'মেট্রোয় উঠতে গাড়ি থেকে নামো':w?'X বা ক্লিক: ঘুসি · Space: দৌড়':car.hp<=0?'গাড়ি নষ্ট, নেমে অন্যটা নাও':'Shift: নাইট্রো · মোড়ে Space: ড্রিফট';garageButton.classList.toggle('hidden',w||here?.id!=='garage');
+ $('interaction-hint').textContent=!w&&here?.id==='garage'?'গ্যারেজে ঢুকতে G চাপো':!w&&here?.id==='metro'?'মেট্রোয় উঠতে G চাপো':w?'X বা ক্লিক: ঘুসি · Space: দৌড়':car.hp<=0?'গাড়ি নষ্ট, নেমে অন্যটা নাও':'Shift: নাইট্রো · মোড়ে Space: ড্রিফট';garageButton.classList.toggle('hidden',w||!['garage','metro'].includes(here?.id));garageButton.textContent=here?.id==='metro'?'মেট্রোয় ওঠো':'গ্যারেজ খোলো';
  const d=$('game').dataset;for(const [k,v]of Object.entries(city.stats))d[k]=String(v);d.loadedBlocks=String(city.stats.blocks);d.playerX=p.x.toFixed(2);d.playerZ=p.z.toFixed(2);d.playerY=(p.y||0).toFixed(2);d.stars=String(stars);d.police=String(police.units.length);
  drawMap();const r=roadAt(p.x,p.z);if(r!==lastRoad){lastRoad=r;d.street=r;$('street-name').textContent=r;}
 }
-const garageButton=el('button','hidden','গ্যারেজ খোলো');garageButton.type='button';garageButton.onclick=()=>usePlace();$('interaction-hint').before(garageButton);window.addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&!frozen()&&placeHere()?.id==='garage')usePlace();});
+const garageButton=el('button','hidden','গ্যারেজ খোলো');garageButton.type='button';garageButton.onclick=()=>usePlace();$('interaction-hint').before(garageButton);window.addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&!frozen()&&['garage','metro'].includes(placeHere()?.id))usePlace();});
 function animate(now){requestAnimationFrame(animate);const dt=Math.max(0,Math.min((now-lastTime)/1000,.05));const real=(now-pace.last)/1000;pace.last=now;if(real>0&&real<.5)pace.live=(pace.live||1/real)*.92+.08/real;if(frozen())pace.time=pace.frames=0;else if(pace.frame(real)&&state.settings.quality==='auto'&&level>0){setQuality(lower(level));toast('গতি বাড়াতে গ্রাফিক্স একটু কমানো হলো।');}lastTime=now;frame(dt,now);renderer.render(scene,camera);}
 function frame(dt,now=performance.now()){
  readPad();if(down&&!paused&&now>down.until)recover();const still=frozen();if(!still)simulate(dt);const step=still?0:dt;
@@ -415,5 +415,5 @@ function frame(dt,now=performance.now()){
 }
 freshDaily();toggles();syncMode();syncModels(0);sky.update(0,state.clock,car,true);updateCamera(1,true);hud();$('loading').classList.add('hidden');document.body.classList.add('playing');
 // ?debug exposes the live objects to the automated browser checks.
-if(new URLSearchParams(location.search).has('debug'))globalThis.dhaka={state,city,police,wanted,missions,sky,audio,vehicles,stunts,rivals,scenery,pad,setQuality,keepsakes,simulate,frame,render:()=>renderer.render(scene,camera),renderer,keys,interact,begin,action,openPanel,closePanel,STORY,get car(){return car;},get walker(){return walker;},get mode(){return mode;},get down(){return down;},stop(){globalThis.requestAnimationFrame=()=>0;}};
+if(new URLSearchParams(location.search).has('debug'))globalThis.dhaka={scene,camera,state,city,police,wanted,missions,sky,audio,vehicles,stunts,rivals,scenery,pad,setQuality,keepsakes,simulate,frame,render:()=>renderer.render(scene,camera),renderer,keys,interact,begin,action,openPanel,closePanel,STORY,get car(){return car;},get walker(){return walker;},get mode(){return mode;},get down(){return down;},stop(){globalThis.requestAnimationFrame=()=>0;}};
 requestAnimationFrame(animate);toast(challenge?'চ্যালেঞ্জ: '+challengeText()+'। ফোন খুলে “মোড” দেখো।':state.story||state.money!==1000?'ফিরে এসেছ! আগের খেলা যেমন ছিল তেমনই আছে।':'স্বাগতম! শহরটা তোমার। ফোন এলেই মিশন শুরু।');

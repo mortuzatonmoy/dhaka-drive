@@ -44,7 +44,7 @@ export class Scenery{
  }
  /** Returns how loud a passing train is, from 0 to 1. */
  update(dt,focus,city,night=0){
-  this.time+=dt;this.glow.emissiveIntensity=.25+night*1.3;const key=city.key+':'+this.festival;if(key!==this.key){this.key=key;this.decorate(city.chunks.values());this.ponds=[...city.chunks.values()].filter(b=>b.type==='pond');}
+  this.time+=dt;this.glow.emissiveIntensity=.25+night*1.3;const key=city.key+':'+this.festival;if(key!==this.key){this.key=key;this.decorate([...city.chunks.values()]);this.ponds=[...city.chunks.values()].filter(b=>b.type==='pond');}
   let loud=0;this.trains.forEach((g,n)=>{const t=trainAt(this.time,n);g.position.x=t.x;g.position.z=t.z;const d=Math.hypot(t.x-focus.x,t.z-focus.z);g.visible=d<230;if(t.moving)loud=Math.max(loud,1-d/75);});
   this.boats.forEach((g,n)=>{const b=this.ponds[n];g.visible=Boolean(b);if(!b)return;const a=this.time*.16+b.i*1.7+b.j,cx=ROAD_CENTERS[b.i]+ROAD_SPACING/2,cz=ROAD_CENTERS[b.j]+ROAD_SPACING/2;g.position.set(cx+Math.sin(a)*4.6,.36+Math.sin(this.time*1.6+n)*.03,cz+Math.cos(a)*4.6);g.rotation.set(0,a+Math.PI/2,Math.sin(this.time*1.3+n)*.03);});
   const close=focus.x<WORLD_MIN+170;this.river.visible=close;this.riverBoats.forEach((g,n)=>{g.visible=close;if(!close)return;const way=n%2?1:-1,span=300,z=((n*71+way*this.time*(2.2+n*.35)-focus.z)%span+span*1.5)%span-span/2;g.position.set(WORLD_MIN-14-n*9,-.05+Math.sin(this.time*1.2+n)*.05,focus.z+z);g.rotation.set(0,way>0?0:Math.PI,Math.sin(this.time+n)*.03);});
