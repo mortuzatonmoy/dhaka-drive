@@ -19,6 +19,7 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 - **Festivals:** Pohela Boishakh (13–15 April) hangs bunting and paints alpana on junctions; Eid brings lights and crescents. They follow the date, or can be chosen in settings. Eid dates are calculated and may differ from the moon sighting by a day.
 - **Living city:** day and night, rain and flooded streets, traffic signals, buses, rush-hour jams, fleeing crowds and fist fights (non-graphic).
 - **Sound:** the engine and car horn are original recordings generated with Sound, bundled as mono WAV files. Crashes, tyres, nitro, siren, rain, thunder, phone, coins and bells are made in code (`sfx.js`). H or the mobile horn button sounds the horn; Q toggles audio. Sound starts after the first keyboard/touch interaction and stops during pause. There is no music.
+- **Map:** round, with the player in the middle. It turns with the vehicle so that ahead is always up; “উ” on the rim marks north. M switches to a still view of the whole city.
 - **Saving:** money, health, vehicles, story and discoveries are kept in this browser. “সব মুছে নতুন খেলা” in the pause menu erases them.
 
 ## Controls

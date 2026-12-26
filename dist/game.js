@@ -293,21 +293,31 @@ function updateCamera(dt,snap=false){const p=focus(),w=walking(),view=p.yaw-(w?0
  if(camMode===1&&Math.abs(p.x-METRO_X)<9&&hasLine(roadIndex(p.x),blockIndex(p.z)))desiredCam.y=Math.min(desiredCam.y,7.6);
  fovKick+=((!w&&stunts.burning?9:0)-fovKick)*(1-Math.exp(-dt*5));camera.fov=w?60:57+Math.abs(car.speed)*.22+fovKick;camera.updateProjectionMatrix();const a=snap?1:1-Math.exp(-dt*8);camera.position.lerp(desiredCam,a);camTarget.lerp(desiredTarget,a);camera.lookAt(camTarget);for(const v of vehicles)v.model.group.visible=v!==car||w||camMode!==2;
 }
-const mapCtx=$('map').getContext('2d');let wholeMap=false;
+// A round map with the player in the middle. It turns with the player, so ahead is always up; the whole-city view stands still.
+const MAP=120,RIM=106,mapCtx=$('map').getContext('2d');$('map').width=$('map').height=MAP*4;let wholeMap=false,mapYaw=null;
 $('map-toggle').onclick=()=>{wholeMap=!wholeMap;$('map-toggle').textContent=wholeMap?'কাছের রাস্তা':'পুরো শহর';drawMap();};
-function drawMap(){const ctx=mapCtx,p=focus();ctx.clearRect(0,0,240,240);ctx.fillStyle='#203b3e';ctx.fillRect(0,0,240,240);const span=wholeMap?CITY_SPAN+70:240,scale=240/span,centerX=wholeMap?(WORLD_MIN+WORLD_MAX)/2:p.x,centerZ=wholeMap?(WORLD_MIN+WORLD_MAX)/2:p.z,px=x=>120-(x-centerX)*scale,pz=z=>120-(z-centerZ)*scale;
- // Drawn so that left on the map is left on screen.
- ctx.strokeStyle='#66736b';ctx.lineWidth=Math.max(1,ROAD_WIDTH*scale);for(const v of ROAD_CENTERS){ctx.beginPath();ctx.moveTo(px(v),pz(WORLD_MIN));ctx.lineTo(px(v),pz(WORLD_MAX));ctx.stroke();ctx.beginPath();ctx.moveTo(px(WORLD_MIN),pz(v));ctx.lineTo(px(WORLD_MAX),pz(v));ctx.stroke();}
- ctx.strokeStyle='#6fd0c8';ctx.lineWidth=wholeMap?2:3;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(px(METRO_X),pz(STATIONS[0].z));ctx.lineTo(px(METRO_X),pz(STATIONS.at(-1).z));ctx.stroke();ctx.setLineDash([]);
- const dot=(x,z,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(px(x),pz(z),r,0,Math.PI*2);ctx.fill();};
- const pinned=(x,z,r,c,text)=>{let dx=px(x)-120,dz=pz(z)-120;const k=Math.max(Math.abs(dx),Math.abs(dz))/108,off=k>1;if(off){dx/=k;dz/=k;}ctx.fillStyle=c;ctx.beginPath();ctx.arc(120+dx,120+dz,r,0,Math.PI*2);ctx.fill();if(text&&!off){ctx.fillStyle='#14292f';ctx.font='bold 11px "Nirmala UI","Noto Sans Bengali",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,120+dx,121+dz);}};
- if(!wholeMap){for(const b of city.chunks.values()){ctx.fillStyle=b.type==='pond'?'#488d9a':b.type==='buildings'?'#294749':'#60835c';const s=24*scale;ctx.fillRect(px(ROAD_CENTERS[b.i]+12)-s,pz(ROAD_CENTERS[b.j]+12)-s,s,s);}for(const a of city.actors)dot(a.pose.x,a.pose.z,a.kind==='person'?1.4:2.2,a.fight?'#ff6a4d':a.kind==='person'?'#d7d5b6':'#a6c1af');}
+function drawMap(dt=0){const ctx=mapCtx,p=focus(),mid=(WORLD_MIN+WORLD_MAX)/2,scale=wholeMap?MAP*2/(CITY_SPAN*1.45):1,centerX=wholeMap?mid:p.x,centerZ=wholeMap?mid:p.z;
+ const swing=mapYaw===null?0:Math.atan2(Math.sin(p.yaw-mapYaw),Math.cos(p.yaw-mapYaw));mapYaw=mapYaw===null?p.yaw:mapYaw+swing*(dt?1-Math.exp(-dt*12):1);
+ const turn=wholeMap?0:mapYaw,sin=Math.sin(turn),cos=Math.cos(turn);
+ // Offsets from the middle: left on the map is left on screen.
+ const at=(x,z)=>{const dx=-(x-centerX)*scale,dz=-(z-centerZ)*scale;return [dx*cos-dz*sin,dx*sin+dz*cos];};
+ ctx.setTransform(2,0,0,2,MAP*2,MAP*2);ctx.clearRect(-MAP,-MAP,MAP*2,MAP*2);ctx.save();ctx.beginPath();ctx.arc(0,0,MAP,0,Math.PI*2);ctx.clip();ctx.fillStyle='#203b3e';ctx.fillRect(-MAP,-MAP,MAP*2,MAP*2);
+ const line=(x1,z1,x2,z2)=>{ctx.beginPath();ctx.moveTo(...at(x1,z1));ctx.lineTo(...at(x2,z2));ctx.stroke();},reach=MAP/scale+ROAD_WIDTH;
+ ctx.strokeStyle='#66736b';ctx.lineWidth=Math.max(1,ROAD_WIDTH*scale);for(const v of ROAD_CENTERS){if(Math.abs(v-centerX)<reach)line(v,WORLD_MIN,v,WORLD_MAX);if(Math.abs(v-centerZ)<reach)line(WORLD_MIN,v,WORLD_MAX,v);}
+ if(!wholeMap)for(const b of city.chunks.values()){const x=ROAD_CENTERS[b.i]+12,z=ROAD_CENTERS[b.j]+12;ctx.fillStyle=b.type==='pond'?'#488d9a':b.type==='buildings'?'#294749':'#60835c';ctx.beginPath();for(const [dx,dz]of [[0,0],[24,0],[24,24],[0,24]])ctx.lineTo(...at(x+dx,z+dz));ctx.fill();}
+ ctx.strokeStyle='#6fd0c8';ctx.lineWidth=wholeMap?2:3;ctx.setLineDash([6,4]);line(METRO_X,STATIONS[0].z,METRO_X,STATIONS.at(-1).z);ctx.setLineDash([]);
+ const disc=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();},dot=(x,z,r,c)=>disc(...at(x,z),r,c);
+ const letter=(text,x,y,c)=>{ctx.fillStyle=c;ctx.font='bold 11px "Nirmala UI","Noto Sans Bengali",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,x,y+1);};
+ // Anything beyond the rim waits on the rim, in its own direction.
+ const pinned=(x,z,r,c)=>{let [dx,dy]=at(x,z);const k=Math.hypot(dx,dy)/RIM;if(k>1){dx/=k;dy/=k;}disc(dx,dy,r,c);};
+ if(!wholeMap)for(const a of city.actors)dot(a.pose.x,a.pose.z,a.kind==='person'?1.4:2.2,a.fight?'#ff6a4d':a.kind==='person'?'#d7d5b6':'#a6c1af');
  for(const q of landmarks)if(!q.visited)dot(q.x,q.z,wholeMap?2.4:4,'#f4cd7c');
- for(const q of PLACES){if(wholeMap)dot(q.x,q.z,3,q.color);else if(Math.abs(q.x-p.x)<118&&Math.abs(q.z-p.z)<118)pinned(q.x,q.z,8.5,q.color,q.short);}
+ for(const q of PLACES){if(wholeMap)dot(q.x,q.z,3,q.color);else{const [x,y]=at(q.x,q.z);if(Math.hypot(x,y)<MAP+8){disc(x,y,8.5,q.color);letter(q.short,x,y,'#14292f');}}}
  for(const u of police.units){dot(u.x,u.z,wholeMap?2.5:5,Math.floor(elapsed*3)%2?'#4b8dff':'#ff5146');if(u.foot)dot(u.foot.x,u.foot.z,3,'#4b8dff');}
  for(const u of police.blocks)dot(u.x,u.z,wholeMap?2:4,'#ff5146');for(const r of rivals.list)pinned(r.x,r.z,4.5,'#d58cff');if(!wholeMap)for(const k of keepsakes)if(!state.found.includes(k.i)&&Math.hypot(k.x-p.x,k.z-p.z)<75)dot(k.x,k.z,4,KEEPSAKES[k.kind].color);
- if(walker)pinned(car.x,car.z,5,'#f3836b');const t=missions.target;if(t){pinned(t.x,t.z,8,'#ffd35c','');}
- ctx.save();ctx.translate(px(p.x),pz(p.z));ctx.rotate(Math.PI-p.yaw);ctx.beginPath();ctx.moveTo(0,9);ctx.lineTo(-6,-6);ctx.lineTo(0,-3);ctx.lineTo(6,-6);ctx.closePath();ctx.fillStyle='#fff6dd';ctx.fill();ctx.strokeStyle='#14292f';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+ if(walker)pinned(car.x,car.z,5,'#f3836b');const t=missions.target;if(t)pinned(t.x,t.z,8,'#ffd35c');
+ const nx=sin*RIM,ny=-cos*RIM;disc(nx,ny,8,'#14292f');letter('উ',nx,ny,'#ffe5aa');
+ ctx.translate(...at(p.x,p.z));ctx.rotate(turn-p.yaw);ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(6,6);ctx.lineTo(0,3);ctx.lineTo(-6,6);ctx.closePath();ctx.fillStyle='#fff6dd';ctx.fill();ctx.strokeStyle='#14292f';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
 }
 const driverLines=['ওই গাধা! রাস্তা দেখে চালা!','ধুর শালা! গাড়িটা তো লাগিয়ে দিলি!','চোখে দেখিস না নাকি? আস্তে চালা!','ড্রাইভিং শিখে রাস্তায় নাম, ভাই!'];
 function talk(actor,name,lines){speech={actor,until:elapsed+4.5};$('speech-text').textContent=lines[Math.floor(Math.random()*lines.length)];$('speaker').textContent=name;}
@@ -402,18 +412,18 @@ function hud(){
  const near=w?reachable():null,e=compact?'':'E · ';$('interact').textContent=near?e+near.name+(near.v?.owned||near.v?'তে ওঠো':' নাও'):w&&here?e+(here.id==='garage'?'গ্যারেজ খোলো':here.id==='tea'?'চা খাও ৳৫০':here.id==='fuchka'?'ফুচকা খাও ৳৮০':here.id==='hospital'?'চিকিৎসা ৳২০০':here.id==='metro'?'মেট্রোয় ওঠো':'থানা'):w?'গাড়ির কাছে যাও':e+'নেমে পড়ো';
  $('interaction-hint').textContent=!w&&here?.id==='garage'?'গ্যারেজে ঢুকতে G চাপো':!w&&here?.id==='metro'?'মেট্রোয় উঠতে G চাপো':w?'X বা ক্লিক: ঘুসি · Space: দৌড়':car.hp<=0?'গাড়ি নষ্ট, নেমে অন্যটা নাও':'Shift: নাইট্রো · মোড়ে Space: ড্রিফট';garageButton.classList.toggle('hidden',w||!['garage','metro'].includes(here?.id));garageButton.textContent=here?.id==='metro'?'মেট্রোয় ওঠো':'গ্যারেজ খোলো';
  const d=$('game').dataset;for(const [k,v]of Object.entries(city.stats))d[k]=String(v);d.loadedBlocks=String(city.stats.blocks);d.playerX=p.x.toFixed(2);d.playerZ=p.z.toFixed(2);d.playerY=(p.y||0).toFixed(2);d.stars=String(stars);d.police=String(police.units.length);
- drawMap();const r=roadAt(p.x,p.z);if(r!==lastRoad){lastRoad=r;d.street=r;$('street-name').textContent=r;}
+ const r=roadAt(p.x,p.z);if(r!==lastRoad){lastRoad=r;d.street=r;$('street-name').textContent=r;}
 }
 const garageButton=el('button','hidden','গ্যারেজ খোলো');garageButton.type='button';garageButton.onclick=()=>usePlace();$('interaction-hint').before(garageButton);window.addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&!frozen()&&['garage','metro'].includes(placeHere()?.id))usePlace();});
 function animate(now){requestAnimationFrame(animate);const dt=Math.max(0,Math.min((now-lastTime)/1000,.05));const real=(now-pace.last)/1000;pace.last=now;if(real>0&&real<.5)pace.live=(pace.live||1/real)*.92+.08/real;if(frozen())pace.time=pace.frames=0;else if(pace.frame(real)&&state.settings.quality==='auto'&&level>0){setQuality(lower(level));toast('গতি বাড়াতে গ্রাফিক্স একটু কমানো হলো।');}lastTime=now;frame(dt,now);renderer.render(scene,camera);}
 function frame(dt,now=performance.now()){
  readPad();if(down&&!paused&&now>down.until)recover();const still=frozen();if(!still)simulate(dt);const step=still?0:dt;
- syncModels(step);updateCamera(dt);drawSpeech();const p=focus();if(sky.update(step,state.clock,p,!walking()&&car.spec.sound!=='bell'))audio.thunder();
+ syncModels(step);updateCamera(dt);drawSpeech();if(!still)drawMap(step);const p=focus();if(sky.update(step,state.clock,p,!walking()&&car.spec.sound!=='bell'))audio.thunder();
  sunlight.position.set(p.x-55,75,p.z+25);sunlight.target.position.set(p.x,0,p.z);
  audio.horn(hornHeld&&!still,car.spec.sound);audio.update({speed:car.speed,throttle:controls().up,train:rumble,sound:walking()||car.hp<=0?null:car.spec.sound,police:siren,rain:sky.rain,skid:!walking()&&isDrifting(car)?Math.min(1,Math.abs(car.slip)*2.2):!walking()&&controls().brake&&Math.abs(car.speed)>6&&car.spec.drift?.45:0,nitro:!walking()&&stunts.burning,paused:Boolean(still)});
  hudTime+=dt;if(hudTime>.08){hudTime=0;hud();$('game').dataset.audioState=audio.status;$('game').dataset.audioContext=audio.ctx?.state||'locked';$('game').dataset.engineActive=String(audio.isEngineActive&&!still);$('game').dataset.engineRate=String(audio.engine?.playbackRate.value||0);$('game').dataset.hornCount=String(audio.hornCount);$('game').dataset.soundEnabled=String(audio.on);}
 }
-freshDaily();toggles();syncMode();syncModels(0);sky.update(0,state.clock,car,true);updateCamera(1,true);hud();$('loading').classList.add('hidden');document.body.classList.add('playing');
+freshDaily();toggles();syncMode();syncModels(0);sky.update(0,state.clock,car,true);updateCamera(1,true);hud();drawMap();$('loading').classList.add('hidden');document.body.classList.add('playing');
 // ?debug exposes the live objects to the automated browser checks.
 if(new URLSearchParams(location.search).has('debug'))globalThis.dhaka={scene,camera,state,city,police,wanted,missions,sky,audio,vehicles,stunts,rivals,scenery,pad,setQuality,keepsakes,simulate,frame,render:()=>renderer.render(scene,camera),renderer,keys,interact,begin,action,openPanel,closePanel,STORY,get car(){return car;},get walker(){return walker;},get mode(){return mode;},get down(){return down;},stop(){globalThis.requestAnimationFrame=()=>0;}};
 requestAnimationFrame(animate);toast(challenge?'চ্যালেঞ্জ: '+challengeText()+'। ফোন খুলে “মোড” দেখো।':state.story||state.money!==1000?'ফিরে এসেছ! আগের খেলা যেমন ছিল তেমনই আছে।':'স্বাগতম! শহরটা তোমার। ফোন এলেই মিশন শুরু।');
