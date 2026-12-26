@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import {ROAD_CENTERS,ROAD_SPACING,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=dhaka-2';
 import {pointBlocked} from './physics.js?v=dhaka-2';
+import {metroParts} from './metro.js?v=dhaka-2';
 import {signalState,mustStop,lowStreet} from './rules.js?v=dhaka-2';
 import {personModel,bicycleModel,rickshawModel,cngModel,carModel,busModel,motoModel,legunaModel,ambulanceModel} from './models.js?v=dhaka-2';
 const cube=new THREE.BoxGeometry(1,1,1),cylinder=new THREE.CylinderGeometry(1,1,1,8),leaf=new THREE.IcosahedronGeometry(1,1),plane=new THREE.PlaneGeometry(1,1);
@@ -79,6 +80,7 @@ export function makeBlock(i,j){
    block.obstacles.push({x:tx,z:cz+7.5,hx:1.1,hz:6.5,kind:'stairs'});
   }
  }
+ const metro=metroParts(i,j);block.cubes.push(...metro.boxes);block.glows.push(...metro.glows);block.obstacles.push(...metro.obstacles);
  block.cylinders.push({w:.1,h:8,d:.1,x:x0+11.35,y:4,z:z0+14,c:'#8e8f7e'});
  add(2,.12,.12,x0+11.35,7.7,z0+14,'#65766f');
  for(const off of [-.45,.45])add(.025,.025,ROAD_SPACING,x0+11.35+off,7.5,z0+38,'#3f524d');

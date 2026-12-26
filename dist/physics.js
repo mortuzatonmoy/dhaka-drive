@@ -15,7 +15,7 @@ export function advanceCar(input,controls,dt,obstacles=[],spec=DEFAULT_SPEC){
    else if(controls.up&&!controls.down)car.speed=car.speed>spec.max?approach(car.speed,spec.max,14*h):Math.min(spec.max,car.speed+(car.speed<0?17:spec.accel)*h);
    else if(controls.down&&!controls.up)car.speed=Math.max(-spec.reverse,car.speed-(car.speed>0?19:6)*h);
    else car.speed=approach(car.speed,0,(1.3+Math.abs(car.speed)*.1)*h);
-   const steer=(controls.left?1:0)-(controls.right?1:0);
+   const steer=controls.steer??(controls.left?1:0)-(controls.right?1:0);
    car.steer=(car.steer||0)+(steer-(car.steer||0))*(1-Math.exp(-18*h));
    const grip=spec.grip/(1+Math.abs(car.speed)*.055)*(sliding?1.75:controls.brake?1.5:1);
    if(spec.drift){const goal=sliding?car.steer*.62:0;car.slip=(car.slip||0)+(goal-(car.slip||0))*(1-Math.exp(-(sliding?4.5:3.2)*h));if(Math.abs(car.slip)<.002)car.slip=0;}

@@ -52,6 +52,20 @@ export function ambulanceModel(c='#f1f3ee'){
  const lamp=(x,k)=>{const l=new THREE.Mesh(cube,new THREE.MeshBasicMaterial({color:k}));l.scale.set(.5,.17,.28);l.position.set(x,2.33,.45);g.add(l);return l;};
  const lamps=[lamp(-.42,'#ff3b30'),lamp(.42,'#3478ff')],wheels=[];for(const x of [-.95,.95])for(const z of [-1.45,1.45])wheels.push(tyre(g,x,.4,z));return {group:g,wheels,lamps};
 }
+/** Three joined coaches, about 27 metres; the origin is at rail height in the middle. */
+export function metroTrain(){
+ const g=new THREE.Group();
+ for(const k of [-1,0,1]){const z=k*9.1;box(g,2.7,2.5,8.7,0,1.75,z,'#e4e8e6');box(g,2.74,.3,8.72,0,.95,z,'#1f8a5b');box(g,2.74,.12,8.72,0,1.2,z,'#c93a34');box(g,2.3,.25,8.4,0,3.1,z,'#a9b3b2');box(g,2,.5,7.4,0,.3,z,'#30393b');for(const s of [-1,1])for(let n=0;n<5;n++)box(g,.04,.85,1.1,s*1.36,2.1,z-3.3+n*1.65,n%2?'#cfd6d3':'#35525a');}
+ for(const s of [-1,1]){box(g,2.2,1.1,.06,0,2.15,s*13.47,'#2c454d');box(g,1.9,.16,.07,0,1.35,s*13.48,'#fff0bb');}
+ bake(g);return g;
+}
+/** A country boat with a rounded bamboo roof and a boatman. */
+export function boatModel(c='#8a4a32'){
+ const g=new THREE.Group();box(g,1.15,.3,2.6,0,.15,0,c);box(g,.95,.28,.9,0,.24,1.65,c);box(g,.95,.28,.9,0,.24,-1.65,c);box(g,.6,.26,.6,0,.38,2.25,c);box(g,.6,.26,.6,0,.38,-2.25,c);box(g,1,.05,3,0,.32,0,'#c79f64');
+ for(let k=0;k<5;k++){const a=(k-2)*.62;const p=box(g,.42,.05,1.5,Math.sin(a)*.52,.62+Math.cos(a)*.52,-.1,k%2?'#b98a4a':'#d3ab68');p.rotation.z=-a;}
+ const man=personModel('#e6e0cc');man.group.position.set(0,.3,-1.65);man.group.scale.setScalar(.85);man.arms[1].rotation.x=-1.1;g.add(man.group);strut(g,[.3,1.35,-1.2],[.75,-.1,-2.1],.03,'#7b5a35');
+ bake(g);return g;
+}
 export function busModel(c='#b8443a'){
  const g=new THREE.Group();
  box(g,2.4,1.15,8.3,0,1.05,0,c);box(g,2.44,.16,8.35,0,1.2,0,'#efe3bd');box(g,2.3,1.25,8.1,0,2.2,0,'#e9dcb8');box(g,2.4,.2,8.3,0,2.9,0,c);

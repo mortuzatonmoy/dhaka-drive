@@ -32,9 +32,9 @@ export class GameAudio {
   this.hornCount++;source.onended=()=>{source.disconnect();gain.disconnect();if(this.hornSource===source)this.hornSource=null;};source.start();
  }
  horn(pressed,sound){const active=Boolean(pressed&&sound!=='bell');if(active&&!this.hornHeld){this.hornHeld=true;this.playHorn();}else if(!active)this.hornHeld=false;}
- update({speed=0,throttle=false,sound=null,paused=false,police=Infinity,rain=0,skid=0,nitro=false}={}){
+ update({speed=0,throttle=false,sound=null,paused=false,police=Infinity,rain=0,skid=0,nitro=false,train=0}={}){
   if(this.fx&&!this.held){const f=this.fx,go=paused?0:1,near=Number.isFinite(police)?Math.max(0,1-police/150):0,fast=Math.max(0,Math.abs(speed)-10)/22;
-   f.level(f.siren,go*near*near*.17,.15);f.level(f.loops.rain,go*rain*.3,.3);f.level(f.loops.skid,go*skid*.34,.05);f.level(f.loops.nitro,go*(nitro?.42:0),.07);f.level(f.loops.wind,go*Math.min(1,fast)*.13,.2);}
+   f.level(f.siren,go*near*near*.17,.15);f.level(f.loops.rain,go*rain*.3,.3);f.level(f.loops.skid,go*skid*.34,.05);f.level(f.loops.nitro,go*(nitro?.42:0),.07);f.level(f.loops.wind,go*Math.max(Math.min(1,fast)*.13,train*.22),.2);}
   if(!this.engine||this.held)return;const t=this.ctx.currentTime,motor=Boolean(sound&&sound!=='bell'&&!paused),v=Math.min(45,Math.abs(speed)),span=sound==='sport'?7:5,gear=Math.floor(v/span),rev=(v%span)/span;
   const rate=Math.min(2.35,.65+gear*.12+rev*.62+(throttle?.13:0));this.engine.playbackRate.setTargetAtTime(rate,t,.1);
   this.isEngineActive=motor&&this.on;this.engineGain.gain.setTargetAtTime(motor?(throttle?.52:.32):0,t,.09);

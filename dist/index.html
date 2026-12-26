@@ -20,6 +20,7 @@
     </section>
     <div id="race" class="race hidden" aria-label="রেসে তোমার অবস্থান"></div><div id="countdown" class="countdown" aria-live="assertive"></div>
     <div id="combo" class="combo hidden"><span id="combo-label"></span><b id="combo-value"></b></div>
+    <div id="fps" class="fps" aria-hidden="true"></div>
     <div id="toast" role="status" aria-live="polite"></div>
     <div id="speech" class="speech hidden" role="status" aria-live="polite"><span id="speaker"></span><b id="speech-text"></b></div>
     <div id="dialog" class="dialog hidden" role="status" aria-live="polite"><span id="dialog-name"></span><p id="dialog-text"></p></div>
@@ -33,7 +34,7 @@
     <div class="overlay" id="loading" role="status"><section class="intro-card"><h2>শহর তৈরি হচ্ছে…</h2><p>একটু পরেই গাড়ি চালাতে পারবে।</p></section></div>
     <div class="overlay hidden" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title"><section class="panel-card"><header><h2 id="panel-title"></h2><button id="panel-close" type="button" aria-label="বন্ধ করো">✕</button></header><div id="panel-body"></div></section></div>
     <div class="overlay hidden" id="down-screen" role="alert"><section class="down-card"><h2 id="down-title"></h2><p id="down-text"></p></section></div>
-    <div class="overlay hidden" id="pause-screen"><section class="pause-card"><h2>খেলা থেমে আছে</h2><button id="resume" class="primary">আবার চালাও</button><div class="toggles"><button id="sound-toggle" class="secondary" aria-pressed="true">শব্দ চালু</button><button id="dialogue-toggle" class="secondary" aria-pressed="true">কথা চালু</button></div><p class="keys">E ওঠা-নামা · Shift নাইট্রো · Space ব্রেক / ড্রিফট / দৌড় · H হর্ন · X ঘুসি · P ফোন · Q শব্দ · C ক্যামেরা · M মানচিত্র · R রাস্তায় ফেরাও</p><button id="restart" class="secondary danger">সব মুছে নতুন খেলা</button></section></div>
+    <div class="overlay hidden" id="pause-screen"><section class="pause-card"><h2>খেলা থেমে আছে</h2><button id="resume" class="primary">আবার চালাও</button><div class="toggles"><button id="sound-toggle" class="secondary" aria-pressed="true">শব্দ চালু</button><button id="dialogue-toggle" class="secondary" aria-pressed="true">কথা চালু</button></div><button id="settings-open" class="secondary">সেটিংস</button><p class="keys">E ওঠা-নামা · Shift নাইট্রো · Space ব্রেক / ড্রিফট / দৌড় · H হর্ন · X ঘুসি · P ফোন · Q শব্দ · C ক্যামেরা · M মানচিত্র · R রাস্তায় ফেরাও</p><button id="restart" class="secondary danger">সব মুছে নতুন খেলা</button></section></div>
     <div id="error" class="error hidden" role="alert"></div>
   </main>
   <script type="module" src="./game.js?v=dhaka-2"></script>

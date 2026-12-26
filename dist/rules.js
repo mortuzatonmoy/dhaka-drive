@@ -1,6 +1,7 @@
 // Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
 import {ROAD_CENTERS,ROAD_SPACING,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-2';
 import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-2';
+import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-2';
 
 export const VEHICLES={
  gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:1,price:18000,color:'#f36b35',sound:'sport',radio:true},
@@ -73,7 +74,7 @@ export function floodAt(x,z){const ix=roadIndex(x),j=blockIndex(z),cz=ROAD_CENTE
 
 // --- Save data ----------------------------------------------------------------
 export const SAVE_KEY='dhaka-drive-save-v1';
-export const newSave=()=>({money:1000,health:100,story:0,jobs:0,clock:480,visited:[],owned:[{kind:'gt',color:VEHICLES.gt.color,hp:100}],active:0,sound:true,speech:true,station:0,found:[],daily:null});
+export const newSave=()=>({money:1000,health:100,story:0,jobs:0,clock:480,visited:[],owned:[{kind:'gt',color:VEHICLES.gt.color,hp:100}],active:0,sound:true,speech:true,station:0,found:[],daily:null,records:newRecords(),settings:newSettings()});
 export function readSave(text){
  const base=newSave();let raw;try{raw=JSON.parse(text);}catch{return base;}
  if(!raw||typeof raw!=='object')return base;
@@ -82,5 +83,5 @@ export function readSave(text){
  if(!owned.length)owned.push(...base.owned);
  return {money:Math.floor(num(raw.money,0,1e9,base.money)),health:num(raw.health,20,100,100),story:Math.floor(num(raw.story,0,99,0)),jobs:Math.floor(num(raw.jobs,0,1e6,0)),clock:num(raw.clock,0,DAY_MINUTES-1,base.clock),
   visited:(Array.isArray(raw.visited)?raw.visited:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<5).filter((n,i,a)=>a.indexOf(n)===i),owned,active:Math.floor(num(raw.active,0,owned.length-1,0)),sound:raw.sound!==false,speech:raw.speech!==false,station:Math.floor(num(raw.station,0,3,0)),
-  found:[...new Set((Array.isArray(raw.found)?raw.found:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<HIDDEN.length))],daily:readDaily(raw.daily)};
+  found:[...new Set((Array.isArray(raw.found)?raw.found:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<HIDDEN.length))],daily:readDaily(raw.daily),records:readRecords(raw.records,VEHICLES),settings:readSettings(raw.settings)};
 }
