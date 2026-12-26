@@ -6,7 +6,13 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 
 ## Open-world play
 
-- **Neighbourhoods:** Old Dhaka's painted houses and tangled wires, glass towers with gates and hedges, markets with striped awnings and heaped stalls, tin-roofed settlements, and the ordinary middle city.
+- **Beyond the city:** a steel bridge crosses the river to a village of rice fields, dirt roads and tin houses, and on to green hills with a winding road and crests to jump from. East of the city is an airport with a drivable runway and a jet that takes off and lands. Launches and porters work the jetties. Police follow everywhere.
+- **Railway:** trains run through the middle of the city. Gates drop at every street and traffic waits; standing on the line ends badly.
+- **Landmarks:** a floodlit stadium, an old fort, a university, a zoo, a neon mall, a cinema, a railway station, a hospital and a police station, plus an industrial quarter.
+- **Go inside:** almost every house, shop and landmark has a door (E). Eat, sleep, read, see a film, or hide until stars fade.
+- **Streets:** islands at some junctions, dug-up lanes, petrol pumps (nitro and a quick repair), car parks with cars to take, and lanes too narrow for cars, where patrol cars cannot follow.
+- **Crashes:** hard hits throw people off their feet and turn vehicles over, yours included. It stays bloodless.
+- **Neighbourhoods:** Old Dhaka's painted houses and tangled wires, glass towers with gates and hedges, markets with striped awnings and heaped stalls, tin-roofed settlements, and factories and container yards, and the ordinary middle city.
 - **Street life:** dogs trot along and follow you on foot, cows graze or hold up a lane, crows scatter, and jhalmuri sellers serve a ৳20 snack. Animals cannot be hurt: dogs and crows dodge, and a cow simply stops your car.
 - **Any vehicle, any time:** V (or the phone) lists all twelve vehicles, free, on the nearest road. Not available while wanted or in a race. Paint and upgrades belong to vehicles you own.
 - **Borrow or take:** next to someone else's vehicle, E borrows it for a small fare with no police; T takes it by force.
@@ -37,7 +43,7 @@ WASD / arrows move · E or F get in / out, use a place · G garage while driving
 
 ## Code map
 
-`rules.js` (vehicles, wanted level, signals, clock, save data), `missions.js` (story, jobs, step engine) `physics.js`, `stunts.js` (nitro, drift, combo), `extras.js` (upgrades, keepsakes, daily challenge), `modes.js` (trials, survival, records, settings), `metro.js` (line and timetable), `districts.js` (neighbourhoods and their buildings), `route.js` (map line, photo camera) and `gamepad.js` are free of rendering code. `police.js`, `city-world.js`, `sky.js`, `audio.js`, `sfx.js`, `rivals.js`, `scenery.js` (trains, boats, festivals), `streetlife.js` (animals, sellers) and `models.js` build the world; `game.js` connects everything. When changing any file in `dist/`, change the `?v=` tag everywhere too so browsers do not mix old and new files. Open with `?debug` to expose the live game as `dhaka` in the console.
+`rules.js` (vehicles, wanted level, signals, clock, save data), `missions.js` (story, jobs, step engine) `physics.js`, `stunts.js` (nitro, drift, combo), `extras.js` (upgrades, keepsakes, daily challenge), `modes.js` (trials, survival, records, settings), `metro.js` (line and timetable), `districts.js` (neighbourhoods and their buildings), `landmarks.js`, `outlands.js` (land, heights and bounds outside the city), `railway.js`, `interiors.js`, `route.js` (map line, photo camera) and `gamepad.js` are free of rendering code. `police.js`, `city-world.js`, `sky.js`, `audio.js`, `sfx.js`, `rivals.js`, `scenery.js` (trains, boats, festivals), `streetlife.js` (animals, sellers), `outland-scene.js` (land outside the city, trains, rooms, parked cars) and `models.js` build the world; `game.js` connects everything. When changing any file in `dist/`, change the `?v=` tag everywhere too so browsers do not mix old and new files. Open with `?debug` to expose the live game as `dhaka` in the console.
 
 ## The city
 
@@ -55,7 +61,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-74 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, street fights and long-running traffic.
+84 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. There are no guns and no multiplayer.
 

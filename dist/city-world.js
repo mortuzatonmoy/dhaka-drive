@@ -57,7 +57,7 @@ export function makeBlock(i,j){
   BUILD[zone]({rng,b,glow:(...args)=>{b(...args);block.glows.push(block.cubes.pop());},
    sign:(w,y,lz)=>block.signs.push({type:(i*3+j*7+n*5)%16,w,h:1.1,d:1,...put(0,lz),y,ry:yaw}),
    cylinder:(rad,h,lx,y,lz,c)=>block.cylinders.push({w:rad,h,d:rad,...put(lx,lz),y,c}),
-   leaf:(w,h,lx,y,lz)=>block.leaves.push({w,h,d:w,...put(lx,lz),y,c:'#5d8a55'}),
+   leaf:(w,h,lx,y,lz,c='#5d8a55')=>block.leaves.push({w,h,d:w,...put(lx,lz),y,c}),
    obstacle:(w,d,out=0,lz=0)=>{const p=put(0,lz+out/2),depth=d+out;block.obstacles.push({...p,hx:(quarter?depth:w)/2+.05,hz:(quarter?w:depth)/2+.05});}});
  }
  /** A lane too narrow for cars: small homes on both sides, washing overhead, posts at each mouth. */
@@ -145,6 +145,7 @@ export function makeBlock(i,j){
   block.glows.push({w:.7,h:.12,d:.3,x:x0+10.4,y:7.62,z:z0+k,c:'#d9d2b4'});block.pools.push({w:13,h:13,d:1,rx:-Math.PI/2,x:x0+8.5,y:.13,z:z0+k});}
  for(const off of [-.45,.45])add(.025,.025,gz,x0+11.35+off,7.5,z0+gz/2+14,'#3f524d');
 
+ block.doors=block.doors.filter(d=>!pointBlocked(d.x,d.z,block.obstacles,.36));
  return block;
 }
 export class CityWorld{
@@ -182,7 +183,7 @@ export class CityWorld{
   a.crash={age:0,vx:(previous?.vx||Math.sin(a.pose.yaw)*a.plan.speed)-normal.x*amount,vz:(previous?.vz||Math.cos(a.pose.yaw)*a.plan.speed)-normal.z*amount,force:contact.speed,fall:Boolean(contact.fallen||previous?.fall),flip:previous?.flip||false,broken:Boolean(contact.broken||previous?.broken),side:normal.x*Math.cos(a.pose.yaw)-normal.z*Math.sin(a.pose.yaw)>0?-1:1};
   a.group.updateMatrixWorld(true);const flight=node=>({p:node.getWorldPosition(new THREE.Vector3()),vx:-normal.x*Math.min(amount*.6,7),vz:-normal.z*Math.min(amount*.6,7),vy:Math.min(6.5,contact.speed*.36)});if(a.rider&&a.crash.fall)a.crash.riderFlight=flight(a.rider.group);if(a.crash.broken)a.crash.wheelFlights=a.wheels.map(flight);
   // Hard hits throw people off their feet and turn vehicles over.
-  const c=a.crash,fast=Math.hypot(c.vx,c.vz);if(a.kind==='person'&&c.fall){if(fast>13){c.vx*=13/fast;c.vz*=13/fast;}c.air=toss(Math.max(1.4,Math.min(7,.8+amount*.3)),c.side*(amount>9?Math.PI*2.5:Math.PI/2));}
+  const c=a.crash,fast=Math.hypot(c.vx,c.vz);if(a.kind==='person'&&c.fall){if(fast>13){c.vx*=13/fast;c.vz*=13/fast;}c.air=toss(Math.max(1.6,Math.min(9.5,1+amount*.42)),c.side*(amount>9?Math.PI*2.5:Math.PI/2));}
   else if(TALL[a.kind]&&amount>6.5&&!previous?.flip){const turn=amount>11?Math.PI:amount>8.5?Math.PI/2:0;c.flip=turn>0;c.air=toss(Math.min(5.8,amount*.36),c.side*turn,turn?.25:.4);}
   if(a.crash.broken&&!previous?.broken)this.stats.broken=(this.stats.broken||0)+1;
   this.stats.collisions=(this.stats.collisions||0)+1;

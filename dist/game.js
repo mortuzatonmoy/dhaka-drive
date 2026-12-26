@@ -75,7 +75,7 @@ function addVehicle({kind,color,hp=100,owned=null,x,z,yaw}){const spec=tuned(VEH
 function removeVehicle(v){v.model.dispose();const i=vehicles.indexOf(v);if(i>=0)vehicles.splice(i,1);}
 let car=null,walker=null,mode='driving',paused=false,menu=null,down=null,camMode=0,elapsed=0,lastRoad='',toastTimer,walkPhase=0,speech=null;
 car=addVehicle({...state.owned[state.active],owned:state.owned[state.active],x:-2.5,z:16,yaw:Math.PI});
-const wanted=new Wanted(),missions=new MissionRunner(),city=new CityWorld(scene,car,compact),police=new PoliceForce(scene,compact),stunts=new Stunts(),rivals=new Rivals(scene,label),scenery=new Scenery(scene,compact),life=new StreetLife(scene,compact),out=new OutScene(scene,compact),parked=new ParkedCars(scene,compact),rooms=new RoomScene(scene),pad=new Pad();let obstacles=city.obstacles;
+const wanted=new Wanted(),missions=new MissionRunner(),city=new CityWorld(scene,car,compact),police=new PoliceForce(scene,compact),stunts=new Stunts(),rivals=new Rivals(scene,label),scenery=new Scenery(scene,compact),life=new StreetLife(scene,compact),out=new OutScene(scene,compact),carParks=new ParkedCars(scene,compact),rooms=new RoomScene(scene),pad=new Pad();let obstacles=city.obstacles;
 let punchAt=-9,hurtAt=-99,hornHeld=false,bankAt=0,ringAt=4,cooldown=0,offence=0,lastJunction=null,dialogQueue=[],dialogUntil=0,flooded=false;
 let spicyUntil=-1,comboFlash=null,markTimer=0,smokeTimer=0,fovKick=0,peakStars=0,lastStars=0;const missed=new Map();
 let trialWait=0,huntTimer=0,rumble=0,padDrive=null,padHorn=false,challenge=readChallenge(location.hash),photo=null,lastZone='',inside=null,trainHit=-9;
@@ -236,7 +236,7 @@ const solids=()=>obstacles.concat(vehicles.filter(v=>v!==car||walking()).map(veh
 function reachable(){
  const parked=vehicles.map(v=>({v,d:Math.max(0,Math.hypot(v.x-walker.x,v.z-walker.z)-Math.max(0,v.hz-2.15))})).filter(o=>o.d<3.5).sort((a,b)=>a.d-b.d)[0];if(alt(walker)>1)return null;if(parked)return {v:parked.v,name:parked.v.spec.name};
  const unit=police.units.find(u=>u.foot&&Math.hypot(u.x-walker.x,u.z-walker.z)<3.4);if(unit)return {unit,name:VEHICLES[unit.rab?'rab':'police'].name};
- const lot=parked.nearest(walker.x,walker.z,3.2);if(lot)return {actor:lot,lot,name:VEHICLES[lot.kind].name};
+ const lot=carParks.nearest(walker.x,walker.z,3.2);if(lot)return {actor:lot,lot,name:VEHICLES[lot.kind].name};
  const actor=city.nearestVehicle(walker.x,walker.z,3.7);return actor?{actor,name:VEHICLES[actor.kind].name}:null;
 }
 const doorHere=()=>{if(!walking()||inside||alt(walker)>1)return null;const list=sideOf(walker)==='city'?city.doors:LAND.doors;return list.find(d=>Math.hypot(d.x-walker.x,d.z-walker.z)<1.7)||null;};
@@ -264,7 +264,7 @@ function interact(force=false){if(frozen())return;if(inside){const s=deedHere();
   else if(near.actor&&!force&&wanted.stars){toast('পুলিশ পিছনে, কেউ গাড়ি দেবে না। জোর করে নিতে T চাপো।');return;}
   else if(near.actor&&!force&&state.money<fare(near.actor.kind)){toast('ভাড়া '+money(fare(near.actor.kind))+' লাগবে। ফোন থেকে ফ্রি গাড়িও নিতে পারো।');return;}
   else if(near.unit){const u=near.unit;const at={x:u.x,z:u.z,yaw:u.yaw};police.remove(u);const kind=u.rab?'rab':'police';car=addVehicle({kind,color:VEHICLES[kind].color,...at});crime('stealPolice');}
-  else{const t=near.lot?parked.take(near.lot):city.takeVehicle(near.actor,walker);car=addVehicle({kind:t.kind,color:t.color,x:t.x,z:t.z,yaw:t.yaw});if(force)crime('steal');else{const cost=fare(t.kind);pay(-cost);if(t.driver)t.driver.flee=null,city.rejoin(t.driver);toast(t.kind&&VEHICLES[t.kind].name+' ধার নিলে। ভাড়া '+money(cost));}if(t.driver&&state.speech)talk(t.driver,'চালক',!force?['নেন ভাই, সাবধানে চালায়েন!','ঠিক আছে, ঘুরে আসেন।','তেল কিন্তু ভরে দিয়েন!']:['আরে! আমার গাড়ি! ধরো ওকে!','ভাই, এইটা কী করলেন!','পুলিশ! পুলিশ ডাকো!']);}
+  else{const t=near.lot?carParks.take(near.lot):city.takeVehicle(near.actor,walker);car=addVehicle({kind:t.kind,color:t.color,x:t.x,z:t.z,yaw:t.yaw});if(force)crime('steal');else{const cost=fare(t.kind);pay(-cost);if(t.driver)t.driver.flee=null,city.rejoin(t.driver);toast(t.kind&&VEHICLES[t.kind].name+' ধার নিলে। ভাড়া '+money(cost));}if(t.driver&&state.speech)talk(t.driver,'চালক',!force?['নেন ভাই, সাবধানে চালায়েন!','ঠিক আছে, ঘুরে আসেন।','তেল কিন্তু ভরে দিয়েন!']:['আরে! আমার গাড়ি! ধরো ওকে!','ভাই, এইটা কী করলেন!','পুলিশ! পুলিশ ডাকো!']);}
   mode='driving';walker=null;car.speed=0;clearKeys();syncMode();updateCamera(1,true);if(car.hp<=0)toast('গাড়িটা নষ্ট। অন্য একটা নাও।');return;
  }
  const door=doorHere();if(door){enter(door);return;}
@@ -474,7 +474,7 @@ function simulate(dt){
  if(inside){simulateInside(dt);return;}
  elapsed+=dt;cooldown-=dt;state.clock=(state.clock+dt*CLOCK_RATE)%DAY_MINUTES;
  city.setEnvironment({night:sky.night??0,wet:sky.wet,jam:rushHour(state.clock)?.5:sky.rain>.5?.75:1});city.blockers=vehicles.filter(v=>v!==car||walking()).concat(police.units,police.blocks,rivals.list,life.cows);
- const f=walking()?Object.assign(walker,{onFoot:true}):car;city.update(dt,f,car);const herd=life.obstacles();obstacles=city.obstacles;life.update(dt,f,obstacles,{night:sky.night??0,rain:sky.rain,onFoot:walking()});const side=sideOf(f),lots=side==='city'?city.slots:side==='east'?LAND.slots:[];parked.update(dt,f,lots);obstacles=obstacles.concat(herd,out.gates(),parked.obstacles(),side==='city'?[]:landObstacles(f.x,f.z));
+ const f=walking()?Object.assign(walker,{onFoot:true}):car;city.update(dt,f,car);const herd=life.obstacles();obstacles=city.obstacles;life.update(dt,f,obstacles,{night:sky.night??0,rain:sky.rain,onFoot:walking()});const side=sideOf(f),lots=side==='city'?city.slots:side==='east'?LAND.slots:[];carParks.update(dt,f,lots);obstacles=obstacles.concat(herd,out.gates(),carParks.obstacles(),side==='city'?[]:landObstacles(f.x,f.z));
  for(const s of life.sounds)if(s==='bark'){audio.tone(420,.09,.1,'sawtooth');audio.tone(330,.14,.08,'square');}else if(s==='moo')audio.tone(150,.9,.12,'sawtooth');else audio.tone(620,.16,.05,'sawtooth');
  for(const e of city.events)if(e.type==='punched'){hurt(e.damage);audio.punch(true);}else if(e.type==='landed')audio.crash(e.force);
  if(walking()){walk(dt);stunts.burning=false;for(const e of stunts.update(dt,false))if(e.type==='bank')pay(e.amount);}else drive(dt);
@@ -535,5 +535,5 @@ function frame(dt,now=performance.now()){
 }
 freshDaily();toggles();syncMode();syncModels(0);sky.update(0,state.clock,car,true);updateCamera(1,true);hud();drawMap();$('loading').classList.add('hidden');document.body.classList.add('playing');
 // ?debug exposes the live objects to the automated browser checks.
-if(new URLSearchParams(location.search).has('debug'))globalThis.dhaka={scene,camera,state,city,police,wanted,missions,sky,audio,vehicles,stunts,rivals,scenery,life,out,parked,rooms,enter,leave,act,floor,toRoad,get inside(){return inside;},pad,openPhoto,closePhoto,takePhoto,call,get photo(){return photo;},setQuality,keepsakes,simulate,frame,render:()=>renderer.render(scene,camera),renderer,keys,interact,begin,action,openPanel,closePanel,STORY,get car(){return car;},get walker(){return walker;},get mode(){return mode;},get down(){return down;},stop(){globalThis.requestAnimationFrame=()=>0;}};
+if(new URLSearchParams(location.search).has('debug'))globalThis.dhaka={scene,camera,state,city,police,wanted,missions,sky,audio,vehicles,stunts,rivals,scenery,life,out,parked:carParks,rooms,enter,leave,act,floor,toRoad,get inside(){return inside;},pad,openPhoto,closePhoto,takePhoto,call,get photo(){return photo;},setQuality,keepsakes,simulate,frame,render:()=>renderer.render(scene,camera),renderer,keys,interact,begin,action,openPanel,closePanel,STORY,get car(){return car;},get walker(){return walker;},get mode(){return mode;},get down(){return down;},stop(){globalThis.requestAnimationFrame=()=>0;}};
 requestAnimationFrame(animate);toast(challenge?'চ্যালেঞ্জ: '+challengeText()+'। ফোন খুলে “মোড” দেখো।':state.story||state.money!==1000?'ফিরে এসেছ! আগের খেলা যেমন ছিল তেমনই আছে।':'স্বাগতম! শহরটা তোমার। ফোন এলেই মিশন শুরু।');

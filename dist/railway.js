@@ -4,7 +4,7 @@ export const RAIL_BLOCK=18,RAIL_X=midOf(RAIL_BLOCK),STATION_BLOCK=22,STATION_Z=m
 const SPEED=19,END=150,STOP=11,FROM=WORLD_MIN-END,TO=WORLD_MAX+END,ARRIVE=(STATION_Z-FROM)/SPEED,RUN=ARRIVE+STOP+(TO-STATION_Z)/SPEED;
 export const RAIL_CYCLE=RUN+14;
 /** Two trains, half a timetable apart, always heading north and calling at the station. */
-export function railAt(time,n=0){const t=(((time+n*RAIL_CYCLE/2)%RAIL_CYCLE)+RAIL_CYCLE)%RAIL_CYCLE;const brake=30/SPEED;
+export function railAt(time,n=0){const t=(((time+n*RAIL_CYCLE/2)%RAIL_CYCLE)+RAIL_CYCLE)%RAIL_CYCLE;const brake=60/SPEED;
  if(t>RUN)return {z:TO+500,speed:0,visible:false};
  if(t<ARRIVE-brake)return {z:FROM+t*SPEED*(STATION_Z-30-FROM)/((ARRIVE-brake)*SPEED),speed:SPEED,visible:true};
  if(t<ARRIVE){const u=(t-ARRIVE+brake)/brake;return {z:STATION_Z-30+30*u*(2-u),speed:SPEED*(1-u),visible:true};}
