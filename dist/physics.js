@@ -1,10 +1,10 @@
-import {WORLD_MIN,WORLD_MAX} from './city-layout.js?v=fun-1';
-export {ROAD_CENTERS,roadAt} from './city-layout.js?v=fun-1';
+import {WORLD_MIN,WORLD_MAX} from './city-layout.js?v=dhaka-2';
+export {ROAD_CENTERS,roadAt} from './city-layout.js?v=dhaka-2';
 export function freshCar(){return {x:-2.5,z:16,yaw:Math.PI,speed:0,steer:0};}
 function approach(value,target,step){return value<target?Math.min(value+step,target):Math.max(value-step,target);}
 const DEFAULT_SPEC={max:19,reverse:7,accel:9.5,brake:15,grip:.21,mass:1200,probe:[-1.12,0,1.12],radius:1};
 function contact(car,obstacles,ignored,spec){const radius=spec.radius||1;const sin=Math.sin(car.yaw),cos=Math.cos(car.yaw);for(const offset of spec.probe||DEFAULT_SPEC.probe){const x=car.x+sin*offset,z=car.z+cos*offset;if(x<WORLD_MIN+1||x>WORLD_MAX-1||z<WORLD_MIN+1||z>WORLD_MAX-1)return {obstacle:{kind:'boundary'},normal:{x:0,z:0}};for(const o of obstacles){if(ignored.has(o))continue;const qx=Math.max(o.x-o.hx,Math.min(x,o.x+o.hx)),qz=Math.max(o.z-o.hz,Math.min(z,o.z+o.hz)),dx=x-qx,dz=z-qz,len=Math.hypot(dx,dz);if(len<radius){let nx=dx,nz=dz;if(len<.001){nx=car.x-o.x;nz=car.z-o.z;if(Math.hypot(nx,nz)<.001){nx=-sin;nz=-cos;}}const d=Math.hypot(nx,nz)||1;return {obstacle:o,normal:{x:nx/d,z:nz/d}};}}}return null;}
-export function collisionImpulse(speed,normal,kind,heading,otherVelocity={x:0,z:0},own=1200){const mass={person:75,bike:90,rickshaw:240,cng:500,car:1100,bus:7000,police:1300}[kind]||1200,closing=Math.max(0,-((Math.sin(heading)*speed-otherVelocity.x)*normal.x+(Math.cos(heading)*speed-otherVelocity.z)*normal.z)),impulse=1.15*closing/(1/own+1/mass);return {speed:closing,impulse,mass,broken:kind==='bike'&&closing>=4,fallen:(kind==='person'&&closing>=2)||(kind==='bike'&&closing>=3)};}
+export function collisionImpulse(speed,normal,kind,heading,otherVelocity={x:0,z:0},own=1200){const mass={person:75,bike:90,rickshaw:240,cng:500,car:1100,bus:7000,police:1300,moto:210,leguna:1500,ambulance:2100}[kind]||1200,closing=Math.max(0,-((Math.sin(heading)*speed-otherVelocity.x)*normal.x+(Math.cos(heading)*speed-otherVelocity.z)*normal.z)),impulse=1.15*closing/(1/own+1/mass);return {speed:closing,impulse,mass,broken:kind==='bike'&&closing>=4,fallen:(kind==='person'&&closing>=2)||(kind==='bike'&&closing>=3)||(kind==='moto'&&closing>=4)};}
 export function advanceCar(input,controls,dt,obstacles=[],spec=DEFAULT_SPEC){
  let car={...input},hit=false;const contacts=[],ignored=new Set();dt=Math.max(0,Math.min(.1,dt));const steps=Math.max(1,Math.ceil(dt/.012)),h=dt/steps;
  for(let i=0;i<steps;i++){

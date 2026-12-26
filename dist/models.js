@@ -28,6 +28,30 @@ export function supercarModel(c='#f36b35'){
  return {group:g,wheels,driver,spoiler};
 }
 
+export function motoModel(c='#b5342f'){
+ const g=new THREE.Group(),dark='#23292c',wheels=[tyre(g,0,.36,-.7,.36),tyre(g,0,.36,.78,.36)];for(const w of wheels)w.scale.x=.62;
+ box(g,.3,.34,.6,0,.55,.05,'#6d7472');box(g,.34,.26,.55,0,.98,.2,c);box(g,.28,.12,.78,0,.95,-.42,dark);box(g,.24,.16,.4,0,.82,-.78,c);box(g,.2,.09,.06,0,.86,-1,'#ff4536');
+ for(const s of [-1,1]){strut(g,[s*.13,.36,.78],[s*.13,1.12,.52],.035,'#b6bba5');strut(g,[s*.14,.36,-.7],[s*.12,.62,-.1],.035,dark);}
+ strut(g,[.2,.36,.1],[.22,.46,-.95],.055,'#a9b1ad');box(g,.24,.22,.16,0,1.05,.68,'#fff0bb');box(g,.74,.05,.05,0,1.2,.48,dark);
+ const rider=personModel('#3d5a73',true);rider.group.position.set(0,.22,-.28);rider.body.rotation.x=.16;const helmet=new THREE.Mesh(new THREE.SphereGeometry(.21,10,7),mat(c));helmet.position.set(0,1.56,0);rider.body.add(helmet);box(rider.body,.26,.1,.06,0,1.55,.18,'#1d2b30');g.add(rider.group);
+ return {group:g,wheels,rider};
+}
+/** A small pickup with a roofed passenger bench behind: the Dhaka leguna. */
+export function legunaModel(c='#2d6f9e'){
+ const g=new THREE.Group();box(g,1.75,.5,4.1,0,.66,0,c);box(g,1.72,.78,1.15,0,1.25,.95,c);box(g,1.5,.5,.05,0,1.42,1.54,'#50787d');for(const s of [-1,1]){box(g,.04,.42,.7,s*.865,1.42,.98,'#52777b');box(g,.36,.22,.06,s*.62,.84,2.06,'#fff0bb');box(g,.3,.2,.05,s*.7,.8,-2.06,'#aa3330');}
+ box(g,1.82,.12,3.75,0,1.98,-.2,'#e9c25a');box(g,1.85,.16,.1,0,1.98,1.68,'#c0392f');box(g,1.3,.2,.05,0,2.14,1.62,'#f4ead0');
+ for(const s of [-1,1]){for(const z of [-2,-1.1,.3])box(g,.06,1.05,.06,s*.82,1.43,z,'#e4e0cf');box(g,.38,.1,2.3,s*.62,1.02,-.86,'#7c4a35');box(g,.03,.2,2.3,s*.84,1.12,-.86,'#f0c45c');}
+ for(const [x,z,shirt]of [[-.6,-.4,'#aa5d77'],[.6,-.9,'#d0be81'],[-.6,-1.5,'#5d8e9b']]){const p=personModel(shirt,true);p.group.position.set(x,.12,z);p.group.rotation.y=x<0?Math.PI/2:-Math.PI/2;p.group.scale.setScalar(.92);g.add(p.group);}
+ box(g,1.5,.08,.3,0,.5,-2.18,'#5a6462');box(g,1.75,.15,.12,0,.55,2.08,'#d3c9ad');
+ const wheels=[];for(const x of [-.86,.86])for(const z of [-1.25,1.3])wheels.push(tyre(g,x,.36,z));return {group:g,wheels};
+}
+export function ambulanceModel(c='#f1f3ee'){
+ const g=new THREE.Group(),red='#c62f36';box(g,1.95,.62,4.5,0,.74,0,c);box(g,1.92,1.25,3.05,0,1.62,-.66,c);box(g,1.8,.72,1.05,0,1.36,1.2,c);box(g,1.6,.6,.05,0,1.46,1.74,'#50787d');
+ for(const s of [-1,1]){box(g,.03,.18,4.3,s*.985,.98,0,red);box(g,.03,.62,.2,s*.97,1.72,-.8,red);box(g,.03,.2,.62,s*.97,1.72,-.8,red);box(g,.03,.45,.7,s*.91,1.45,1.15,'#52777b');box(g,.42,.24,.06,s*.68,.86,2.27,'#fff0bb');box(g,.3,.36,.05,s*.78,.95,-2.27,'#aa3330');}
+ box(g,1.5,.75,.04,0,1.65,-2.2,'#43656e');box(g,1.98,.16,.14,0,.52,2.26,'#a3afa3');box(g,1.98,.16,.14,0,.52,-2.26,'#a3afa3');
+ const lamp=(x,k)=>{const l=new THREE.Mesh(cube,new THREE.MeshBasicMaterial({color:k}));l.scale.set(.5,.17,.28);l.position.set(x,2.33,.45);g.add(l);return l;};
+ const lamps=[lamp(-.42,'#ff3b30'),lamp(.42,'#3478ff')],wheels=[];for(const x of [-.95,.95])for(const z of [-1.45,1.45])wheels.push(tyre(g,x,.4,z));return {group:g,wheels,lamps};
+}
 export function busModel(c='#b8443a'){
  const g=new THREE.Group();
  box(g,2.4,1.15,8.3,0,1.05,0,c);box(g,2.44,.16,8.35,0,1.2,0,'#efe3bd');box(g,2.3,1.25,8.1,0,2.2,0,'#e9dcb8');box(g,2.4,.2,8.3,0,2.9,0,c);
@@ -62,7 +86,7 @@ export function bake(root,keep=[]){
  const mesh=new THREE.Mesh(geometry,painted);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.baked=true;root.add(mesh);return mesh;
 }
 export function vehicleModel(kind,color){
- const m=kind==='gt'||kind==='storm'?supercarModel(color):kind==='cng'?cngModel(color):kind==='rickshaw'?rickshawModel(color):kind==='bike'?bicycleModel(color):kind==='bus'?busModel(color):kind==='police'||kind==='rab'?policeModel(kind==='rab'):carModel(color);
+ const m=kind==='gt'||kind==='storm'?supercarModel(color):kind==='cng'?cngModel(color):kind==='rickshaw'?rickshawModel(color):kind==='bike'?bicycleModel(color):kind==='bus'?busModel(color):kind==='moto'?motoModel(color):kind==='leguna'?legunaModel(color):kind==='ambulance'?ambulanceModel(color):kind==='police'||kind==='rab'?policeModel(kind==='rab'):carModel(color);
  const driver=m.driver||m.rider||null;for(const w of m.wheels)bake(w);if(driver)bake(driver.group);
  bake(m.group,[...m.wheels,...(driver?[driver.group]:[]),...(m.lamps||[])]);
  return {...m,driver,dispose(){m.group.removeFromParent();m.group.traverse(o=>{if(o.userData.baked)o.geometry.dispose();});}};
