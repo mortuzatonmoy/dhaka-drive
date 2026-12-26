@@ -1,11 +1,11 @@
 // Story, repeatable jobs and the step engine that runs both.
-import {ROAD_CENTERS,GRID_SIZE,ROAD_SPACING,roadIndex,clamp} from './city-layout.js?v=dhaka-2';
-import {VEHICLES} from './rules.js?v=dhaka-2';
-import {STATIONS} from './metro.js?v=dhaka-2';
-import {survivalStars} from './modes.js?v=dhaka-2';
+import {ROAD_CENTERS,GRID_SIZE,midOf,roadIndex,clamp} from './city-layout.js?v=dhaka-3';
+import {VEHICLES} from './rules.js?v=dhaka-3';
+import {STATIONS} from './metro.js?v=dhaka-3';
+import {survivalStars} from './modes.js?v=dhaka-3';
 /** A kerbside point halfway along a block; a and b count blocks from the city centre. */
-export const spot=(a,b)=>({x:a*48+7,z:b*48+24});
-export const crossing=(a,b)=>({x:a*48,z:b*48});
+export const spot=(a,b)=>({x:ROAD_CENTERS[20+a]+7,z:midOf(20+b)});
+export const crossing=(a,b)=>({x:ROAD_CENTERS[20+a],z:ROAD_CENTERS[20+b]});
 export const PLACES=[
  {id:'garage',name:'মামুনের গ্যারেজ',short:'গ',color:'#f2a24b',...spot(1,0)},
  {id:'hospital',name:'হাসপাতাল',short:'হা',color:'#f0f3ee',...spot(-1,1)},
@@ -47,7 +47,7 @@ export function timeFor(distance,kind){const max=Math.min(19,VEHICLES[kind]?.max
 export function makeJob(type,from,rng=Math.random){
  const a=roadIndex(from.x),b=roadIndex(from.z);
  const near=(ia,ib,min,max)=>{const step=(v,hi)=>{const d=(min+Math.floor(rng()*(max-min+1)))*(rng()<.5?-1:1);return v+d<0||v+d>hi?clamp(v-d,0,hi):v+d;};return [step(ia,GRID_SIZE-2),step(ib,GRID_SIZE-2)];};
- const kerb=([i,j])=>({x:ROAD_CENTERS[i]+7,z:ROAD_CENTERS[j]+ROAD_SPACING/2});
+ const kerb=([i,j])=>({x:ROAD_CENTERS[i]+7,z:midOf(j)});
  if(type==='race'||type==='rickshaw'){const slow=type==='rickshaw',points=[];let at=[a,b];for(let n=0;n<(slow?4:5);n++){const axis=n%2,d=((slow?1:2)+Math.floor(rng()*2))*(rng()<.5?-1:1),next=[...at];next[axis]=next[axis]+d<0||next[axis]+d>=GRID_SIZE?next[axis]-d:next[axis]+d;next[axis]=clamp(next[axis],0,GRID_SIZE-1);at=next;points.push({x:ROAD_CENTERS[at[0]],z:ROAD_CENTERS[at[1]]});}return {id:'job',job:type,title:JOBS[type].title,reward:slow?500:650,steps:[{type:'race',points,text:'সব চেকপয়েন্ট পার হও'}]};}
  if(type==='leguna'){const one=near(a,b,1,2),two=near(...one,1,2),end=near(...two,2,4),stops=[one,two,end].map(kerb);return {id:'job',job:type,title:JOBS[type].title,reward:450+Math.round((manhattan(stops[0],stops[1])+manhattan(stops[1],stops[2]))*.9/10)*10,steps:stops.map((p,n)=>({type:'go',...p,need:'leguna',person:n<2?'in':'out',timed:n>0,text:n<2?'স্টপ থেকে যাত্রী তোলো':'সবাইকে নামিয়ে দাও'}))};}
  if(type==='patient'){const p=kerb(near(a,b,1,3));return {id:'job',job:type,title:JOBS[type].title,reward:500+Math.round((manhattan(from,p)+manhattan(p,hospital))*.7/10)*10,steps:[{type:'go',...p,need:'ambulance',person:'in',timed:true,text:'রোগীকে তুলে নাও'},{type:'go',x:hospital.x,z:hospital.z,need:'ambulance',person:'out',timed:true,text:'রোগীকে হাসপাতালে পৌঁছাও'}]};}

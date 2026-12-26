@@ -1,5 +1,5 @@
 // Upgrades, hidden keepsakes and the daily challenge. Pure rules: no DOM or Three.js.
-import {ROAD_CENTERS,ROAD_SPACING,districtType,seededRandom,clamp,bn} from './city-layout.js?v=dhaka-2';
+import {ROAD_CENTERS,midOf,districtType,seededRandom,clamp,bn} from './city-layout.js?v=dhaka-3';
 // --- Garage upgrades ----------------------------------------------------------
 export const UPGRADES={
  engine:{name:'ইঞ্জিন',hint:'বেশি গতি ও টান'},
@@ -25,8 +25,8 @@ export const HIDDEN=(()=>{
  const left={bridge:7,green:11,street:12};
  for(const [,i,j]of blocks){
   const bridge=(i===20&&j===19)||(i*7+j*3)%31===0,type=districtType(i,j),sort=bridge?'bridge':type==='park'||type==='field'?'green':type==='buildings'?'street':null;
-  if(!sort||!left[sort])continue;const x0=ROAD_CENTERS[i],z0=ROAD_CENTERS[j],half=ROAD_SPACING/2;
-  const p=sort==='bridge'?{x:x0,z:z0+half,y:6.28}:sort==='green'?{x:x0+half,z:z0+half,y:.22}:{x:x0+12.2,z:z0+20,y:.22};
+  if(!sort||!left[sort])continue;const x0=ROAD_CENTERS[i],z0=ROAD_CENTERS[j];
+  const p=sort==='bridge'?{x:x0,z:midOf(j),y:6.28}:sort==='green'?{x:midOf(i),z:midOf(j),y:.22}:{x:x0+11.65,z:z0+23.5,y:.22};
   if(out.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<105))continue;left[sort]--;out.push({...p,sort,kind:out.length%KEEPSAKES.length});
  }
  return out;

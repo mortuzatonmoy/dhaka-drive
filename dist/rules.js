@@ -1,7 +1,7 @@
 // Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
-import {ROAD_CENTERS,ROAD_SPACING,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-2';
-import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-2';
-import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-2';
+import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-3';
+import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-3';
+import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-3';
 
 export const VEHICLES={
  gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:1,price:18000,color:'#f36b35',sound:'sport',radio:true},
@@ -54,7 +54,7 @@ export function signalState(axis,ix,iz,time){
 }
 /** Must this lane follower wait at the next junction? half is half its length. */
 export function mustStop(plan,half,time){
- const rel=(plan.along-ROAD_CENTERS[0])/ROAD_SPACING,next=plan.sign>0?Math.ceil(rel):Math.floor(rel);
+ const next=roadAhead(plan.along,plan.sign);
  if(next<0||next>=GRID_SIZE)return false;
  const gap=Math.abs(ROAD_CENTERS[next]-plan.along)-11.6-half;if(gap<0||gap>2.4)return false;
  return signalState(plan.axis,plan.axis==='z'?plan.road:next,plan.axis==='z'?next:plan.road,time)!=='green';
@@ -70,7 +70,7 @@ export function rushHour(clock){const h=clock/60;return (h>=8&&h<10)||(h>=17&&h<
 export function clockText(clock){const h=Math.floor(clock/60)%24,m=Math.floor(clock%60/10)*10,part=h<4?'রাত':h<6?'ভোর':h<12?'সকাল':h<15?'দুপুর':h<18?'বিকাল':h<20?'সন্ধ্যা':'রাত';return part+' '+bn(h%12||12)+':'+bn(String(m).padStart(2,'0'));}
 /** Low-lying stretches of north-south road that fill with rainwater. */
 export const lowStreet=(i,j)=>(i*5+j*11)%6===0;
-export function floodAt(x,z){const ix=roadIndex(x),j=blockIndex(z),cz=ROAD_CENTERS[j]+ROAD_SPACING/2;return lowStreet(ix,j)&&Math.abs(x-ROAD_CENTERS[ix])<11&&Math.abs(z-cz)<12;}
+export function floodAt(x,z){const ix=roadIndex(x),j=blockIndex(z),cz=midOf(j);return lowStreet(ix,j)&&Math.abs(x-ROAD_CENTERS[ix])<11&&Math.abs(z-cz)<12;}
 
 // --- Save data ----------------------------------------------------------------
 export const SAVE_KEY='dhaka-drive-save-v1';

@@ -1,7 +1,7 @@
 // Police cars chase along the street grid; an officer continues on foot when the player does.
-import {ROAD_CENTERS,GRID_SIZE,ROAD_SPACING,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-2';
-import {pointBlocked} from './physics.js?v=dhaka-2';
-import {vehicleModel,personModel,bake} from './models.js?v=dhaka-2';
+import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-3';
+import {pointBlocked} from './physics.js?v=dhaka-3';
+import {vehicleModel,personModel,bake} from './models.js?v=dhaka-3';
 const onRoad=v=>{const i=roadIndex(v);return Math.abs(v-ROAD_CENTERS[i])<13?i:-1;};
 /** Where should a car at p steer next to reach t without cutting through a block? */
 export function pursuitPoint(p,t){
@@ -11,7 +11,7 @@ export function pursuitPoint(p,t){
  const end=vertical=>vertical?{x:far?ROAD_CENTERS[tv]:clamp(t.x,ROAD_CENTERS[tv]-9.5,ROAD_CENTERS[tv]+9.5),z:t.z,final:true}:{x:t.x,z:far?ROAD_CENTERS[th]:clamp(t.z,ROAD_CENTERS[th]-9.5,ROAD_CENTERS[th]+9.5),final:true};
  if(tv>=0&&Math.abs(p.x-ROAD_CENTERS[tv])<8.5)return end(true);
  if(th>=0&&Math.abs(p.z-ROAD_CENTERS[th])<8.5)return end(false);
- const cell=(v,goal)=>{const f=(v-ROAD_CENTERS[0])/ROAD_SPACING;return clamp(goal>v?Math.ceil(f):Math.floor(f),0,GRID_SIZE-1);};
+ const cell=(v,goal)=>clamp(roadAhead(v,goal>v?1:-1),0,GRID_SIZE-1);
  const ix=roadIndex(p.x),iz=roadIndex(p.z),onV=Math.abs(p.x-ROAD_CENTERS[ix])<9.5,onH=Math.abs(p.z-ROAD_CENTERS[iz])<9.5;
  if(tv>=0){if(onH)return {x:ROAD_CENTERS[tv],z:ROAD_CENTERS[iz]};return {x:ROAD_CENTERS[ix],z:ROAD_CENTERS[cell(p.z,t.z)]};}
  if(onV)return {x:ROAD_CENTERS[ix],z:ROAD_CENTERS[th]};return {x:ROAD_CENTERS[cell(p.x,t.x)],z:ROAD_CENTERS[iz]};
@@ -51,8 +51,8 @@ export class PoliceForce{
  /** Park cars across the street ahead of a speeding player, leaving one side open. */
  placeBlock(t,stars){
   const vertical=Math.abs(Math.cos(t.yaw))>.7,sign=Math.sign(vertical?Math.cos(t.yaw):Math.sin(t.yaw))*(t.speed<0?-1:1),fixed=vertical?t.x:t.z,moving=vertical?t.z:t.x,road=roadIndex(fixed);
-  if(Math.abs(fixed-ROAD_CENTERS[road])>10)return false;const k=blockIndex(moving)+sign*3;if(k<1||k>GRID_SIZE-3)return false;
-  const c=ROAD_CENTERS[road],along=ROAD_CENTERS[k]+ROAD_SPACING/2,side=this.rng()<.5?-1:1;this.liftBlocks();this.blockAge=0;
+  if(Math.abs(fixed-ROAD_CENTERS[road])>10)return false;const here=blockIndex(moving);let k=here+sign;while(k>0&&k<GRID_SIZE-2&&Math.abs(midOf(k)-moving)<118)k+=sign;if(k<1||k>GRID_SIZE-3)return false;
+  const c=ROAD_CENTERS[road],along=midOf(k),side=this.rng()<.5?-1:1;this.liftBlocks();this.blockAge=0;
   for(const off of stars>=4?[-8.7,-4.4,-.1,4.2]:[-8.7,-4.4,-.1]){const u=this.fetch(false),a=c+off*side;Object.assign(u,{x:vertical?a:along,z:vertical?along:a,yaw:vertical?Math.PI/2:0,speed:0,stun:0,kx:0,kz:0,stuck:0,block:true});
    u.foot={x:vertical?a:along+sign*2.6,z:vertical?along+sign*2.6:a,yaw:vertical?(sign>0?Math.PI:0):(sign>0?-Math.PI/2:Math.PI/2),phase:0,stun:0};u.model.group.visible=true;this.blocks.push(u);}
   return true;
@@ -80,7 +80,7 @@ export class PoliceForce{
   for(const u of [...this.units]){
    const range=Math.hypot(u.x-t.x,u.z-t.z);
    if(!stars||this.units.length>wanted&&range>60){if(range>70||(u.leaving=(u.leaving||0)+dt)>18){u.leaving=0;this.remove(u);continue;}}
-   if(Math.hypot(u.x-known.x,u.z-known.z)>190||u.stuck>2.5&&range>35){this.remove(u);continue;}
+   if(Math.hypot(u.x-known.x,u.z-known.z)>230||u.stuck>2.5&&range>35){this.remove(u);continue;}
    if(u.stuck>2.5){u.x=ROAD_CENTERS[roadIndex(u.x)];u.stuck=0;}
    this.slide(u,dt,obstacles);
    if(u.stun>0)u.stun-=dt;

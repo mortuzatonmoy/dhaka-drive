@@ -2,11 +2,16 @@
 
 [এখানে খেলো · Play now](https://mortuzatonmoy.github.io/dhaka-drive/) — opens directly in the playable city. No login or installation.
 
-An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street grid contains 80 streets and 1,600 intersections. Streets are now 22 game metres wide, with **four marked lanes**, spaced 48 metres apart across a roughly 1.9 km city.
+An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street grid contains 80 streets and 1,600 intersections. Streets are 22 game metres wide, with **four marked lanes**. The next street comes after anything from two to six houses, so blocks differ in size and shape across a roughly 2.5 km city. The layout is random but fixed, the same on every visit.
 
 ## Open-world play
 
-- **Drive anything:** walk up to a car, CNG, rickshaw, bicycle, motorcycle, leguna, ambulance, bus or an empty police car and press E. Each has its own speed, weight, handling and damage.
+- **Neighbourhoods:** Old Dhaka's painted houses and tangled wires, glass towers with gates and hedges, markets with striped awnings and heaped stalls, tin-roofed settlements, and the ordinary middle city.
+- **Street life:** dogs trot along and follow you on foot, cows graze or hold up a lane, crows scatter, and jhalmuri sellers serve a ৳20 snack. Animals cannot be hurt: dogs and crows dodge, and a cow simply stops your car.
+- **Any vehicle, any time:** V (or the phone) lists all twelve vehicles, free, on the nearest road. Not available while wanted or in a race. Paint and upgrades belong to vehicles you own.
+- **Borrow or take:** next to someone else's vehicle, E borrows it for a small fare with no police; T takes it by force.
+- **Photo mode (O):** freezes the game. Drag to turn, scroll or pinch to zoom, WASD and Q / E to move, then save a JPEG without the HUD.
+- **Drive anything:** walk up to a car, CNG, rickshaw, bicycle, motorcycle, leguna, ambulance, bus or an empty police car. Each has its own speed, weight, handling and damage.
 - **Wanted level:** hitting people, crashing, punching and stealing raise up to five stars. Police cars chase along the streets and officers continue on foot. They search where they last saw you, so break away and stay hidden to lose stars. Arrest means a fine. From three stars they park roadblocks ahead of you (one side is always open); at five, faster RAB cars join.
 - **Style pays:** hold the handbrake in a corner to drift, squeeze past traffic for near misses, and chain them into a combo that pays out when it ends. A crash loses the chain. Both refill your nitro (Shift).
 - **Races:** three named rivals in the same class as your vehicle, with a countdown and live positions. Jobs pay by place; story races need the top two. Rickshaw races lend you a rickshaw.
@@ -19,25 +24,25 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 - **Festivals:** Pohela Boishakh (13–15 April) hangs bunting and paints alpana on junctions; Eid brings lights and crescents. They follow the date, or can be chosen in settings. Eid dates are calculated and may differ from the moon sighting by a day.
 - **Living city:** day and night, rain and flooded streets, traffic signals, buses, rush-hour jams, fleeing crowds and fist fights (non-graphic).
 - **Sound:** the engine and car horn are original recordings generated with Sound, bundled as mono WAV files. Crashes, tyres, nitro, siren, rain, thunder, phone, coins and bells are made in code (`sfx.js`). H or the mobile horn button sounds the horn; Q toggles audio. Sound starts after the first keyboard/touch interaction and stops during pause. There is no music.
-- **Map:** round, with the player in the middle. It turns with the vehicle so that ahead is always up; “উ” on the rim marks north. M switches to a still view of the whole city.
+- **Map:** round, with the player in the middle. It turns with the vehicle so that ahead is always up; “উ” on the rim marks north. A yellow line shows the shortest way along the streets to the current mission or through the remaining checkpoints. M switches to a still view of the whole city.
 - **Saving:** money, health, vehicles, story and discoveries are kept in this browser. “সব মুছে নতুন খেলা” in the pause menu erases them.
 
 ## Controls
 
-WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake / drift or run · Shift (or N) nitro or run · H horn · X or click punch · P phone · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have buttons for all of the essentials.
+WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake / drift or run · Shift (or N) nitro or run · H horn · X or click punch · P phone · V any vehicle · T take by force · O photo · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have buttons for all of the essentials.
 
-**Gamepad:** left stick steers · RT / LT drive and reverse · A handbrake or run · B / RB nitro · X horn or punch · Y get in / out · LB camera · Back phone · Start pause · D-pad left garage or metro, right map · in menus, D-pad up / down moves, A selects and B closes.
+**Gamepad:** left stick steers · RT / LT drive and reverse · A handbrake or run · B / RB nitro · X horn or punch · Y get in / out · LB camera · Back phone · Start pause · D-pad up any vehicle, left garage or metro, right map · in menus, D-pad up / down moves, A selects and B closes.
 
 **Settings** (pause menu): graphics quality, festival dressing and a frame counter. On automatic quality the game lowers shadows and resolution when it runs under 32 frames a second.
 
 ## Code map
 
-`rules.js` (vehicles, wanted level, signals, clock, save data), `missions.js` (story, jobs, step engine) `physics.js`, `stunts.js` (nitro, drift, combo), `extras.js` (upgrades, keepsakes, daily challenge), `modes.js` (trials, survival, records, settings), `metro.js` (line and timetable) and `gamepad.js` are free of rendering code. `police.js`, `city-world.js`, `sky.js`, `audio.js`, `sfx.js`, `rivals.js`, `scenery.js` (trains, boats, festivals) and `models.js` build the world; `game.js` connects everything. When changing any file in `dist/`, change the `?v=` tag everywhere too so browsers do not mix old and new files. Open with `?debug` to expose the live game as `dhaka` in the console.
+`rules.js` (vehicles, wanted level, signals, clock, save data), `missions.js` (story, jobs, step engine) `physics.js`, `stunts.js` (nitro, drift, combo), `extras.js` (upgrades, keepsakes, daily challenge), `modes.js` (trials, survival, records, settings), `metro.js` (line and timetable), `districts.js` (neighbourhoods and their buildings), `route.js` (map line, photo camera) and `gamepad.js` are free of rendering code. `police.js`, `city-world.js`, `sky.js`, `audio.js`, `sfx.js`, `rivals.js`, `scenery.js` (trains, boats, festivals), `streetlife.js` (animals, sellers) and `models.js` build the world; `game.js` connects everything. When changing any file in `dist/`, change the `?v=` tag everywhere too so browsers do not mix old and new files. Open with `?debug` to expose the live game as `dhaka` in the console.
 
 ## The city
 
 - Explore parks with benches and trees, bounded ponds, open football fields, Bengali storefronts and pedestrian overbridges. Stairs and bridge decks support walking; cars pass underneath.
-- Desktop population: 36 pedestrians, 18 rickshaws, 18 bicycles, 6 CNGs, 14 cars, 5 buses, 7 motorcycles, 3 legunas and an ambulance. Small/touch screens: 24, 12, 12, 4, 8, 3, 4, 2 and 1. At most 49 detailed blocks are streamed using pooled instanced meshes.
+- Desktop population: 36 pedestrians, 18 rickshaws, 18 bicycles, 6 CNGs, 14 cars, 5 buses, 7 motorcycles, 3 legunas and an ambulance. Small/touch screens: 24, 12, 12, 4, 8, 3, 4, 2 and 1. Nearby animals and sellers come from small pools. At most 49 detailed blocks are streamed using pooled instanced meshes.
 
 ## Run and verify
 
@@ -50,7 +55,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-66 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, street fights and long-running traffic.
+74 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, street fights and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. There are no guns and no multiplayer.
 

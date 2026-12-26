@@ -1,20 +1,23 @@
 import * as THREE from './vendor/three.module.js';
-import {advanceCar,exitCar,walkPlayer,carObstacle,vehicleBounds,pointBlocked,roadAt} from './physics.js?v=dhaka-2';
-import {ROAD_CENTERS,ROAD_WIDTH,ROAD_SPACING,WORLD_MIN,WORLD_MAX,CITY_SPAN,roadIndex,blockIndex,bn} from './city-layout.js?v=dhaka-2';
-import {CityWorld} from './city-world.js?v=dhaka-2';
-import {personModel,vehicleModel,fuchkaCart} from './models.js?v=dhaka-2';
-import {VEHICLES,PAINTS,money,Wanted,fineFor,hospitalBill,crashDamage,repairCost,signalState,junctionAt,clockText,rushHour,floodAt,CLOCK_RATE,DAY_MINUTES,SAVE_KEY,newSave,readSave} from './rules.js?v=dhaka-2';
-import {PLACES,PEOPLE,STORY,JOBS,MissionRunner,makeJob,place} from './missions.js?v=dhaka-2';
-import {PoliceForce} from './police.js?v=dhaka-2';
-import {Sky} from './sky.js?v=dhaka-2';
-import {GameAudio} from './audio.js?v=dhaka-2';
-import {Stunts,boosted,isDrifting,nearMiss} from './stunts.js?v=dhaka-2';
-import {Rivals,playerProgress,raceLine,lineAt} from './rivals.js?v=dhaka-2';
-import {Scenery} from './scenery.js?v=dhaka-2';
-import {STATIONS,METRO_X,FARE,hasLine,nearestStation,rideMinutes,rideText} from './metro.js?v=dhaka-2';
-import {Pad,mergeControls,PAD_HELP} from './gamepad.js?v=dhaka-2';
-import {CIRCUITS,MEDALS,MEDAL_CASH,trialMission,survivalMission,survivalPay,medalFor,timeText,recordTrial,recordSurvival,challengeHash,readChallenge,beats,QUALITY,FESTIVALS,nextOption,festivalFor,Pace,lower} from './modes.js?v=dhaka-2';
-import {UPGRADES,MAX_LEVEL,newUpgrades,upgradeCost,tuned,KEEPSAKES,KEEPSAKE_CASH,SET_CASH,ALL_CASH,GOLD,HIDDEN,DAILY_CASH,DAILY_BONUS,today,newDaily,taskOf,trackDaily} from './extras.js?v=dhaka-2';
+import {advanceCar,exitCar,walkPlayer,carObstacle,vehicleBounds,pointBlocked,roadAt} from './physics.js?v=dhaka-3';
+import {ROAD_CENTERS,ROAD_WIDTH,GAPS,midOf,WORLD_MIN,WORLD_MAX,CITY_SPAN,roadIndex,blockIndex,bn} from './city-layout.js?v=dhaka-3';
+import {CityWorld} from './city-world.js?v=dhaka-3';
+import {personModel,vehicleModel,fuchkaCart} from './models.js?v=dhaka-3';
+import {VEHICLES,PAINTS,money,Wanted,fineFor,hospitalBill,crashDamage,repairCost,signalState,junctionAt,clockText,rushHour,floodAt,CLOCK_RATE,DAY_MINUTES,SAVE_KEY,newSave,readSave} from './rules.js?v=dhaka-3';
+import {PLACES,PEOPLE,STORY,JOBS,MissionRunner,makeJob,place} from './missions.js?v=dhaka-3';
+import {PoliceForce} from './police.js?v=dhaka-3';
+import {Sky} from './sky.js?v=dhaka-3';
+import {GameAudio} from './audio.js?v=dhaka-3';
+import {Stunts,boosted,isDrifting,nearMiss} from './stunts.js?v=dhaka-3';
+import {Rivals,playerProgress,raceLine,lineAt} from './rivals.js?v=dhaka-3';
+import {ZONES,zoneAt} from './districts.js?v=dhaka-3';
+import {StreetLife,SNACK,SNACK_HEALTH} from './streetlife.js?v=dhaka-3';
+import {routeThrough,newPhoto,movePhoto,photoCamera} from './route.js?v=dhaka-3';
+import {Scenery} from './scenery.js?v=dhaka-3';
+import {STATIONS,METRO_X,FARE,hasLine,nearestStation,rideMinutes,rideText} from './metro.js?v=dhaka-3';
+import {Pad,mergeControls,PAD_HELP} from './gamepad.js?v=dhaka-3';
+import {CIRCUITS,MEDALS,MEDAL_CASH,trialMission,survivalMission,survivalPay,medalFor,timeText,recordTrial,recordSurvival,challengeHash,readChallenge,beats,QUALITY,FESTIVALS,nextOption,festivalFor,Pace,lower} from './modes.js?v=dhaka-3';
+import {UPGRADES,MAX_LEVEL,newUpgrades,upgradeCost,tuned,KEEPSAKES,KEEPSAKE_CASH,SET_CASH,ALL_CASH,GOLD,HIDDEN,DAILY_CASH,DAILY_BONUS,today,newDaily,taskOf,trackDaily} from './extras.js?v=dhaka-3';
 
 const $=id=>document.getElementById(id),keys=new Set(),compact=matchMedia('(pointer:coarse)').matches||innerWidth<760;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -38,11 +41,11 @@ function setQuality(n){level=n;renderer.setPixelRatio(Math.min(devicePixelRatio,
 setQuality(LEVELS[state.settings.quality]);
 
 // --- Places and markers -------------------------------------------------------
-const landmarks=[{name:'পুকুরপাড়',x:0,z:-72},{name:'বইয়ের রাস্তা',x:96,z:-24},{name:'রিকশার মোড়',x:-96,z:72},{name:'মাঠের রাস্তা',x:72,z:96},{name:'বাজারের রাস্তা',x:-48,z:-144}];
+const R=ROAD_CENTERS,landmarks=[{name:'পুকুরপাড়',x:R[20],z:midOf(18)},{name:'বইয়ের রাস্তা',x:R[22],z:midOf(19)},{name:'রিকশার মোড়',x:R[18],z:midOf(21)},{name:'মাঠের রাস্তা',x:midOf(21),z:R[22]},{name:'বাজারের রাস্তা',x:R[19],z:R[17]}];
 function ring(x,z,color,radius=2.5){const m=new THREE.Mesh(new THREE.RingGeometry(radius,radius+.28,36),new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,transparent:true,opacity:.8,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.2,z);scene.add(m);return m;}
 landmarks.forEach((p,i)=>{p.ring=ring(p.x,p.z,'#ffdb7d');p.gem=new THREE.Mesh(new THREE.OctahedronGeometry(.52),new THREE.MeshStandardMaterial({color:'#f8cd72',emissive:'#bd721d',emissiveIntensity:.4,roughness:.3}));p.gem.position.set(p.x,3.6,p.z);scene.add(p.gem);p.visited=state.visited.includes(i);p.ring.visible=p.gem.visible=!p.visited;});
 function label(text,color){const c=document.createElement('canvas');c.width=512;c.height=112;const g=c.getContext('2d');g.fillStyle='#132b31';g.beginPath();g.roundRect(4,4,504,104,26);g.fill();g.fillStyle=color;g.fillRect(28,28,12,56);g.fillStyle='#fff8e2';g.font='bold 46px "Nirmala UI","Noto Sans Bengali",sans-serif';g.textBaseline='middle';g.textAlign='center';g.fillText(text,270,58,430);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(6.4,1.4,1);return s;}
-for(const p of PLACES){ring(p.x,p.z,p.color,2.9);const s=label(p.name,p.color);s.position.set(p.x,4.6,p.z);scene.add(s);}
+const tags=[];for(const p of PLACES){tags.push(ring(p.x,p.z,p.color,2.9));const s=label(p.name,p.color);tags.push(s);s.position.set(p.x,4.6,p.z);scene.add(s);}
 const beacon=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,26,24,1,true),new THREE.MeshBasicMaterial({color:'#ffd35c',transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false,fog:false}));beacon.position.y=13;beacon.visible=false;scene.add(beacon);
 const client=personModel('#c0597d');client.group.visible=false;scene.add(client.group);
 const puffShape=new THREE.IcosahedronGeometry(.4,1);
@@ -64,11 +67,11 @@ function addVehicle({kind,color,hp=100,owned=null,x,z,yaw}){const spec=tuned(VEH
 function removeVehicle(v){v.model.dispose();const i=vehicles.indexOf(v);if(i>=0)vehicles.splice(i,1);}
 let car=null,walker=null,mode='driving',paused=false,menu=null,down=null,camMode=0,elapsed=0,lastRoad='',toastTimer,walkPhase=0,speech=null;
 car=addVehicle({...state.owned[state.active],owned:state.owned[state.active],x:-2.5,z:16,yaw:Math.PI});
-const wanted=new Wanted(),missions=new MissionRunner(),city=new CityWorld(scene,car,compact),police=new PoliceForce(scene,compact),stunts=new Stunts(),rivals=new Rivals(scene,label),scenery=new Scenery(scene,compact),pad=new Pad();let obstacles=city.obstacles;
+const wanted=new Wanted(),missions=new MissionRunner(),city=new CityWorld(scene,car,compact),police=new PoliceForce(scene,compact),stunts=new Stunts(),rivals=new Rivals(scene,label),scenery=new Scenery(scene,compact),life=new StreetLife(scene,compact),pad=new Pad();let obstacles=city.obstacles;
 let punchAt=-9,hurtAt=-99,hornHeld=false,bankAt=0,ringAt=4,cooldown=0,offence=0,lastJunction=null,dialogQueue=[],dialogUntil=0,flooded=false;
 let spicyUntil=-1,comboFlash=null,markTimer=0,smokeTimer=0,fovKick=0,peakStars=0,lastStars=0;const missed=new Map();
-let trialWait=0,huntTimer=0,rumble=0,padDrive=null,padHorn=false,challenge=readChallenge(location.hash);
-const walking=()=>mode==='walking',focus=()=>walking()?walker:car,frozen=()=>paused||menu||down;
+let trialWait=0,huntTimer=0,rumble=0,padDrive=null,padHorn=false,challenge=readChallenge(location.hash),photo=null,lastZone='';
+const walking=()=>mode==='walking',focus=()=>walking()?walker:car,frozen=()=>paused||menu||down||photo;
 
 function toast(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),3600);}
 function showError(message){$('error').textContent=message;$('error').classList.remove('hidden');const reload=el('button','', 'আবার চেষ্টা করো');reload.onclick=()=>location.reload();$('error').appendChild(reload);}
@@ -84,14 +87,15 @@ function track(id,amount=1){freshDaily();const won=trackDaily(state.daily,id,amo
 function flash(text,bad=false){comboFlash={text,bad,until:elapsed+1.8};}
 
 // --- Pause, panels ------------------------------------------------------------
-function pause(value){paused=value;clearKeys();$('pause-screen').classList.toggle('hidden',!paused);$('pause').textContent=paused?'▶':'Ⅱ';$('pause').setAttribute('aria-label',paused?'আবার চালাও':'বিরতি');armRestart(false);audio.hold(Boolean(frozen()));if(paused){save();$('resume').focus();}}
-function openPanel(name){if(paused||down)return;menu=name;clearKeys();audio.hold(true);$('panel').classList.remove('hidden');renderPanel();$('panel-close').focus();}
+function pause(value){if(photo)return;paused=value;clearKeys();$('pause-screen').classList.toggle('hidden',!paused);$('pause').textContent=paused?'▶':'Ⅱ';$('pause').setAttribute('aria-label',paused?'আবার চালাও':'বিরতি');armRestart(false);audio.hold(Boolean(frozen()));if(paused){save();$('resume').focus();}}
+function openPanel(name){if(paused||down||photo)return;menu=name;clearKeys();audio.hold(true);$('panel').classList.remove('hidden');renderPanel();$('panel-close').focus();}
 function closePanel(){menu=null;$('panel').classList.add('hidden');audio.hold(paused);save();}
 function row(title,detail,action,run,{disabled=false,color,initial}={}){const r=el('div','row');if(color){const d=el('span','dot',initial||'');d.style.background=color;r.append(d);}const text=el('div');text.append(el('b','',title),el('small','',detail));r.append(text);if(action){const b=el('button','',action);b.disabled=disabled;b.onclick=run;r.append(b);}return r;}
-function renderPanel(){const body=$('panel-body');body.replaceChildren();if(menu==='phone'){$('panel-title').textContent='ফোন';phonePanel(body);}else if(menu==='modes'){$('panel-title').textContent='মোড ও রেকর্ড';modesPanel(body);}else if(menu==='metro'){$('panel-title').textContent='মেট্রো · '+money(state.money);metroPanel(body);}else if(menu==='settings'){$('panel-title').textContent='সেটিংস';settingsPanel(body);}else{$('panel-title').textContent='মামুনের গ্যারেজ · '+money(state.money);garagePanel(body);}}
+function renderPanel(){const body=$('panel-body');body.replaceChildren();if(menu==='phone'){$('panel-title').textContent='ফোন';phonePanel(body);}else if(menu==='modes'){$('panel-title').textContent='মোড ও রেকর্ড';modesPanel(body);}else if(menu==='metro'){$('panel-title').textContent='মেট্রো · '+money(state.money);metroPanel(body);}else if(menu==='vehicles'){$('panel-title').textContent='যেকোনো গাড়ি';vehiclesPanel(body);}else if(menu==='settings'){$('panel-title').textContent='সেটিংস';settingsPanel(body);}else{$('panel-title').textContent='মামুনের গ্যারেজ · '+money(state.money);garagePanel(body);}}
 function phonePanel(body){
  const story=STORY[state.story];
- freshDaily();if(missions.mission){body.append(el('h3','','এখন চলছে'),row(missions.mission.title,missions.objective(kindNow()),missions.mission.id==='survival'?'শেষ করো':'বাদ দাও',()=>{closePanel();if(endSurvival()){wanted.clear();police.clear();return;}trialWait=0;handle(missions.fail('মিশন বাদ দিয়েছ।'));}));return;}
+ freshDaily();if(missions.mission){body.append(row('যেকোনো গাড়ি চালাও','মিশনের মাঝেও গাড়ি বদলানো যায়','দেখো',()=>switchPanel('vehicles')),el('h3','','এখন চলছে'),row(missions.mission.title,missions.objective(kindNow()),missions.mission.id==='survival'?'শেষ করো':'বাদ দাও',()=>{closePanel();if(endSurvival()){wanted.clear();police.clear();return;}trialWait=0;handle(missions.fail('মিশন বাদ দিয়েছ।'));}));return;}
+ body.append(el('h3','','গাড়ি'),row('যেকোনো গাড়ি চালাও','সব গাড়ি ফ্রি, যখন খুশি। V চাপলেও খোলে।','দেখো',()=>switchPanel('vehicles')));
  body.append(el('h3','','গল্প'));
  if(story){const p=PEOPLE[story.giver];body.append(row(p.name+' · '+story.title,p.role+' · পুরস্কার '+money(story.reward),'কথা বলো',()=>{closePanel();begin(story);},{color:p.color,initial:[...new Intl.Segmenter('bn').segment(p.name)][0].segment,disabled:wanted.stars>0}));}
  else body.append(row('গল্প শেষ!','সব মিশন শেষ করেছ। এখন শহরটা তোমার।'));
@@ -101,6 +105,15 @@ function phonePanel(body){
  body.append(el('h3','','লুকানো জিনিস · '+bn(state.found.length)+' / '+bn(HIDDEN.length)));KEEPSAKES.forEach((k,n)=>{const all=HIDDEN.filter(h=>h.kind===n).length,got=state.found.filter(i=>HIDDEN[i].kind===n).length;body.append(row(k.name,bn(got)+' / '+bn(all)+(got===all?' · সেট পূর্ণ':''),null,null,{color:k.color}));});body.append(el('small','','ওভারব্রিজের ওপরে, পার্কে, মাঠে আর ফুটপাথে খোঁজো। কাছে গেলে ম্যাপে দেখা যায়।'));
  if(wanted.stars)body.append(el('small','','পুলিশের হাত থেকে বাঁচলে তবেই নতুন কাজ নেওয়া যাবে।'));
 }
+/** Every vehicle in the game, free, on the nearest road. */
+function vehiclesPanel(body){
+ const why=wanted.stars?'পুলিশ পিছনে থাকলে নতুন গাড়ি আসবে না।':missions.step?.type==='race'?'রেসের মাঝে গাড়ি বদলানো যাবে না।':'';
+ body.append(el('small','',why||'একটা বেছে নাও, কাছের রাস্তায় চলে আসবে। আপগ্রেড আর রং শুধু নিজের কেনা গাড়িতে থাকে।'));
+ for(const [kind,s]of Object.entries(VEHICLES))body.append(row(s.name,'সর্বোচ্চ '+bn(Math.round(s.max*3.6))+' কিমি/ঘণ্টা',kindNow()===kind?'চালাচ্ছ':'চালাও',()=>{closePanel();call(kind);},{disabled:Boolean(why)||kindNow()===kind,color:s.color}));
+}
+function call(kind){const left=!walking()&&!car.owned?car:null;lend(kind);if(left&&vehicles.includes(left)&&left!==car)removeVehicle(left);updateCamera(1,true);toast(VEHICLES[kind].name+' হাজির। চালাও!');}
+/** What an owner asks for lending a vehicle: a little more for a dearer one. */
+const fare=kind=>Math.max(20,Math.min(300,Math.round((VEHICLES[kind].price||4000)*.02/10)*10));
 function switchPanel(name){menu=name;renderPanel();$('panel').firstElementChild.scrollTop=0;$('panel-close').focus();}
 function challengeText(){return challenge.circuit?challenge.circuit.name+' '+timeText(challenge.time)+'-এর কমে শেষ করো':'পুলিশের হাত থেকে '+timeText(challenge.time)+'-এর বেশি টিকে থাকো';}
 function modesPanel(body){
@@ -216,7 +229,7 @@ function reachable(){
  const unit=police.units.find(u=>u.foot&&Math.hypot(u.x-walker.x,u.z-walker.z)<3.4);if(unit)return {unit,name:VEHICLES[unit.rab?'rab':'police'].name};
  const actor=city.nearestVehicle(walker.x,walker.z,3.7);return actor?{actor,name:VEHICLES[actor.kind].name}:null;
 }
-function interact(){if(frozen())return;
+function interact(force=false){if(frozen())return;force=force===true;
  if(!walking()){
   if(Math.abs(car.speed)>1.2){toast('আগে ব্রেক করে থামো।');return;}
   const p=exitCar(car,obstacles.concat(city.dynamic,vehicles.filter(v=>v!==car).map(carObstacle)));if(!p){toast('পাশে জায়গা নেই। একটু সরিয়ে নাও।');return;}
@@ -225,12 +238,16 @@ function interact(){if(frozen())return;
  const near=reachable();
  if(near){
   if(near.v)car=near.v;
+  else if(near.unit&&!force){toast('পুলিশ গাড়ি ধার দেয় না। জোর করে নিতে T চাপো।');return;}
+  else if(near.actor&&!force&&wanted.stars){toast('পুলিশ পিছনে, কেউ গাড়ি দেবে না। জোর করে নিতে T চাপো।');return;}
+  else if(near.actor&&!force&&state.money<fare(near.actor.kind)){toast('ভাড়া '+money(fare(near.actor.kind))+' লাগবে। ফোন থেকে ফ্রি গাড়িও নিতে পারো।');return;}
   else if(near.unit){const u=near.unit;const at={x:u.x,z:u.z,yaw:u.yaw};police.remove(u);const kind=u.rab?'rab':'police';car=addVehicle({kind,color:VEHICLES[kind].color,...at});crime('stealPolice');}
-  else{const t=city.takeVehicle(near.actor,walker);car=addVehicle({kind:t.kind,color:t.color,x:t.x,z:t.z,yaw:t.yaw});crime('steal');if(t.driver&&state.speech)talk(t.driver,'চালক',['আরে! আমার গাড়ি! ধরো ওকে!','ভাই, এইটা কী করলেন!','পুলিশ! পুলিশ ডাকো!']);}
+  else{const t=city.takeVehicle(near.actor,walker);car=addVehicle({kind:t.kind,color:t.color,x:t.x,z:t.z,yaw:t.yaw});if(force)crime('steal');else{const cost=fare(t.kind);pay(-cost);if(t.driver)t.driver.flee=null,city.rejoin(t.driver);toast(t.kind&&VEHICLES[t.kind].name+' ধার নিলে। ভাড়া '+money(cost));}if(t.driver&&state.speech)talk(t.driver,'চালক',!force?['নেন ভাই, সাবধানে চালায়েন!','ঠিক আছে, ঘুরে আসেন।','তেল কিন্তু ভরে দিয়েন!']:['আরে! আমার গাড়ি! ধরো ওকে!','ভাই, এইটা কী করলেন!','পুলিশ! পুলিশ ডাকো!']);}
   mode='driving';walker=null;car.speed=0;clearKeys();syncMode();updateCamera(1,true);if(car.hp<=0)toast('গাড়িটা নষ্ট। অন্য একটা নাও।');return;
  }
- usePlace(true);
+ if(!usePlace(true))snack();
 }
+function snack(){const s=life.seller(focus());if(!s||frozen())return false;if(state.money<SNACK)toast('টাকা কম। লাগবে '+money(SNACK));else{pay(-SNACK);state.health=Math.min(100,state.health+SNACK_HEALTH);audio.munch();toast('ঝাল ঝাল ঝালমুড়ি! মন ভালো হয়ে গেল।');}return true;}
 function placeHere(){const p=focus();return PLACES.find(q=>Math.hypot(p.x-q.x,p.z-q.z)<5.5&&Math.abs(p.speed)<3&&(p.y||0)<1)||null;}
 function usePlace(){const p=placeHere();if(!p||frozen())return false;
  if(p.id==='garage'){openPanel('garage');return true;}
@@ -255,25 +272,52 @@ function armRestart(on){$('restart').dataset.armed=on?'1':'';$('restart').textCo
 function restart(){if(!$('restart').dataset.armed){armRestart(true);return;}const {sound,speech:talkOn,settings}=state;Object.assign(state,newSave(),{sound,speech:talkOn,settings});missions.stop();trialWait=0;rivals.clear();stunts.clearChain();stunts.nitro=.6;spicyUntil=-1;peakStars=lastStars=0;freshDaily();dialogQueue.length=0;client.group.visible=false;for(const p of landmarks){p.visited=false;p.ring.visible=p.gem.visible=true;}wanted.clear();police.clear();sky.setRain(false,100);sky.wet=0;for(const v of [...vehicles])removeVehicle(v);const o=state.owned[0];car=addVehicle({...o,owned:o,x:-2.5,z:16,yaw:Math.PI});walker=null;mode='driving';city.updateDistrict(car.x,car.z);city.resetPopulation(car);obstacles=city.obstacles;ringAt=elapsed+4;syncMode();updateCamera(1,true);save();pause(false);}
 
 // --- Input --------------------------------------------------------------------
-$('pause').onclick=()=>pause(!paused);$('resume').onclick=()=>pause(false);$('settings-open').onclick=()=>{pause(false);openPanel('settings');};$('restart').onclick=restart;$('reset').onclick=toRoad;$('interact').onclick=interact;$('phone').onclick=()=>menu?closePanel():openPanel('phone');$('panel-close').onclick=closePanel;$('panel').onclick=e=>{if(e.target===$('panel'))closePanel();};
+$('pause').onclick=()=>pause(!paused);$('resume').onclick=()=>pause(false);$('settings-open').onclick=()=>{pause(false);openPanel('settings');};$('restart').onclick=restart;$('reset').onclick=toRoad;$('interact').onclick=()=>interact();$('force').onclick=()=>interact(true);$('photo-open').onclick=()=>{pause(false);openPhoto();};$('phone').onclick=()=>menu?closePanel():openPanel('phone');$('panel-close').onclick=closePanel;$('panel').onclick=e=>{if(e.target===$('panel'))closePanel();};
 function toggleSound(){state.sound=!state.sound;audio.setOn(state.sound);if(state.sound)audio.unlock();toggles();save();}
 $('sound-quick').onclick=toggleSound;
 function toggles(){$('sound-toggle').textContent=state.sound?'শব্দ চালু':'শব্দ বন্ধ';$('sound-toggle').setAttribute('aria-pressed',String(state.sound));$('sound-quick').textContent=state.sound?'শব্দ চালু':'শব্দ বন্ধ';$('sound-quick').setAttribute('aria-pressed',String(state.sound));$('dialogue-toggle').textContent=state.speech?'কথা চালু':'কথা বন্ধ';$('dialogue-toggle').setAttribute('aria-pressed',String(state.speech));}
 $('sound-toggle').onclick=toggleSound;$('dialogue-toggle').onclick=()=>{state.speech=!state.speech;if(!state.speech)speech=null;toggles();save();};
 $('camera').onclick=()=>{camMode=(camMode+1)%3;toast(['পেছন থেকে দেখা','উঁচু থেকে দেখা','কাছ থেকে দেখা'][camMode]);updateCamera(1,true);};
 $('action').addEventListener('pointerdown',e=>{e.preventDefault();$('action').setPointerCapture(e.pointerId);action();});for(const n of ['pointerup','pointercancel','lostpointercapture'])$('action').addEventListener(n,()=>hornHeld=false);
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&walking())action();});
+renderer.domElement.addEventListener('pointerdown',e=>{if(!photo&&e.pointerType==='mouse'&&walking())action();});
 const bindings={KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight'};
 window.addEventListener('keydown',e=>{audio.unlock();const k=bindings[e.code]||e.code;
+ if(photo){if(e.code==='Escape'||e.code==='KeyO'){if(!e.repeat)closePhoto();}else if(e.code==='Enter'||e.code==='Space'){if(!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();takePhoto();}}else keys.add(k);return;}
  if(e.code==='Escape'){if(!e.repeat){if(menu)closePanel();else pause(!paused);}return;}
  if(menu){if(e.code==='KeyP'&&!e.repeat)closePanel();return;}if(paused)return;
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','KeyN'].includes(k)){e.preventDefault();if(!down)keys.add(k);}
- if(e.repeat)return;const act={KeyR:toRoad,KeyC:()=>$('camera').click(),KeyE:interact,KeyF:interact,KeyP:()=>openPanel('phone'),KeyQ:toggleSound,KeyH:()=>{if(!walking())action();},KeyX:()=>{if(walking())action();},KeyM:()=>$('map-toggle').click()}[e.code];act?.();});
+ if(e.repeat)return;const act={KeyR:toRoad,KeyC:()=>$('camera').click(),KeyE:()=>interact(),KeyF:()=>interact(),KeyT:()=>{if(walking())interact(true);},KeyV:()=>openPanel('vehicles'),KeyO:openPhoto,KeyP:()=>openPanel('phone'),KeyQ:toggleSound,KeyH:()=>{if(!walking())action();},KeyX:()=>{if(walking())action();},KeyM:()=>$('map-toggle').click()}[e.code];act?.();});
 window.addEventListener('keyup',e=>{keys.delete(bindings[e.code]||e.code);if(e.code==='KeyH')hornHeld=false;});window.addEventListener('pointerdown',()=>audio.unlock());window.addEventListener('blur',()=>pause(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);});window.addEventListener('pagehide',save);
 for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();if(frozen())return;b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);b.classList.add('active');});const release=()=>{keys.delete(b.dataset.key);b.classList.remove('active');};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);b.addEventListener('contextmenu',e=>e.preventDefault());}
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,RATIOS[level]));});
 window.addEventListener('gamepadconnected',()=>toast('গেমপ্যাড যুক্ত হয়েছে। বোতামের তালিকা সেটিংসে আছে।'));
 window.addEventListener('hashchange',()=>{challenge=readChallenge(location.hash);if(challenge)toast('চ্যালেঞ্জ: '+challengeText());});renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();pause(true);showError('3D প্রদর্শন বন্ধ হয়ে গেছে। আবার চেষ্টা করো।');});
+
+// --- Photo mode ---------------------------------------------------------------
+const touches=new Map();
+function openPhoto(){if(frozen())return;clearKeys();const p=focus();photo=newPhoto(p.yaw,walking()?0:Math.max(0,car.hz-2.15));audio.hold(true);document.body.classList.add('photo');for(const v of vehicles)v.model.group.visible=true;$('photo-bar').classList.remove('hidden');$('photo-shot').focus({preventScroll:true});}
+function closePhoto(){if(!photo)return;photo=null;touches.clear();clearKeys();document.body.classList.remove('photo');$('photo-bar').classList.add('hidden');audio.hold(false);document.activeElement?.blur();updateCamera(1,true);}
+function aimPhoto(dt){
+ const k=c=>keys.has(c)?1:0,pace=dt*8;if(keys.size)photo=movePhoto(photo,{right:(k('ArrowRight')-k('ArrowLeft'))*pace,ahead:(k('ArrowUp')-k('ArrowDown'))*pace,up:(k('KeyE')-k('KeyQ'))*pace});
+ if(padDrive){photo=movePhoto(photo,{turn:padDrive.steer*dt*1.8,zoom:1+((padDrive.down?1:0)-(padDrive.up?1:0))*dt});}
+ // Stay on this side of walls unless the camera is above the rooftops.
+ let c=photoCamera(photo,focus());const walls=obstacles.filter(o=>!['water','stairs','cow','seller','tree','pillar'].includes(o.kind));
+ for(let d=1.5;d<photo.dist;d+=.5){const q=photoCamera({...photo,dist:d},focus());if(q.y<15&&walls.some(o=>Math.abs(q.x-o.x)<o.hx+.35&&Math.abs(q.z-o.z)<o.hz+.35)){c=photoCamera({...photo,dist:Math.max(1.2,d-.5)},focus());break;}}
+ camera.position.set(c.x,c.y,c.z);camera.fov=photo.fov;camera.updateProjectionMatrix();camera.lookAt(c.tx,c.ty,c.tz);
+}
+/** Renders one sharp frame and saves it as a picture. */
+function takePhoto(){
+ if(!photo)return;const ratio=renderer.getPixelRatio(),shown=tags.map(t=>t.visible);tags.forEach(t=>t.visible=false);beacon.visible=false;renderer.setPixelRatio(Math.min(2,2600/innerWidth));renderer.render(scene,camera);
+ const c=document.createElement('canvas'),from=renderer.domElement;c.width=from.width;c.height=from.height;c.getContext('2d').drawImage(from,0,0);renderer.setPixelRatio(ratio);tags.forEach((t,n)=>t.visible=shown[n]);renderer.render(scene,camera);
+ $('photo-flash').classList.remove('go');void $('photo-flash').offsetWidth;$('photo-flash').classList.add('go');
+ c.toBlob(blob=>{if(!blob){toast('ছবি সেভ করা গেল না।');return;}const a=document.createElement('a'),now=new Date(),two=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(blob);a.download='dhaka-drive-'+today(now)+'-'+two(now.getHours())+two(now.getMinutes())+two(now.getSeconds())+'.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);toast('ছবি সেভ হয়েছে। ডাউনলোড ফোল্ডারে দেখো।');},'image/jpeg',.93);
+}
+$('photo-shot').onclick=takePhoto;$('photo-close').onclick=closePhoto;
+{const view=renderer.domElement;view.style.touchAction='none';
+ view.addEventListener('pointerdown',e=>{if(!photo)return;view.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY});});
+ view.addEventListener('pointermove',e=>{const t=touches.get(e.pointerId);if(!photo||!t)return;const dx=e.clientX-t.x,dy=e.clientY-t.y,other=[...touches].find(([id])=>id!==e.pointerId)?.[1];if(other){const was=Math.hypot(t.x-other.x,t.y-other.y),now=Math.hypot(e.clientX-other.x,e.clientY-other.y);if(now>5)photo=movePhoto(photo,{zoom:was/now});}else photo=movePhoto(photo,{turn:-dx*.006,tilt:dy*.005});t.x=e.clientX;t.y=e.clientY;});
+ for(const n of ['pointerup','pointercancel'])view.addEventListener(n,e=>touches.delete(e.pointerId));
+ view.addEventListener('wheel',e=>{if(!photo)return;e.preventDefault();photo=movePhoto(photo,{zoom:Math.exp(e.deltaY*.001)});},{passive:false});}
 
 // --- Drawing ------------------------------------------------------------------
 const camTarget=new THREE.Vector3(),desiredCam=new THREE.Vector3(),desiredTarget=new THREE.Vector3(),projected=new THREE.Vector3();
@@ -304,8 +348,10 @@ function drawMap(dt=0){const ctx=mapCtx,p=focus(),mid=(WORLD_MIN+WORLD_MAX)/2,sc
  ctx.setTransform(2,0,0,2,MAP*2,MAP*2);ctx.clearRect(-MAP,-MAP,MAP*2,MAP*2);ctx.save();ctx.beginPath();ctx.arc(0,0,MAP,0,Math.PI*2);ctx.clip();ctx.fillStyle='#203b3e';ctx.fillRect(-MAP,-MAP,MAP*2,MAP*2);
  const line=(x1,z1,x2,z2)=>{ctx.beginPath();ctx.moveTo(...at(x1,z1));ctx.lineTo(...at(x2,z2));ctx.stroke();},reach=MAP/scale+ROAD_WIDTH;
  ctx.strokeStyle='#66736b';ctx.lineWidth=Math.max(1,ROAD_WIDTH*scale);for(const v of ROAD_CENTERS){if(Math.abs(v-centerX)<reach)line(v,WORLD_MIN,v,WORLD_MAX);if(Math.abs(v-centerZ)<reach)line(WORLD_MIN,v,WORLD_MAX,v);}
- if(!wholeMap)for(const b of city.chunks.values()){const x=ROAD_CENTERS[b.i]+12,z=ROAD_CENTERS[b.j]+12;ctx.fillStyle=b.type==='pond'?'#488d9a':b.type==='buildings'?'#294749':'#60835c';ctx.beginPath();for(const [dx,dz]of [[0,0],[24,0],[24,24],[0,24]])ctx.lineTo(...at(x+dx,z+dz));ctx.fill();}
+ if(!wholeMap)for(const b of city.chunks.values()){const x=ROAD_CENTERS[b.i]+12,z=ROAD_CENTERS[b.j]+12,w=GAPS[b.i]-24,d=GAPS[b.j]-24;ctx.fillStyle=b.type==='pond'?'#488d9a':b.type==='buildings'?ZONES[b.zone].map:'#60835c';ctx.beginPath();for(const [dx,dz]of [[0,0],[w,0],[w,d],[0,d]])ctx.lineTo(...at(x+dx,z+dz));ctx.fill();}
  ctx.strokeStyle='#6fd0c8';ctx.lineWidth=wholeMap?2:3;ctx.setLineDash([6,4]);line(METRO_X,STATIONS[0].z,METRO_X,STATIONS.at(-1).z);ctx.setLineDash([]);
+ const goals=missions.step?.type==='race'?missions.step.points.slice(missions.point):missions.target?[missions.target]:[];
+ if(goals.length){const way=routeThrough(p,goals);ctx.lineJoin=ctx.lineCap='round';for(const [width,c]of [[wholeMap?4:9,'#14292f'],[wholeMap?2.4:5.5,'#ffd21f']]){ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();for(const q of way)ctx.lineTo(...at(q.x,q.z));const end=goals.at(-1);ctx.lineTo(...at(end.x,end.z));ctx.stroke();}ctx.lineJoin='miter';ctx.lineCap='butt';}
  const disc=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();},dot=(x,z,r,c)=>disc(...at(x,z),r,c);
  const letter=(text,x,y,c)=>{ctx.fillStyle=c;ctx.font='bold 11px "Nirmala UI","Noto Sans Bengali",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,x,y+1);};
  // Anything beyond the rim waits on the rim, in its own direction.
@@ -332,11 +378,12 @@ function readPad(){
  const {drive,actions}=pad.read(navigator.getGamepads?.(),walking());padDrive=drive;if(padHorn&&!drive?.horn){padHorn=false;hornHeld=false;}
  for(const a of actions){
   const open=paused?$('pause-screen'):menu?$('panel'):null;
+  if(photo){if(a==='ok'||a==='action')takePhoto();else if(a==='back'||a==='pause')closePhoto();continue;}
   if(a==='pause'){if(menu)closePanel();else pause(!paused);}
   else if(open){const buttons=[...open.querySelectorAll('button:not(:disabled)')].filter(b=>b.offsetParent),k=buttons.indexOf(document.activeElement);
    if(a==='down'||a==='up'){const b=buttons[(k+(a==='down'?1:-1)+buttons.length)%buttons.length];b?.focus();b?.scrollIntoView({block:'nearest'});}
    else if(a==='ok')(k<0?buttons[0]:buttons[k])?.click();else if(a==='back'||a==='phone')menu?closePanel():pause(false);}
-  else if(!down){if(a==='action'){padHorn=!walking();action();}else({interact,camera:()=>$('camera').click(),phone:()=>openPanel('phone'),road:toRoad,map:()=>$('map-toggle').click(),garage:()=>{if(['garage','metro'].includes(placeHere()?.id))usePlace();}})[a]?.();}
+  else if(!down){if(a==='action'){padHorn=!walking();action();}else({interact:()=>interact(),up:()=>openPanel('vehicles'),camera:()=>$('camera').click(),phone:()=>openPanel('phone'),road:toRoad,map:()=>$('map-toggle').click(),garage:()=>{if(['garage','metro'].includes(placeHere()?.id))usePlace();}})[a]?.();}
  }
 }
 let lastTime=performance.now(),hudTime=0,saveTime=0,lastSeen=false,siren=Infinity;
@@ -366,8 +413,9 @@ function walk(dt){
 }
 function simulate(dt){
  elapsed+=dt;cooldown-=dt;state.clock=(state.clock+dt*CLOCK_RATE)%DAY_MINUTES;
- city.setEnvironment({night:sky.night??0,wet:sky.wet,jam:rushHour(state.clock)?.5:sky.rain>.5?.75:1});city.blockers=vehicles.filter(v=>v!==car||walking()).concat(police.units,police.blocks,rivals.list);
- const f=walking()?Object.assign(walker,{onFoot:true}):car;city.update(dt,f,car);obstacles=city.obstacles;
+ city.setEnvironment({night:sky.night??0,wet:sky.wet,jam:rushHour(state.clock)?.5:sky.rain>.5?.75:1});city.blockers=vehicles.filter(v=>v!==car||walking()).concat(police.units,police.blocks,rivals.list,life.cows);
+ const f=walking()?Object.assign(walker,{onFoot:true}):car;city.update(dt,f,car);const herd=life.obstacles();obstacles=city.obstacles;life.update(dt,f,obstacles,{night:sky.night??0,rain:sky.rain,onFoot:walking()});if(herd.length)obstacles=obstacles.concat(herd);
+ for(const s of life.sounds)if(s==='bark'){audio.tone(420,.09,.1,'sawtooth');audio.tone(330,.14,.08,'square');}else if(s==='moo')audio.tone(150,.9,.12,'sawtooth');else audio.tone(620,.16,.05,'sawtooth');
  for(const e of city.events)if(e.type==='punched'){hurt(e.damage);audio.punch(true);}
  if(walking()){walk(dt);stunts.burning=false;for(const e of stunts.update(dt,false))if(e.type==='bank')pay(e.amount);}else drive(dt);
  if(rivals.line){const beat=rivals.update(dt,rivals.racing&&missions.step?.type==='race'?playerProgress(rivals.line,missions.point,focus()):rivals.line.total,city.dynamic);if(beat==='beep')audio.tone(520,.18,.2,'square');if(beat==='go')audio.tone(1040,.5,.22,'square');}
@@ -409,21 +457,22 @@ function hud(){
  const m=missions.mission,t=missions.target;$('mission-title').textContent=m?m.title:stars?'পুলিশ পিছু নিয়েছে':'খোলা শহর';$('mission-time').textContent=m&&(missions.step?.solo||missions.step?.type==='survive')?timeText(missions.age):missions.time!==null&&m?bn(Math.floor(missions.time/60))+':'+bn(String(Math.floor(missions.time%60)).padStart(2,'0')):'';$('mission-time').classList.toggle('late',missions.time!==null&&missions.time<15);
  const here=placeHere();$('objective').textContent=grabbing?'পুলিশ ধরে ফেলছে, পালাও!':m?missions.objective(kindNow())+(t?' · '+bn(Math.round(Math.hypot(t.x-p.x,t.z-p.z)/10)*10)+' মি':''):stars?(lastSeen?'পুলিশের চোখের আড়ালে যাও':'লুকিয়ে থাকো, স্টার কমছে…'):STORY[state.story]?'ফোন খুলে মিশন বা কাজ নাও':'গল্প শেষ। যা খুশি করো!';
  $('phone-dot').classList.toggle('hidden',Boolean(m||!STORY[state.story]||stars));
- const near=w?reachable():null,e=compact?'':'E · ';$('interact').textContent=near?e+near.name+(near.v?.owned||near.v?'তে ওঠো':' নাও'):w&&here?e+(here.id==='garage'?'গ্যারেজ খোলো':here.id==='tea'?'চা খাও ৳৫০':here.id==='fuchka'?'ফুচকা খাও ৳৮০':here.id==='hospital'?'চিকিৎসা ৳২০০':here.id==='metro'?'মেট্রোয় ওঠো':'থানা'):w?'গাড়ির কাছে যাও':e+'নেমে পড়ো';
+ const near=w?reachable():null,e=compact?'':'E · ';const lendable=near&&!near.v&&near.actor,munch=w&&!near&&!here&&life.seller(p);$('force').classList.toggle('hidden',!near||Boolean(near.v));$('force').textContent=(compact?'':'T · ')+'জোর করে নাও';$('interact').textContent=near?e+near.name+(near.v?'তে ওঠো':lendable?' ধার নাও '+money(fare(near.actor.kind)):''):munch?e+'ঝালমুড়ি খাও '+money(SNACK):w&&here?e+(here.id==='garage'?'গ্যারেজ খোলো':here.id==='tea'?'চা খাও ৳৫০':here.id==='fuchka'?'ফুচকা খাও ৳৮০':here.id==='hospital'?'চিকিৎসা ৳২০০':here.id==='metro'?'মেট্রোয় ওঠো':'থানা'):w?'গাড়ির কাছে যাও':e+'নেমে পড়ো';
  $('interaction-hint').textContent=!w&&here?.id==='garage'?'গ্যারেজে ঢুকতে G চাপো':!w&&here?.id==='metro'?'মেট্রোয় উঠতে G চাপো':w?'X বা ক্লিক: ঘুসি · Space: দৌড়':car.hp<=0?'গাড়ি নষ্ট, নেমে অন্যটা নাও':'Shift: নাইট্রো · মোড়ে Space: ড্রিফট';garageButton.classList.toggle('hidden',w||!['garage','metro'].includes(here?.id));garageButton.textContent=here?.id==='metro'?'মেট্রোয় ওঠো':'গ্যারেজ খোলো';
  const d=$('game').dataset;for(const [k,v]of Object.entries(city.stats))d[k]=String(v);d.loadedBlocks=String(city.stats.blocks);d.playerX=p.x.toFixed(2);d.playerZ=p.z.toFixed(2);d.playerY=(p.y||0).toFixed(2);d.stars=String(stars);d.police=String(police.units.length);
- const r=roadAt(p.x,p.z);if(r!==lastRoad){lastRoad=r;d.street=r;$('street-name').textContent=r;}
+ const r=roadAt(p.x,p.z);if(r!==lastRoad){lastRoad=r;d.street=r;}
+ const zone=ZONES[zoneAt(blockIndex(p.x),blockIndex(p.z))].name;if(zone!==lastZone){if(lastZone&&!missions.mission&&!stars)toast(zone);lastZone=zone;}$('street-name').textContent=zone+' · '+r;
 }
 const garageButton=el('button','hidden','গ্যারেজ খোলো');garageButton.type='button';garageButton.onclick=()=>usePlace();$('interaction-hint').before(garageButton);window.addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&!frozen()&&['garage','metro'].includes(placeHere()?.id))usePlace();});
 function animate(now){requestAnimationFrame(animate);const dt=Math.max(0,Math.min((now-lastTime)/1000,.05));const real=(now-pace.last)/1000;pace.last=now;if(real>0&&real<.5)pace.live=(pace.live||1/real)*.92+.08/real;if(frozen())pace.time=pace.frames=0;else if(pace.frame(real)&&state.settings.quality==='auto'&&level>0){setQuality(lower(level));toast('গতি বাড়াতে গ্রাফিক্স একটু কমানো হলো।');}lastTime=now;frame(dt,now);renderer.render(scene,camera);}
 function frame(dt,now=performance.now()){
  readPad();if(down&&!paused&&now>down.until)recover();const still=frozen();if(!still)simulate(dt);const step=still?0:dt;
- syncModels(step);updateCamera(dt);drawSpeech();if(!still)drawMap(step);const p=focus();if(sky.update(step,state.clock,p,!walking()&&car.spec.sound!=='bell'))audio.thunder();
+ syncModels(step);if(photo)aimPhoto(dt);else updateCamera(dt);drawSpeech();if(!still)drawMap(step);const p=focus();if(sky.update(step,state.clock,p,!walking()&&car.spec.sound!=='bell'))audio.thunder();
  sunlight.position.set(p.x-55,75,p.z+25);sunlight.target.position.set(p.x,0,p.z);
  audio.horn(hornHeld&&!still,car.spec.sound);audio.update({speed:car.speed,throttle:controls().up,train:rumble,sound:walking()||car.hp<=0?null:car.spec.sound,police:siren,rain:sky.rain,skid:!walking()&&isDrifting(car)?Math.min(1,Math.abs(car.slip)*2.2):!walking()&&controls().brake&&Math.abs(car.speed)>6&&car.spec.drift?.45:0,nitro:!walking()&&stunts.burning,paused:Boolean(still)});
  hudTime+=dt;if(hudTime>.08){hudTime=0;hud();$('game').dataset.audioState=audio.status;$('game').dataset.audioContext=audio.ctx?.state||'locked';$('game').dataset.engineActive=String(audio.isEngineActive&&!still);$('game').dataset.engineRate=String(audio.engine?.playbackRate.value||0);$('game').dataset.hornCount=String(audio.hornCount);$('game').dataset.soundEnabled=String(audio.on);}
 }
 freshDaily();toggles();syncMode();syncModels(0);sky.update(0,state.clock,car,true);updateCamera(1,true);hud();drawMap();$('loading').classList.add('hidden');document.body.classList.add('playing');
 // ?debug exposes the live objects to the automated browser checks.
-if(new URLSearchParams(location.search).has('debug'))globalThis.dhaka={scene,camera,state,city,police,wanted,missions,sky,audio,vehicles,stunts,rivals,scenery,pad,setQuality,keepsakes,simulate,frame,render:()=>renderer.render(scene,camera),renderer,keys,interact,begin,action,openPanel,closePanel,STORY,get car(){return car;},get walker(){return walker;},get mode(){return mode;},get down(){return down;},stop(){globalThis.requestAnimationFrame=()=>0;}};
+if(new URLSearchParams(location.search).has('debug'))globalThis.dhaka={scene,camera,state,city,police,wanted,missions,sky,audio,vehicles,stunts,rivals,scenery,life,pad,openPhoto,closePhoto,takePhoto,call,get photo(){return photo;},setQuality,keepsakes,simulate,frame,render:()=>renderer.render(scene,camera),renderer,keys,interact,begin,action,openPanel,closePanel,STORY,get car(){return car;},get walker(){return walker;},get mode(){return mode;},get down(){return down;},stop(){globalThis.requestAnimationFrame=()=>0;}};
 requestAnimationFrame(animate);toast(challenge?'চ্যালেঞ্জ: '+challengeText()+'। ফোন খুলে “মোড” দেখো।':state.story||state.money!==1000?'ফিরে এসেছ! আগের খেলা যেমন ছিল তেমনই আছে।':'স্বাগতম! শহরটা তোমার। ফোন এলেই মিশন শুরু।');

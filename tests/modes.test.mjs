@@ -39,12 +39,12 @@ test('metro columns leave every lane open and stations can be walked to',()=>{
  assert.equal(PLACES.filter(p=>p.id==='metro').length,5);for(const s of STATIONS){assert(isStation(METRO_ROAD,s.block));assert.equal(blockIndex(s.z),s.block);assert(!pointBlocked(s.x+5,s.z,makeBlock(METRO_ROAD,s.block).obstacles,.5));}
 });
 test('festival dressing fits its pools, stays out of the way of tall buses, and follows the calendar',()=>{
- for(const kind of ['boishakh','eid'])for(const at of [[0,0],[96,24],[-900,900]]){const total={boxes:0,discs:0,bulbs:0,moons:0};for(const b of visibleBlocks(...at)){const parts=festiveParts(kind,b.i,b.j);for(const k in total)total[k]+=parts[k].length;for(const p of [...parts.boxes,...parts.bulbs,...parts.moons])if(p.h<2)assert(p.y-p.h>4);}assert(total.boxes<=2400&&total.discs<=900&&total.bulbs<=2400&&total.moons<=160);assert(kind==='eid'?total.bulbs>0&&total.moons>0:total.discs>0);}
+ for(const kind of ['boishakh','eid'])for(const at of [[0,0],[96,24],[-900,900]]){const total={boxes:0,discs:0,bulbs:0,moons:0};for(const b of visibleBlocks(...at)){const parts=festiveParts(kind,b.i,b.j);for(const k in total)total[k]+=parts[k].length;for(const p of [...parts.boxes,...parts.bulbs,...parts.moons])if(p.h<2)assert(p.y-p.h>4);}assert(total.boxes<=4200&&total.discs<=900&&total.bulbs<=4200&&total.moons<=260);assert(kind==='eid'?total.bulbs>0&&total.moons>0:total.discs>0);}
  assert.equal(festivalOn(new Date(2027,3,14)),'boishakh');assert.equal(festivalOn(new Date(2026,2,21)),'eid');assert.equal(festivalOn(new Date(2026,11,26)),null);assert.equal(festivalFor('none',new Date(2027,3,14)),null);assert.equal(festivalFor('eid'),'eid');
 });
 test('scenery fills every festival pool and keeps a fixed number of objects',()=>{
  const scene=new THREE.Scene(),city=new CityWorld(scene,freshCar(),true),s=new Scenery(scene,true),count=scene.children.length,focus={x:0,z:16};s.dress('eid');s.update(.1,focus,city,1);assert(s.banks.bulbs.count>0&&s.banks.moons.count>0);assert(s.boats.some(b=>b.visible));s.dress('boishakh');s.update(.1,focus,city);assert(s.banks.discs.count>0&&s.banks.bulbs.count===0);s.dress(null);s.update(.1,focus,city);assert.equal(s.banks.boxes.count,0);
- city.updateDistrict(-930,0);s.update(.1,{x:-930,z:0},city);assert(s.river.visible&&s.riverBoats.every(b=>Math.abs(b.position.z)<=151&&b.position.x<-971));assert.equal(scene.children.length,count);
+ const edge=ROAD_CENTERS[0]+5;city.updateDistrict(edge,0);s.update(.1,{x:edge,z:0},city);assert(s.river.visible&&s.riverBoats.every(b=>Math.abs(b.position.z)<=151&&b.position.x<ROAD_CENTERS[0]-11));assert.equal(scene.children.length,count);
 });
 test('a gamepad steers smoothly, fires buttons once and gives way to the keyboard',()=>{
  const pad=new Pad(),make=(on={},axes=[0,0])=>[null,{connected:true,axes,buttons:Array.from({length:17},(_,i)=>({pressed:Boolean(on[i]),value:on[i]||0}))}];

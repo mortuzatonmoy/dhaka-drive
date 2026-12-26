@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#142b2e"><meta name="description" content="ঢাকার খোলা শহরে 3D অভিযান: যেকোনো গাড়ি চালাও, মিশন করো, পুলিশ এড়াও, বৃষ্টিভেজা রাতের রাস্তায় ঘোরো।">
-  <title>ঢাকা ড্রাইভ — গলির গল্প</title><link rel="stylesheet" href="./dist/style.css?v=dhaka-2">
+  <title>ঢাকা ড্রাইভ — গলির গল্প</title><link rel="stylesheet" href="./dist/style.css?v=dhaka-3">
 </head>
 <body>
   <main id="game" aria-label="ঢাকা ড্রাইভ 3D গেম">
@@ -24,9 +24,9 @@
     <div id="toast" role="status" aria-live="polite"></div>
     <div id="speech" class="speech hidden" role="status" aria-live="polite"><span id="speaker"></span><b id="speech-text"></b></div>
     <div id="dialog" class="dialog hidden" role="status" aria-live="polite"><span id="dialog-name"></span><p id="dialog-text"></p></div>
-    <div class="interaction"><span id="mode-label">সুপারকার</span><button id="interact" type="button">E · গাড়ি থেকে নামো</button><button id="action" type="button" class="touch-only">হর্ন</button><button id="sound-quick" type="button" aria-pressed="true" title="ইঞ্জিন ও হর্ন চালু / বন্ধ (Q)">শব্দ চালু</button><small id="interaction-hint">নামতে গাড়ি থামাও</small></div>
+    <div class="interaction"><span id="mode-label">সুপারকার</span><button id="interact" type="button">E · গাড়ি থেকে নামো</button><button id="force" type="button" class="hidden">জোর করে নাও</button><button id="action" type="button" class="touch-only">হর্ন</button><button id="sound-quick" type="button" aria-pressed="true" title="ইঞ্জিন ও হর্ন চালু / বন্ধ (Q)">শব্দ চালু</button><small id="interaction-hint">নামতে গাড়ি থামাও</small></div>
     <aside class="map-panel"><canvas id="map" width="240" height="240" aria-label="গোল মানচিত্র: তুমি মাঝখানে, সামনের দিক সবসময় ওপরে"></canvas><button id="map-toggle" type="button">পুরো শহর</button></aside>
-    <div class="drive-help"><span><kbd>W A S D</kbd> <span id="drive-label">চালাও</span></span><span><kbd>E</kbd> ওঠো / নামো</span><span><kbd id="action-key">H</kbd> <span id="action-label">হর্ন</span></span><span><kbd>Shift</kbd> নাইট্রো</span><span><kbd>Space</kbd> ড্রিফট</span><span><kbd>P</kbd> ফোন</span><span><kbd>Q</kbd> শব্দ</span><span><kbd>R</kbd> রাস্তায় ফেরাও</span></div>
+    <div class="drive-help"><span><kbd>W A S D</kbd> <span id="drive-label">চালাও</span></span><span><kbd>E</kbd> ওঠো / নামো</span><span><kbd id="action-key">H</kbd> <span id="action-label">হর্ন</span></span><span><kbd>Shift</kbd> নাইট্রো</span><span><kbd>Space</kbd> ড্রিফট</span><span><kbd>P</kbd> ফোন</span><span><kbd>V</kbd> সব গাড়ি</span><span><kbd>O</kbd> ছবি</span><span><kbd>R</kbd> রাস্তায় ফেরাও</span></div>
     <section class="speed-panel" aria-label="গাড়ির গতি"><span class="gear" id="gear">N</span><div><strong id="speed">০</strong><span class="speed-unit">কিমি / ঘণ্টা</span></div><div class="speed-line"><i id="speed-bar"></i></div><div class="nitro-line" id="nitro-line"><small>নাইট্রো</small><span><i id="nitro-bar"></i></span></div><span class="car-name" id="car-name"></span></section>
     <div class="touch-controls" aria-label="টাচ ড্রাইভিং কন্ট্রোল"><div><button data-key="ArrowLeft" aria-label="বাঁয়ে ঘোরাও">◀</button><button data-key="ArrowRight" aria-label="ডানে ঘোরাও">▶</button></div><div><button data-key="ArrowDown" aria-label="পিছনে চালাও">পেছনে</button><button id="brake-label" data-key="Space" aria-label="হ্যান্ডব্রেক অথবা দৌড়">ব্রেক</button><button id="accelerate-label" data-key="ArrowUp" class="accelerate" aria-label="সামনে চালাও">চালাও</button></div></div>
     <button class="nitro-touch" data-key="ShiftLeft" type="button" aria-label="নাইট্রো">নাইট্রো</button>
@@ -34,8 +34,10 @@
     <div class="overlay" id="loading" role="status"><section class="intro-card"><h2>শহর তৈরি হচ্ছে…</h2><p>একটু পরেই গাড়ি চালাতে পারবে।</p></section></div>
     <div class="overlay hidden" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title"><section class="panel-card"><header><h2 id="panel-title"></h2><button id="panel-close" type="button" aria-label="বন্ধ করো">✕</button></header><div id="panel-body"></div></section></div>
     <div class="overlay hidden" id="down-screen" role="alert"><section class="down-card"><h2 id="down-title"></h2><p id="down-text"></p></section></div>
-    <div class="overlay hidden" id="pause-screen"><section class="pause-card"><h2>খেলা থেমে আছে</h2><button id="resume" class="primary">আবার চালাও</button><div class="toggles"><button id="sound-toggle" class="secondary" aria-pressed="true">শব্দ চালু</button><button id="dialogue-toggle" class="secondary" aria-pressed="true">কথা চালু</button></div><button id="settings-open" class="secondary">সেটিংস</button><p class="keys">E ওঠা-নামা · Shift নাইট্রো · Space ব্রেক / ড্রিফট / দৌড় · H হর্ন · X ঘুসি · P ফোন · Q শব্দ · C ক্যামেরা · M মানচিত্র · R রাস্তায় ফেরাও</p><button id="restart" class="secondary danger">সব মুছে নতুন খেলা</button></section></div>
+    <div class="overlay hidden" id="pause-screen"><section class="pause-card"><h2>খেলা থেমে আছে</h2><button id="resume" class="primary">আবার চালাও</button><div class="toggles"><button id="sound-toggle" class="secondary" aria-pressed="true">শব্দ চালু</button><button id="dialogue-toggle" class="secondary" aria-pressed="true">কথা চালু</button></div><div class="toggles"><button id="photo-open" class="secondary">ছবি তোলো</button><button id="settings-open" class="secondary">সেটিংস</button></div><p class="keys">E ওঠা-নামা · Shift নাইট্রো · Space ব্রেক / ড্রিফট / দৌড় · H হর্ন · X ঘুসি · P ফোন · V যেকোনো গাড়ি · T জোর করে নাও · O ছবি · Q শব্দ · C ক্যামেরা · M মানচিত্র · R রাস্তায় ফেরাও</p><button id="restart" class="secondary danger">সব মুছে নতুন খেলা</button></section></div>
+    <div id="photo-flash" aria-hidden="true"></div>
+    <div id="photo-bar" class="photo-bar hidden"><p>টেনে ঘোরাও · স্ক্রল বা দুই আঙুলে জুম<span> · WASD সরাও · Q / E নিচে-ওপরে</span></p><div><button id="photo-shot" type="button" class="primary">ছবি তোলো</button><button id="photo-close" type="button" class="secondary">ফিরে যাও</button></div></div>
     <div id="error" class="error hidden" role="alert"></div>
   </main>
-  <script type="module" src="./dist/game.js?v=dhaka-2"></script>
+  <script type="module" src="./dist/game.js?v=dhaka-3"></script>
 </body></html>

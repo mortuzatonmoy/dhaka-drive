@@ -87,6 +87,29 @@ export function fuchkaCart(){
  for(const x of [-.8,.8])for(const z of [-.45,.45])box(g,.05,1.7,.05,x,1.95,z,'#6d5a3c');for(let k=0;k<6;k++)box(g,.36,.08,1.5,-.9+k*.36,2.8,0,k%2?'#fff1ce':'#c0392f');
  tyre(g,-.88,.38,0,.36,true);tyre(g,.88,.38,0,.36,true);const seller=personModel('#e8c14c');seller.group.position.set(0,0,-1);g.add(seller.group);bake(g);return g;
 }
+// --- Street animals and sellers: still parts are baked, moving parts stay separate. ---
+function limb(g,x,y,z,w,h,d,c){const p=new THREE.Group();p.position.set(x,y,z);box(p,w,h,d,0,-h/2,0,c);g.add(p);bake(p);return p;}
+export function dogModel(c='#b98149'){
+ const g=new THREE.Group(),body=new THREE.Group();g.add(body);box(body,.24,.24,.62,0,.46,0,c);box(body,.2,.22,.24,0,.66,.38,c);box(body,.1,.09,.16,0,.62,.55,'#e6d3b3');box(body,.05,.04,.03,0,.65,.64,'#1f1b18');for(const s of [-1,1])box(body,.05,.12,.08,s*.09,.8,.34,'#4a3626');bake(body);
+ const tail=new THREE.Group();tail.position.set(0,.55,-.3);const t=box(tail,.05,.28,.05,0,.13,-.05,c);t.rotation.x=-.5;g.add(tail);bake(tail);
+ const legs=[[-.08,.2],[.08,.2],[-.08,-.22],[.08,-.22]].map(([x,z])=>limb(g,x,.36,z,.07,.36,.08,c));return {group:g,body,tail,legs};
+}
+export function cowModel(c='#efe9dc'){
+ const g=new THREE.Group(),still=new THREE.Group(),dark='#4c3a30';g.add(still);box(still,.62,.66,1.35,0,1.02,0,c);box(still,.64,.3,.5,0,1.1,-.25,c==='#efe9dc'?'#9a6a48':c);box(still,.4,.26,.36,0,1.42,.36,c);box(still,.26,.14,.26,0,.66,-.4,'#d8a48f');bake(still);
+ const head=new THREE.Group();head.position.set(0,1.22,.66);box(head,.26,.3,.36,0,.12,.14,c);box(head,.3,.34,.3,0,.2,.4,c);box(head,.22,.18,.14,0,.12,.58,'#c79c86');for(const s of [-1,1]){box(head,.2,.08,.06,s*.24,.3,.34,c);const h=box(head,.05,.22,.05,s*.12,.46,.36,'#d9cfb8');h.rotation.z=-s*.35;box(head,.04,.05,.02,s*.09,.25,.56,'#1d1a18');}g.add(head);bake(head);
+ const tail=new THREE.Group();tail.position.set(0,1.25,-.68);box(tail,.05,.62,.05,0,-.3,-.03,c);box(tail,.09,.16,.09,0,-.64,-.03,dark);g.add(tail);bake(tail);
+ const legs=[[-.21,.46],[.21,.46],[-.21,-.5],[.21,-.5]].map(([x,z])=>limb(g,x,.74,z,.15,.74,.16,c));return {group:g,head,tail,legs};
+}
+export function crowModel(){
+ const g=new THREE.Group(),still=new THREE.Group();g.add(still);box(still,.13,.13,.3,0,.17,0,'#23262b');box(still,.11,.12,.12,0,.27,.16,'#4a4d52');box(still,.04,.04,.12,0,.26,.27,'#15171a');box(still,.09,.03,.16,0,.16,-.22,'#1b1d21');for(const s of [-1,1])box(still,.02,.12,.02,s*.04,.06,0,'#15171a');bake(still);
+ const wings=[-1,1].map(s=>{const w=new THREE.Group();w.position.set(s*.06,.22,0);box(w,.36,.02,.2,s*.18,0,-.02,'#1b1d21');g.add(w);bake(w);return w;});return {group:g,wings};
+}
+/** A seller with a tin tray on a cane stand. */
+export function jhalmuriModel(){
+ const g=new THREE.Group(),stand=new THREE.Group();g.add(stand);for(const s of [-1,1]){strut(stand,[s*.3,.05,.62],[-s*.3,.85,.4],.025,'#a67c46');strut(stand,[s*.3,.05,.4],[-s*.3,.85,.62],.025,'#a67c46');}box(stand,.86,.1,.6,0,.9,.5,'#c0392f');box(stand,.78,.12,.52,0,.97,.5,'#f0dba6');
+ for(const [x,z,c]of [[-.28,.38,'#d5432f'],[0,.36,'#6d9a3b'],[.28,.38,'#e7a52e'],[.3,.62,'#f3ead0']])cyl(stand,.09,.22,x,1.13,z,c,8);box(stand,.5,.3,.02,-.1,1.22,.8,'#f4e6b8');for(let k=0;k<4;k++)box(stand,.08,.16,.08,-.26+k*.13,1.1,.64,'#ece3c8');bake(stand);
+ const man=personModel('#7fa36b');box(man.body,.44,.5,.32,0,.62,0,'#5b6f9c');bake(man.legs[0]);bake(man.legs[1]);bake(man.arms[0]);bake(man.arms[1]);bake(man.body,[...man.legs,...man.arms]);g.add(man.group);return {group:g,arms:man.arms};
+}
 const painted=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.65});
 /** Merge a model's still parts into one mesh, so a detailed car costs one draw call. */
 export function bake(root,keep=[]){
