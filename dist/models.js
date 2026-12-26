@@ -110,6 +110,35 @@ export function jhalmuriModel(){
  for(const [x,z,c]of [[-.28,.38,'#d5432f'],[0,.36,'#6d9a3b'],[.28,.38,'#e7a52e'],[.3,.62,'#f3ead0']])cyl(stand,.09,.22,x,1.13,z,c,8);box(stand,.5,.3,.02,-.1,1.22,.8,'#f4e6b8');for(let k=0;k<4;k++)box(stand,.08,.16,.08,-.26+k*.13,1.1,.64,'#ece3c8');bake(stand);
  const man=personModel('#7fa36b');box(man.body,.44,.5,.32,0,.62,0,'#5b6f9c');bake(man.legs[0]);bake(man.legs[1]);bake(man.arms[0]);bake(man.arms[1]);bake(man.body,[...man.legs,...man.arms]);g.add(man.group);return {group:g,arms:man.arms};
 }
+// --- Big machines and zoo animals ---
+export function railTrain(){
+ const g=new THREE.Group(),green='#2f6b4f',cream='#e9dfc0';box(g,2.9,2.6,13.4,0,2.1,24,'#c9702f');box(g,2.7,1.1,5,0,3.9,20.4,'#c9702f');box(g,2.95,.35,13.5,0,1.5,24,cream);box(g,2.3,1,.1,0,3.3,30.75,'#2c454d');for(const s of [-1,1]){box(g,.5,.4,.1,s*.9,2,30.76,'#fff0bb');box(g,.05,.8,1.4,s*1.46,3.4,29,'#35525a');}box(g,2.4,.9,12.6,0,.55,24,'#2b3234');
+ for(const z of [9,-6,-21]){box(g,2.9,2.9,14.4,0,2.35,z,green);box(g,2.96,.7,14.42,0,2.75,z,cream);box(g,2.5,.3,14,0,3.95,z,'#8d9a96');box(g,2.3,.9,12.8,0,.55,z,'#2b3234');for(const s of [-1,1])for(let k=0;k<8;k++)box(g,.05,.62,.95,s*1.49,2.75,z-5.8+k*1.66,'#35474c');}
+ // People riding on the roof and in the doorways, as on a holiday train.
+ for(let k=0;k<7;k++){const p=personModel(['#bd684f','#5d8e9b','#d0be81','#98749e'][k%4],true);p.group.position.set(k%2?.5:-.5,3.75,12-k*5);p.group.scale.setScalar(.95);g.add(p.group);}
+ bake(g);return g;
+}
+export function airliner(c='#1f8a5b'){
+ const g=new THREE.Group(),white='#f1f3ee';const body=cyl(g,1.75,24,0,3.4,0,white,14);body.rotation.x=Math.PI/2;const nose=new THREE.Mesh(new THREE.SphereGeometry(1.75,14,8),mat(white));nose.scale.z=1.7;nose.position.set(0,3.4,12);g.add(nose);const tail=new THREE.Mesh(new THREE.ConeGeometry(1.75,6,14),mat(white));tail.rotation.x=-Math.PI/2;tail.position.set(0,3.7,-15);g.add(tail);
+ for(const s of [-1,1]){const w=box(g,12.5,.3,3.6,s*7.2,2.9,-.6,'#dfe4e2');w.rotation.y=s*.42;w.rotation.z=s*.05;const e=cyl(g,.85,3.4,s*4.8,1.9,1.4,'#c6ccca',12);e.rotation.x=Math.PI/2;const h=box(g,4.6,.2,1.8,s*2.6,4.4,-15,'#dfe4e2');h.rotation.y=s*.35;for(let k=0;k<14;k++)box(g,.06,.36,.4,s*1.74,3.8,-8+k*1.25,'#35525a');box(g,.08,.4,23,s*1.72,3.1,0,c);box(g,.4,1.4,.8,s*2.2,.7,-1.6,'#2b3234');}
+ const fin=box(g,.35,5,3.4,0,7,-15.4,c);fin.rotation.x=-.35;box(g,.3,1.5,.7,0,.75,9,'#2b3234');box(g,1.7,.6,.4,0,4.3,13.4,'#2c454d');bake(g);return g;
+}
+/** A three-deck river launch, 40 metres long. */
+export function launchModel(c='#e7e2d2'){
+ const g=new THREE.Group();box(g,8,2.4,34,0,.9,0,'#3b4a55');box(g,6,2.2,5,0,1,19,'#3b4a55');box(g,3.4,2,3.4,0,1.2,22.6,'#3b4a55');box(g,8.1,.35,34.1,0,1.9,0,'#c9402f');
+ for(let d=0;d<3;d++){const y=2.3+d*2.6,l=31-d*4;box(g,8.4,.22,l+1.5,0,y,-1,'#d9d4c4');box(g,6,2.2,l-3,0,y+1.2,-1,c);for(const s of [-1,1]){box(g,.08,.1,l+1.2,s*4.1,y+1,-1,'#2f7f9c');for(let z=-l/2;z<=l/2;z+=3){box(g,.1,2.5,.1,s*4.1,y+1.3,z-1,'#e9e6da');box(g,.06,.9,1.6,s*3.02,y+1.35,z-1,'#3f5f66');}}}
+ box(g,5.4,2.2,4.6,0,11.3,10,c);box(g,5,.9,.1,0,11.6,12.35,'#35525a');box(g,6.4,.25,30,0,10.1,-2,'#d9d4c4');cyl(g,.9,3.6,0,12,-7,'#c9402f',12);box(g,.12,5,.12,0,13.5,8,'#e9e6da');bake(g);return g;
+}
+export function zooAnimal(kind){
+ const g=new THREE.Group(),four=(x,z,w,h,c)=>{for(const a of [-1,1])for(const b of [-1,1])box(g,w,h,w,a*x,h/2,b*z,c);};
+ if(kind==='elephant'){const c='#8d9296';four(.75,1.1,.62,1.5,c);box(g,2.1,1.9,3.5,0,2.3,0,c);box(g,1.35,1.4,1.1,0,2.9,2.1,c);for(const s of [-1,1]){const e=box(g,.14,1.3,1.1,s*.95,2.9,1.9,'#7d8286');e.rotation.y=-s*.5;box(g,.14,.14,.9,s*.38,2.1,3,'#f1ecd8');}box(g,.42,1.2,.42,0,2.1,2.75,c);box(g,.34,1,.34,0,1.1,2.9,c);box(g,.1,1.1,.1,0,2,-1.8,'#5f6366');}
+ if(kind==='tiger'){const c='#df8a35';four(.26,.62,.2,.7,c);box(g,.75,.75,1.9,0,1,0,c);box(g,.58,.55,.6,0,1.3,1.15,c);box(g,.34,.24,.2,0,1.18,1.5,'#f3e7d0');for(let k=0;k<6;k++)box(g,.77,.5,.09,0,1.14,-.8+k*.3,'#2b211a');for(const s of [-1,1])box(g,.14,.16,.08,s*.2,1.65,1.1,c);const t=box(g,.1,.1,1.1,0,1.15,-1.4,c);t.rotation.x=.4;}
+ if(kind==='giraffe'){const c='#e2b45e';four(.36,.75,.24,2.3,c);box(g,.95,1.1,2.1,0,2.75,0,c);const n=box(g,.42,3,.46,0,4.4,1.35,c);n.rotation.x=.24;box(g,.42,.42,.95,0,5.9,2,c);for(const s of [-1,1])box(g,.07,.35,.07,s*.12,6.25,1.75,'#6b4326');for(let k=0;k<9;k++)box(g,.98,.32,.34,0,2.5+(k%3)*.32,-.8+k*.2,'#a8642e');}
+ if(kind==='deer'){const c='#b5763f';four(.18,.42,.1,.75,c);box(g,.46,.5,1.2,0,1,0,c);const n=box(g,.22,.6,.24,0,1.4,.6,c);n.rotation.x=.3;box(g,.24,.24,.46,0,1.75,.85,c);for(const s of [-1,1]){const a=box(g,.05,.6,.05,s*.14,2.1,.7,'#6b4a2e');a.rotation.z=-s*.4;}for(let k=0;k<8;k++)box(g,.48,.07,.07,0,1.02+(k%2)*.14,-.45+k*.13,'#f0e3c4');}
+ bake(g);return g;
+}
+/** A dockside porter with a sack on his head. */
+export function porterModel(c){const m=personModel(c);box(m.body,.62,.3,.46,0,1.86,0,'#c9ab74');m.arms.forEach(a=>a.rotation.x=-2.8);for(const l of m.legs)bake(l);bake(m.body,m.legs);return m;}
 const painted=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.65});
 /** Merge a model's still parts into one mesh, so a detailed car costs one draw call. */
 export function bake(root,keep=[]){

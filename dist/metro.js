@@ -1,5 +1,5 @@
 // The elevated metro: where the line runs and where its trains are. Pure rules: no DOM or Three.js.
-import {ROAD_CENTERS,ROAD_SPACING,GAPS,midOf,clamp,bn} from './city-layout.js?v=dhaka-3';
+import {ROAD_CENTERS,ROAD_SPACING,GAPS,midOf,clamp,bn} from './city-layout.js?v=dhaka-4';
 export const METRO_ROAD=22,METRO_X=ROAD_CENTERS[METRO_ROAD],DECK=9.8,FARE=40,DWELL=7,CRUISE=17;
 const NAMES=['দক্ষিণ স্টেশন','ঘাট স্টেশন','মাঝশহর স্টেশন','বাজার স্টেশন','উত্তর স্টেশন'];
 export const STATIONS=[-14,-6,0,8,15].map((n,k)=>({name:NAMES[k],block:n+20,x:METRO_X+7,z:midOf(n+20)}));

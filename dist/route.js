@@ -1,5 +1,5 @@
 // The yellow line on the map: the shortest way along the streets. Pure rules: no DOM or Three.js.
-import {ROAD_CENTERS,roadIndex,clamp} from './city-layout.js?v=dhaka-3';
+import {ROAD_CENTERS,roadIndex,clamp} from './city-layout.js?v=dhaka-4';
 /** Which street a point belongs to. vertical streets run along z. */
 function street(p){const i=roadIndex(p.x),j=roadIndex(p.z),dx=Math.abs(p.x-ROAD_CENTERS[i]),dz=Math.abs(p.z-ROAD_CENTERS[j]);return dx<=dz?{vertical:true,k:i,x:ROAD_CENTERS[i],z:p.z}:{vertical:false,k:j,x:p.x,z:ROAD_CENTERS[j]};}
 const span=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);

@@ -1,11 +1,11 @@
 // Neighbourhoods and the buildings that give each its look. Pure: writes plain boxes in the city's own format.
-import {GRID_SIZE,seededRandom} from './city-layout.js?v=dhaka-3';
+import {GRID_SIZE,seededRandom} from './city-layout.js?v=dhaka-4';
 export const ZONES={
- mid:{name:'মাঝশহর',map:'#294749'},old:{name:'পুরান ঢাকা',map:'#7a4a35'},posh:{name:'অভিজাত এলাকা',map:'#5b7688'},market:{name:'বাজারপাড়া',map:'#8a6a26'},slum:{name:'বস্তি এলাকা',map:'#4a5560'}
+ mid:{name:'মাঝশহর',map:'#294749'},old:{name:'পুরান ঢাকা',map:'#7a4a35'},posh:{name:'অভিজাত এলাকা',map:'#5b7688'},market:{name:'বাজারপাড়া',map:'#8a6a26'},slum:{name:'বস্তি এলাকা',map:'#4a5560'},industry:{name:'শিল্প এলাকা',map:'#6b5f7a'}
 };
 // The first five surround the starting point; the rest are scattered over the city.
 const SEEDS=(()=>{
- const seeds=[[20,20,'mid'],[16.5,18.5,'old'],[20.5,15.5,'market'],[24.5,21,'posh'],[18,24.5,'slum']],kinds=['old','posh','mid','market','slum'],rng=seededRandom(4177);let n=0;
+ const seeds=[[20,20,'mid'],[16.5,18.5,'old'],[20.5,15.5,'market'],[24.5,21,'posh'],[18,24.5,'slum'],[28,15.5,'industry'],[29.5,14,'industry'],[33,24,'industry'],[9,24,'industry']],kinds=['old','posh','mid','market','slum'],rng=seededRandom(4177);let n=0;
  for(let t=0;t<900&&seeds.length<38;t++){const i=rng()*GRID_SIZE,j=rng()*GRID_SIZE;if(seeds.some(s=>Math.hypot(s[0]-i,s[1]-j)<4.7))continue;seeds.push([i,j,kinds[n++%5]]);}
  return seeds;
 })();
@@ -46,6 +46,18 @@ export const BUILD={
    b(2.7,.7,1,x,.6,d/2+1.35,'#7d5f3c');for(let g=0;g<4;g++)b(.55,.28+rng()*.22,.8,x-.98+g*.65,1.1,d/2+1.35,pick(goods,rng));}
   for(let k=0;k<3;k++)b(.7,.8,.6,-w/2+.6+k*.75,.65,-d/2-.6,'#b79f6d');
   obstacle(w,d,1.9);
+ },
+ industry({b,sign,cylinder,obstacle,leaf,rng}){
+  const kind=rng();
+  if(kind<.34){// Garment factory: long window bands and a saw-tooth roof.
+   const floors=3+Math.floor(rng()*2),h=floors*3.4+.4,wall=pick(['#b9b4a6','#a3abb0','#c0a68c'],rng);b(11.2,h,8.6,0,h/2+.2,0,wall);for(let f=0;f<floors;f++){b(10.2,1.5,.1,0,f*3.4+2.1,4.34,'#54737c');for(let k=-4;k<=4;k++)b(.12,1.5,.14,k*1.15,f*3.4+2.1,4.38,wall);}for(let k=0;k<3;k++)b(3.4,1.1,8.4,-3.7+k*3.7,h+.6,0,k%2?'#8a9296':'#9aa3a6');sign(8,h-.2,4.45);b(2.2,2.4,.12,-3.6,1.4,4.4,'#3d4a4f');obstacle(11.2,8.6);
+  }else if(kind<.62){// Warehouse with rolling doors.
+   const c=pick(['#7a8f9c','#9c7a5e','#6f8a76'],rng);b(11.3,5,9,0,2.7,0,c);b(11.7,.3,9.4,0,5.3,0,'#59646a');b(6,.9,9,0,5.8,0,'#6b767c');for(const x of [-3.2,3.2]){b(4,3.6,.12,x,2,4.55,'#d6d2c4');for(let k=0;k<5;k++)b(4,.05,.05,x,.8+k*.65,4.64,'#8f8c80');}obstacle(11.3,9);
+  }else if(kind<.84){// Stacked containers.
+   const tones=['#b8443a','#2f6f92','#d08a2c','#3f8a55','#7a4f86'];for(const z of [-2.9,0,2.9]){const high=1+Math.floor(rng()*3);for(let k=0;k<high;k++){const c=pick(tones,rng);b(10.4,2.45,2.4,0,1.45+k*2.5,z,c);for(let q=-4;q<=4;q+=2)b(.12,2.2,2.46,q*1.1,1.45+k*2.5,z,'#2c3336');}}obstacle(10.4,8.4);
+  }else{// Boiler house with a tall striped chimney.
+   b(8.4,6,8,-1.2,3.2,0,'#94705a');b(8.8,.3,8.4,-1.2,6.3,0,'#5d4a40');for(const x of [-3.6,-1.2,1.2])b(1.5,2.4,.1,x,3.4,4.05,'#41525a');cylinder(.95,22,4.3,11.2,-1.5,'#b0654c');for(const y of [15,19])cylinder(1,1.2,4.3,y,-1.5,'#ece4d2');for(let k=0;k<4;k++)leaf(1.3+k*.7,1.6+k*.6,4.3+k*1.6,23.5+k*2.3,-1.5-k*.8,'#a9adab');obstacle(10.8,8);
+  }
  },
  slum({b,obstacle,cylinder,rng}){
   const tin=['#7c8c93','#8e6a50','#5d7f95','#9a8a78','#6a7a70','#a2674a'],wall=['#8d7a5e','#6f8794','#9a6b4e','#7f8f7a','#b08d5a'],cloth=['#d0568f','#f2b632','#2f9d72','#3678c2','#efe8d4'];

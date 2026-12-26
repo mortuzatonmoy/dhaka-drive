@@ -1,13 +1,14 @@
 // Dogs, cows, crows and jhalmuri sellers. Animals always step aside or stand firm; none can be hurt.
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,GAPS,midOf,districtType,visibleBlocks,WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-3';
-import {zoneAt} from './districts.js?v=dhaka-3';
-import {pointBlocked} from './physics.js?v=dhaka-3';
-import {dogModel,cowModel,crowModel,jhalmuriModel} from './models.js?v=dhaka-3';
+import {ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-4';
+import {zoneAt} from './districts.js?v=dhaka-4';
+import {pointBlocked} from './physics.js?v=dhaka-4';
+import {dogModel,cowModel,crowModel,jhalmuriModel} from './models.js?v=dhaka-4';
 export const SNACK=20,SNACK_HEALTH=10;
-const SHARE={old:.62,market:.75,slum:.5,mid:.35,posh:.12};
+const SHARE={old:.62,market:.75,slum:.5,mid:.35,posh:.12,industry:.3};
 /** Where a block's jhalmuri seller stands, or null. Always the same corner of the same block. */
 export function sellerAt(i,j){
+ if(specialAt(i,j))return null;
  const h=((i*7919+j*104729)%1000+1000)%1000/1000,type=districtType(i,j);if(h>(type==='buildings'?SHARE[zoneAt(i,j)]:.55))return null;
  return {x:ROAD_CENTERS[i]+10.15,z:ROAD_CENTERS[j]+19.2,i,j};
 }

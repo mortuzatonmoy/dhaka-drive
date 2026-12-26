@@ -1,5 +1,5 @@
 // Nitro, drifting, near misses and the combo chain. Pure rules: no DOM or Three.js.
-import {clamp} from './city-layout.js?v=dhaka-3';
+import {clamp} from './city-layout.js?v=dhaka-4';
 export const MAX_MULT=5,MAX_POINTS=600;
 export const DRIFT_SLIP=.2,DRIFT_SPEED=7;
 export const isDrifting=car=>Math.abs(car.slip||0)>DRIFT_SLIP&&Math.abs(car.speed)>DRIFT_SPEED;

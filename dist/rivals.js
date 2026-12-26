@@ -1,7 +1,7 @@
 // Opponents for street races. They follow the race line in the gaps between traffic lanes.
-import {clamp} from './city-layout.js?v=dhaka-3';
-import {VEHICLES} from './rules.js?v=dhaka-3';
-import {vehicleModel} from './models.js?v=dhaka-3';
+import {clamp,skirt} from './city-layout.js?v=dhaka-4';
+import {VEHICLES} from './rules.js?v=dhaka-4';
+import {vehicleModel} from './models.js?v=dhaka-4';
 const CORNER=9,GAPS=[0,5.2,-5.2],SKILL=[.95,.87,.77];
 export const RIVAL_NAMES=['টাইগার রনি','বুলেট মিতু','তুফান শাকিল'];
 const COLORS=['#e8c14c','#8a4f8f','#2f7f68'];
@@ -38,7 +38,7 @@ export class Rivals{
  end(){if(this.line&&!this.fade)this.fade=5;}
  clear(){for(const r of this.list){r.model.tag?.material.map?.dispose();r.model.tag?.material.dispose();r.model.dispose();}this.list.length=0;this.line=null;this.fade=0;this.count=0;}
  position(progress){return 1+this.list.filter(r=>r.done||r.s>progress).length;}
- place(r,dt){const at=lineAt(this.line,r.s,r.side);Object.assign(r,at);const g=r.model.group;g.position.set(at.x,0,at.z);g.rotation.set(0,at.yaw,-r.push*.03);for(const w of r.model.wheels)w.rotation.x+=r.speed*dt/.4;}
+ place(r,dt){const at=lineAt(this.line,r.s,r.side);const round=skirt(at.x,at.z,1.9);if(round)Object.assign(at,round);Object.assign(r,at);const g=r.model.group;g.position.set(at.x,0,at.z);g.rotation.set(0,at.yaw,-r.push*.03);for(const w of r.model.wheels)w.rotation.x+=r.speed*dt/.4;}
  /** progress: how far the player has come; dynamic: traffic boxes. Returns 'beep' or 'go' during the countdown. */
  update(dt,progress,dynamic=[]){
   if(!this.line)return null;let signal=null;

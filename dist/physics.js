@@ -1,9 +1,9 @@
-import {WORLD_MIN,WORLD_MAX} from './city-layout.js?v=dhaka-3';
-export {ROAD_CENTERS,roadAt} from './city-layout.js?v=dhaka-3';
+import {insideWorld} from './outlands.js?v=dhaka-4';
+export {ROAD_CENTERS,roadAt} from './city-layout.js?v=dhaka-4';
 export function freshCar(){return {x:-2.5,z:16,yaw:Math.PI,speed:0,steer:0};}
 function approach(value,target,step){return value<target?Math.min(value+step,target):Math.max(value-step,target);}
 const DEFAULT_SPEC={max:19,reverse:7,accel:9.5,brake:15,grip:.21,mass:1200,probe:[-1.12,0,1.12],radius:1};
-function contact(car,obstacles,ignored,spec){const radius=spec.radius||1;const sin=Math.sin(car.yaw),cos=Math.cos(car.yaw);for(const offset of spec.probe||DEFAULT_SPEC.probe){const x=car.x+sin*offset,z=car.z+cos*offset;if(x<WORLD_MIN+1||x>WORLD_MAX-1||z<WORLD_MIN+1||z>WORLD_MAX-1)return {obstacle:{kind:'boundary'},normal:{x:0,z:0}};for(const o of obstacles){if(ignored.has(o))continue;const qx=Math.max(o.x-o.hx,Math.min(x,o.x+o.hx)),qz=Math.max(o.z-o.hz,Math.min(z,o.z+o.hz)),dx=x-qx,dz=z-qz,len=Math.hypot(dx,dz);if(len<radius){let nx=dx,nz=dz;if(len<.001){nx=car.x-o.x;nz=car.z-o.z;if(Math.hypot(nx,nz)<.001){nx=-sin;nz=-cos;}}const d=Math.hypot(nx,nz)||1;return {obstacle:o,normal:{x:nx/d,z:nz/d}};}}}return null;}
+function contact(car,obstacles,ignored,spec){const radius=spec.radius||1;const sin=Math.sin(car.yaw),cos=Math.cos(car.yaw);for(const offset of spec.probe||DEFAULT_SPEC.probe){const x=car.x+sin*offset,z=car.z+cos*offset;if(!insideWorld(x,z,1))return {obstacle:{kind:'boundary'},normal:{x:0,z:0}};for(const o of obstacles){if(ignored.has(o))continue;const qx=Math.max(o.x-o.hx,Math.min(x,o.x+o.hx)),qz=Math.max(o.z-o.hz,Math.min(z,o.z+o.hz)),dx=x-qx,dz=z-qz,len=Math.hypot(dx,dz);if(len<radius){let nx=dx,nz=dz;if(len<.001){nx=car.x-o.x;nz=car.z-o.z;if(Math.hypot(nx,nz)<.001){nx=-sin;nz=-cos;}}const d=Math.hypot(nx,nz)||1;return {obstacle:o,normal:{x:nx/d,z:nz/d}};}}}return null;}
 export function collisionImpulse(speed,normal,kind,heading,otherVelocity={x:0,z:0},own=1200){const mass={person:75,bike:90,rickshaw:240,cng:500,car:1100,bus:7000,police:1300,moto:210,leguna:1500,ambulance:2100}[kind]||1200,closing=Math.max(0,-((Math.sin(heading)*speed-otherVelocity.x)*normal.x+(Math.cos(heading)*speed-otherVelocity.z)*normal.z)),impulse=1.15*closing/(1/own+1/mass);return {speed:closing,impulse,mass,broken:kind==='bike'&&closing>=4,fallen:(kind==='person'&&closing>=2)||(kind==='bike'&&closing>=3)||(kind==='moto'&&closing>=4)};}
 export function advanceCar(input,controls,dt,obstacles=[],spec=DEFAULT_SPEC){
  let car={...input},hit=false;const contacts=[],ignored=new Set();dt=Math.max(0,Math.min(.1,dt));const steps=Math.max(1,Math.ceil(dt/.012)),h=dt/steps;
@@ -26,7 +26,7 @@ export function advanceCar(input,controls,dt,obstacles=[],spec=DEFAULT_SPEC){
  }
  return {car,hit,contacts};
 }
-export function pointBlocked(x,z,obstacles,radius=.34){if(x<WORLD_MIN+radius||x>WORLD_MAX-radius||z<WORLD_MIN+radius||z>WORLD_MAX-radius)return true;return obstacles.some(o=>{const rx=x-o.x,rz=z-o.z,s=Math.sin(o.yaw||0),c=Math.cos(o.yaw||0),dx=Math.max(Math.abs(rx*c-rz*s)-o.hx,0),dz=Math.max(Math.abs(rx*s+rz*c)-o.hz,0);return dx*dx+dz*dz<radius*radius;});}
+export function pointBlocked(x,z,obstacles,radius=.34){if(!insideWorld(x,z,radius))return true;return obstacles.some(o=>{const rx=x-o.x,rz=z-o.z,s=Math.sin(o.yaw||0),c=Math.cos(o.yaw||0),dx=Math.max(Math.abs(rx*c-rz*s)-o.hx,0),dz=Math.max(Math.abs(rx*s+rz*c)-o.hz,0);return dx*dx+dz*dz<radius*radius;});}
 export function carObstacle(car){return {x:car.x,z:car.z,hx:car.hx||1.03,hz:car.hz||2.15,yaw:car.yaw,kind:'parked'};}
 export function exitCar(car,obstacles=[]){if(Math.abs(car.speed)>1.2)return null;const reach=(car.hx||1.03)+1.12;for(const side of [-1,1])for(const offset of [0,-1.4,1.4]){const x=car.x+Math.cos(car.yaw)*side*reach+Math.sin(car.yaw)*offset,z=car.z-Math.sin(car.yaw)*side*reach+Math.cos(car.yaw)*offset;if(!pointBlocked(x,z,obstacles.concat(carObstacle(car))))return {x,z,y:.22,yaw:car.yaw,speed:0};}return null;}
 export function canEnterCar(walker,car){return Math.hypot(walker.x-car.x,walker.z-car.z)<=3.5+Math.max(0,(car.hz||2.15)-2.15)&&(walker.y||0)<1;}
@@ -34,3 +34,15 @@ export function walkPlayer(input,controls,dt,obstacles=[]){const p={...input},h=
 
 /** Axis-aligned box around a turned vehicle, for the driving collision test. */
 export function vehicleBounds(car){const s=Math.abs(Math.sin(car.yaw)),c=Math.abs(Math.cos(car.yaw)),hx=car.hx||1.03,hz=car.hz||2.15;return {x:car.x,z:car.z,hx:c*hx+s*hz,hz:s*hx+c*hz,kind:'parked'};}
+
+// --- Being thrown -------------------------------------------------------------
+export const PULL=13;
+/** Throw something upwards; it turns over by `turn` radians before it lands. */
+export function toss(up,turn=0,pitch=0){return {up,turn,pitch,age:0,time:2*up/PULL,landed:false};}
+/** Advances a throw, with one small bounce. Returns true on the frame it lands. */
+export function stepToss(a,dt){a.age+=dt;if(!a.landed&&a.age>=a.time){a.landed=true;return true;}return false;}
+export function tossPose(a,height=1.6){
+ const t=a.age,done=Math.min(1,t/a.time),hop=a.up*.28,s=t-a.time,bounce=s>0&&s<2*hop/PULL?hop*s-PULL*s*s/2:0,y=t<a.time?a.up*t-PULL*t*t/2:bounce,roll=a.turn*done*(2-done);
+ // Lift by the body's own size while it is on its side or roof, so it never sinks into the road.
+ return {y:y+(1-Math.cos(roll))/2*height+Math.abs(Math.sin(roll))*height*.42,roll,pitch:a.pitch*Math.sin(done*Math.PI)};
+}

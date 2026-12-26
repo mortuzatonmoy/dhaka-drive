@@ -1,7 +1,7 @@
 // Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
-import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-3';
-import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-3';
-import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-3';
+import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-4';
+import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-4';
+import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-4';
 
 export const VEHICLES={
  gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:1,price:18000,color:'#f36b35',sound:'sport',radio:true},
@@ -82,6 +82,6 @@ export function readSave(text){
  const owned=(Array.isArray(raw.owned)?raw.owned:[]).filter(v=>v&&VEHICLES[v.kind]?.price).slice(0,8).map(v=>({kind:v.kind,color:/^#[0-9a-f]{6}$/i.test(v.color)?v.color:VEHICLES[v.kind].color,hp:num(v.hp,0,100,100),...(v.up?{up:readUpgrades(v.up)}:{})}));
  if(!owned.length)owned.push(...base.owned);
  return {money:Math.floor(num(raw.money,0,1e9,base.money)),health:num(raw.health,20,100,100),story:Math.floor(num(raw.story,0,99,0)),jobs:Math.floor(num(raw.jobs,0,1e6,0)),clock:num(raw.clock,0,DAY_MINUTES-1,base.clock),
-  visited:(Array.isArray(raw.visited)?raw.visited:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<5).filter((n,i,a)=>a.indexOf(n)===i),owned,active:Math.floor(num(raw.active,0,owned.length-1,0)),sound:raw.sound!==false,speech:raw.speech!==false,station:Math.floor(num(raw.station,0,3,0)),
+  visited:(Array.isArray(raw.visited)?raw.visited:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<17).filter((n,i,a)=>a.indexOf(n)===i),owned,active:Math.floor(num(raw.active,0,owned.length-1,0)),sound:raw.sound!==false,speech:raw.speech!==false,station:Math.floor(num(raw.station,0,3,0)),
   found:[...new Set((Array.isArray(raw.found)?raw.found:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<HIDDEN.length))],daily:readDaily(raw.daily),records:readRecords(raw.records,VEHICLES),settings:readSettings(raw.settings)};
 }

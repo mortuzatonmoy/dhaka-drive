@@ -1,8 +1,8 @@
 // Story, repeatable jobs and the step engine that runs both.
-import {ROAD_CENTERS,GRID_SIZE,midOf,roadIndex,clamp} from './city-layout.js?v=dhaka-3';
-import {VEHICLES} from './rules.js?v=dhaka-3';
-import {STATIONS} from './metro.js?v=dhaka-3';
-import {survivalStars} from './modes.js?v=dhaka-3';
+import {ROAD_CENTERS,GRID_SIZE,midOf,roadIndex,clamp} from './city-layout.js?v=dhaka-4';
+import {VEHICLES} from './rules.js?v=dhaka-4';
+import {STATIONS} from './metro.js?v=dhaka-4';
+import {survivalStars} from './modes.js?v=dhaka-4';
 /** A kerbside point halfway along a block; a and b count blocks from the city centre. */
 export const spot=(a,b)=>({x:ROAD_CENTERS[20+a]+7,z:midOf(20+b)});
 export const crossing=(a,b)=>({x:ROAD_CENTERS[20+a],z:ROAD_CENTERS[20+b]});
@@ -18,6 +18,7 @@ export const PLACES=[
  {id:'fuchka',name:'কলেজ গেটের ফুচকা',short:'ফু',color:'#ff9f7a',...spot(5,-3)},
  {id:'fuchka',name:'নদীর পাড়ের ফুচকা',short:'ফু',color:'#ff9f7a',...spot(-7,-1)},
  {id:'fuchka',name:'রাতের ফুচকা',short:'ফু',color:'#ff9f7a',...spot(2,-7)},
+ ...[[0,2],[-5,-1],[5,0],[0,-7],[-8,0],[10,0]].map(([a,b])=>({id:'pump',name:'পেট্রোল পাম্প',short:'পা',color:'#ffd23d',...spot(a,b)})),
  ...STATIONS.map(s=>({id:'metro',name:s.name,short:'মে',color:'#6fd0c8',x:s.x,z:s.z}))
 ];
 export const place=id=>PLACES.find(p=>p.id===id);

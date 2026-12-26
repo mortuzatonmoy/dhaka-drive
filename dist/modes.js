@@ -1,5 +1,5 @@
 // Time trials, police survival, the record board and challenge links. Pure rules: no DOM or Three.js.
-import {ROAD_CENTERS,bn,clamp} from './city-layout.js?v=dhaka-3';
+import {ROAD_CENTERS,bn,clamp} from './city-layout.js?v=dhaka-4';
 const at=(a,b)=>({x:ROAD_CENTERS[20+a],z:ROAD_CENTERS[20+b]});
 const circuit=(id,name,hint,start,points)=>{let length=0,p=start;for(const q of points){length+=Math.abs(q.x-p.x)+Math.abs(q.z-p.z);p=q;}const gold=Math.round(length/19+points.length*1.2);return {id,name,hint,start,points,length,medals:[gold,Math.round(gold*1.25),Math.round(gold*1.7)]};};
 export const CIRCUITS=[
