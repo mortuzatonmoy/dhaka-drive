@@ -1,5 +1,5 @@
 // Upgrades, hidden keepsakes and the daily challenge. Pure rules: no DOM or Three.js.
-import {ROAD_CENTERS,midOf,districtType,seededRandom,clamp,bn} from './city-layout.js?v=dhaka-4';
+import {ROAD_CENTERS,midOf,districtType,seededRandom,clamp,bn} from './city-layout.js?v=dhaka-5';
 // --- Garage upgrades ----------------------------------------------------------
 export const UPGRADES={
  engine:{name:'ইঞ্জিন',hint:'বেশি গতি ও টান'},

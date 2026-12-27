@@ -35,7 +35,7 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 
 ## Controls
 
-WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake / drift or run · Shift (or N) nitro or run · H horn · X or click punch · P phone · V any vehicle · T take by force · O photo · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have buttons for all of the essentials.
+WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake / drift or run · Shift (or N) nitro or run · H horn · X or click punch · P phone · V any vehicle · T take by force · O photo · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have their own layout that keeps the road clear: map in the corner (tap for the whole city), steering on the left (a thumb can slide between the two arrows), pedals on the right, nitro level on its button, and actions only when there is something to do. Camera, sound, photo and return-to-road are in the pause menu. Turning the phone sideways gives the widest view.
 
 **Gamepad:** left stick steers · RT / LT drive and reverse · A handbrake or run · B / RB nitro · X horn or punch · Y get in / out · LB camera · Back phone · Start pause · D-pad up any vehicle, left garage or metro, right map · in menus, D-pad up / down moves, A selects and B closes.
 

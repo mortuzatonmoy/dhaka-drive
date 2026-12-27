@@ -1,5 +1,5 @@
 // The land beyond the city: bridge, village, hills, airport and launch terminal. Pure rules: no DOM or Three.js.
-import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,midOf,seededRandom,clamp} from './city-layout.js?v=dhaka-4';
+import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,midOf,seededRandom,clamp} from './city-layout.js?v=dhaka-5';
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
 export const RIVER=84,BANK=WORLD_MIN-RIVER,WEST={x0:BANK-560,x1:BANK,z0:-420,z1:830};
 export const AIR={x0:WORLD_MAX+20,x1:WORLD_MAX+340,z0:-560,z1:560},RUNWAY={x:WORLD_MAX+255,width:44,z0:-530,z1:530},TAXI=WORLD_MAX+185;
