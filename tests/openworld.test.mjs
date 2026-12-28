@@ -12,7 +12,7 @@ import {SPECIAL} from '../dist/city-layout.js';
 import {insideWorld,landObstacles,JETTIES} from '../dist/outlands.js';
 import {routeWorld,routeLength} from '../dist/route.js';
 globalThis.document={createElement(){return {width:0,height:0,getContext(){return {fillRect(){},strokeRect(){},fillText(){}};}};}};
-const world=(seed=5)=>{const w=new CityWorld(new THREE.Scene(),freshCar(),true);w.rng=seededRandom(seed);return w;};
+const world=(seed=5)=>{const m=Math.random;Math.random=seededRandom(seed+90);const w=new CityWorld(new THREE.Scene(),freshCar(),true);Math.random=m;w.rng=seededRandom(seed);return w;};
 
 test('each vehicle keeps to its own top speed and has a finite model',()=>{for(const [kind,spec]of Object.entries(VEHICLES)){let c={...freshCar(),z:900};for(let n=0;n<900;n++)c=advanceCar(c,{up:true},.02,[],spec).car;assert(Math.abs(c.speed-spec.max)<.01,kind);const m=vehicleModel(kind,'#888888');m.group.updateMatrixWorld(true);m.group.traverse(o=>{if(o.isMesh)assert(o.geometry.attributes.position.array.every(Number.isFinite),kind);});}});
 test('stars rise with crimes, stay while seen and drop one at a time when hidden',()=>{const w=new Wanted();w.crime('person');assert.equal(w.stars,0);w.crime('person');assert.equal(w.stars,1);w.raise(3);assert.equal(w.stars,3);for(let n=0;n<600;n++)w.update(.1,true);assert.equal(w.stars,3);let lost=0;for(let n=0;n<900&&w.stars;n++)if(w.update(.1,false))lost++;assert.equal(lost,3);assert.equal(w.stars,0);w.add(9999);assert.equal(w.stars,5);assert.equal(STAR_HEAT.length,5);});

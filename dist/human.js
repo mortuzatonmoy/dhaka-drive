@@ -131,7 +131,7 @@ export function personModel(c='#b8644e',seated=false,{look,skin,pants,shorts,out
   arm.position.set(s*((lady?.19:.21)+(build-1)*.17),1.268,0);arm.rotation.z=s*(.09+Math.max(0,build-1)*.45);elbow.position.y=-.285;arm.add(elbow);body.add(arm);
   add(arm,top==='vest'?bareArm():sleeve(wide?'wide':'plain'),top==='vest'?skin:outfit==='saree'?TRIM[(n*3)%5]:c,limb);if(cover){add(elbow,cuff(wide),c,limb);add(elbow,palm(),skin);}else add(elbow,forearm(),skin,Math.min(limb,1.08));arms.push(arm);elbows.push(elbow);
  }
- const old=look===3||hair==='bald',m={group:g,legs,arms,knees,elbows,body,face,look,outfit,build,gait:{long,step:long?.62:old?.8:1,sway:lady?1.5:stout?1.9:.9,arm:old?.55:lady?.85:1,lean:old?.09:0}};
+ const old=look===3||hair==='bald',m={group:g,legs,arms,knees,elbows,body,face,look,outfit,build,tones:{top:top==='vest'?'#e9e4d4':c,low:pants,skin,long},gait:{long,step:long?.62:old?.8:1,sway:lady?1.5:stout?1.9:.9,arm:old?.55:lady?.85:1,lean:old?.09:0}};
  if(seated)sit(m);else g.scale.setScalar((lady?.945:1)*[1,.98,1.02,.99,1.01][n%5]);return m;
 }
 const torso=kind=>shape('torso-'+kind,TORSO[kind]);

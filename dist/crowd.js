@@ -1,15 +1,16 @@
 // Life on Dhaka's pavements: tea-stall talk, hawkers, shoppers, bus queues, football, people crossing the road.
+import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-14';
 import * as THREE from './vendor/three.module.js';
-import {HOUSES,ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,seededRandom,GRID_SIZE,blockIndex} from './city-layout.js?v=dhaka-13';
-import {alleyOf} from './landmarks.js?v=dhaka-13';
-import {zoneAt} from './districts.js?v=dhaka-13';
-import {sellerAt} from './streetlife.js?v=dhaka-13';
-import {sideOf} from './outlands.js?v=dhaka-13';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-13';
-import {thrown} from './crash.js?v=dhaka-13';
-import {gesture} from './gesture.js?v=dhaka-13';
-import {personModel,childModel,sit,stand,stride,sprawl,pace} from './human.js?v=dhaka-13';
-import {Batches,inView} from './batch.js?v=dhaka-13';
+import {HOUSES,ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,seededRandom,GRID_SIZE,blockIndex} from './city-layout.js?v=dhaka-14';
+import {alleyOf} from './landmarks.js?v=dhaka-14';
+import {zoneAt} from './districts.js?v=dhaka-14';
+import {sellerAt} from './streetlife.js?v=dhaka-14';
+import {sideOf} from './outlands.js?v=dhaka-14';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-14';
+import {thrown} from './crash.js?v=dhaka-14';
+import {gesture} from './gesture.js?v=dhaka-14';
+import {personModel,childModel,sit,stand,stride,sprawl,pace} from './human.js?v=dhaka-14';
+import {Batches,inView,isFar} from './batch.js?v=dhaka-14';
 const pick=(r,l)=>l[Math.floor(r()*l.length)],near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 /** Scenes by neighbourhood; a name listed twice is twice as common. */
 const MIX={old:['tea','tea','chat','fruit','veg','cobbler','paper','sweep'],market:['browse','browse','browse','browse','phone'],slum:['tea','veg','chat','chat','sweep','paper'],mid:['tea','fruit','chat','shop','paper','phone','sweep','cobbler'],posh:['chat','phone','phone','paper','sweep'],industry:['tea','tea','chat','fruit','phone']};
@@ -99,6 +100,7 @@ const cube=new THREE.BoxGeometry(1,1,1),pose=new THREE.Object3D(),shade=new THRE
 const turn=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 export class Crowd{
  constructor(scene,compact=false,rng=seededRandom(4117)){
+  this.lite=compact;this.blows=[];
   this.rng=rng;this.time=0;this.sounds=[];this.wait=0;this.scenes=[];this.cache=new Map();this.crossers=[];this.reach=compact?62:80;this.key='';
   const shirts=['#bd684f','#5d8e9b','#d0be81','#98749e','#579782','#e0dccb','#3f5f86','#a8503f','#c98aa0','#6f8f4a'],total=compact?34:92,kids=compact?6:14;
   this.list=Array.from({length:total},(_,n)=>{const child=n>=total-kids,guard=n<2,m=child?childModel(shirts[n%10],n):guard?personModel('#8a7a4c',false,{look:n?3:0,outfit:'uniform',wrap:'cap',hair:n?'bald':'short',pants:'#6a5c38',build:1.05}):personModel(shirts[n%10]),held=new THREE.Mesh(cube,new THREE.MeshStandardMaterial());held.position.set(0,-.33,.06);held.userData.held=true;m.elbows[0].add(held);m.held=held;m.size=child?.68:m.group.scale.x;m.group.scale.setScalar(m.size);m.group.visible=false;m.group.rotation.order='YXZ';const a={wild:true,crowd:true,child,guard,kind:'person',is:'person',m,spec:{half:.3,hx:.3},hp:3,x:0,z:9e5,y:.22,yaw:0,speed:0,slot:null,crash:null,flee:0,phase:n*1.7,name:'এলাকার মানুষ'};a.pose=a;return a;});
@@ -121,7 +123,7 @@ export class Crowd{
   for(const a of free)if(near(a,p)>this.reach){a.slot=null;a.m.group.visible=false;}
   const props=this.scenes.filter(s=>near(s,p)<this.reach+45).flatMap(s=>s.props).slice(0,1600);this.props.count=props.length;props.forEach((q,n)=>{pose.position.set(q.x,q.y,q.z);pose.rotation.set(q.rx,q.ry,0);pose.scale.set(q.w,q.h,q.d);pose.updateMatrix();this.props.setMatrixAt(n,pose.matrix);this.props.setColorAt(n,shade.set(q.c));});this.props.instanceMatrix.needsUpdate=true;if(this.props.instanceColor)this.props.instanceColor.needsUpdate=true;
  }
- seat(a,key,{s,q}){Object.assign(a,{slot:{key,s,q},gone:0,chat:null,brawl:null,moving2:false,x:q.x,z:q.z,y:s.y,yaw:q.yaw,speed:0,hp:3,away:false,go:null,t:this.rng()*6,name:q.guard?'পাহারাদার':s.kind==='football'?'খেলোয়াড়':q.pose==='serve'||s.kind==='veg'&&q.pose==='ground'?'দোকানদার':'এলাকার মানুষ'});if(q.pose==='jog')a.t=q.at;a.m.group.visible=true;this.settle(a);}
+ seat(a,key,{s,q}){Object.assign(a,{slot:{key,s,q},gone:0,chat:null,brawl:null,reel:null,moving2:false,x:q.x,z:q.z,y:s.y,yaw:q.yaw,speed:0,hp:3,away:false,go:null,t:this.rng()*6,name:q.guard?'পাহারাদার':s.kind==='football'?'খেলোয়াড়':q.pose==='serve'||s.kind==='veg'&&q.pose==='ground'?'দোকানদার':'এলাকার মানুষ'});if(q.pose==='jog')a.t=q.at;a.m.group.visible=true;this.settle(a);}
  /** Take up the pose that goes with the spot, with the right thing in hand. */
  settle(a){
   const {q}=a.slot,m=a.m;stand(m);m.face.rotation.set(0,0,0);a.low=q.low||0;if(SEATED.has(q.pose)||q.seated)sit(m);
@@ -141,7 +143,7 @@ export class Crowd{
  /** Stalls a car can run into. */
  solids(){return this.scenes.filter(s=>!s.broken&&['tea','fruit','bus'].includes(s.kind)).map(s=>{const t=Math.abs(Math.sin(s.yaw))>.7,back=s.kind==='bus'?-1:0,x=s.x+Math.sin(s.yaw)*back,z=s.z+Math.cos(s.yaw)*back,a=s.kind==='bus'?1.6:.9,b=s.kind==='bus'?.25:.4;return {x,z,hx:t?b:a,hz:t?a:b,kind:'stall',h:2.3};});}
  update(dt,p,{walls=[],car=null,hour=12,rain=0,traffic=[],friday=false,eye=null}={}){
-  this.time+=dt;this.eye=eye;this.hour=hour;this.sounds.length=0;this.crossers.length=0;this.wait-=dt;const on=sideOf(p)==='city'&&(p.high||0)<60;
+  this.time+=dt;this.eye=eye;this.hour=hour;this.sounds.length=0;this.blows.length=0;this.crossers.length=0;this.wait-=dt;const on=sideOf(p)==='city'&&(p.high||0)<60;
   if(!on){if(this.active){this.active=false;for(const a of this.list){a.slot=null;a.crash=null;a.m.group.visible=false;}this.props.count=0;this.ball.visible=false;this.draw();}return;}
   const here=blockIndex(p.x)+':'+blockIndex(p.z);if(this.wait<=0||here!==this.key||!this.active){this.wait=.7;this.key=here;this.active=true;this.cast(p,walls,hour,rain,friday);}
   this.waiting();
@@ -150,6 +152,7 @@ export class Crowd{
    const g=a.m.group;if(a.gone){if(this.time>a.gone&&a.slot){const s=a.slot.s,o=s.stop?.open&&s.stop.door;a.gone=0;g.visible=true;a.x=o?o.x:a.slot.q.x;a.z=o?o.z:a.slot.q.z-9;a.away=true;a.y=.22;this.settle(a);a.m.held.scale.setScalar(.0001);}else continue;}if(!g.visible)continue;if(a.crash){this.fly(a,dt,walls);continue;}
    // Leap clear of a car that is about to mount the pavement.
    if(fast&&this.time>a.flee&&!(car.abs>2)){const dx=a.x-fast.x,dz=a.z-fast.z,s=Math.sin(fast.yaw)*Math.sign(fast.speed),c=Math.cos(fast.yaw)*Math.sign(fast.speed),ahead=dx*s+dz*c,off=dx*c-dz*s;if(a.child?Math.hypot(dx,dz)<16:ahead>0&&ahead<Math.abs(fast.speed)*.75&&Math.abs(off)<1.7&&this.time>(a.nerve||0)){if(a.child||this.rng()<.75){a.flee=this.time+(a.child?4:1.1);a.yaw=Math.atan2(s,c)+(off>0?1:-1)*Math.PI/2;if(a.child)a.yaw=Math.atan2(dx,dz);}else a.nerve=this.time+1.5;}}
+   if(a.reel){if(reelStep(a,a.reel,dt,this.time,(x,z)=>pointBlocked(x,z,walls,.2))){if(!a.away&&!a.moving2){a.away=true;a.m.held.scale.setScalar(.0001);a.low=0;a.y=.22;}a.yaw=a.reel.yaw+Math.PI;stand(a.m);reelPose(a.m,Math.min(1,(a.reel.until-this.time)/(a.reel.until-a.reel.from)*1.15),this.time);this.put(a);}else{a.reel=null;easeOff(a.m);}continue;}
    if(a.brawl){this.brawl(a,dt,p,walls);continue;}
    if(a.chat){if(this.time>a.chat.until||near(a,p)>6){a.chat=null;if(a.slot&&!a.away)this.settle(a);}else if(this.time>=a.flee){this.converse(a,dt,p);continue;}}
    if(this.time<a.flee){this.run(a,dt,walls,a.child?4.6:3.8);continue;}
@@ -166,7 +169,7 @@ export class Crowd{
  /** Turn to the player and talk; people who are sitting stay seated. */
  converse(a,dt,p){const c=a.chat,up=a.slot&&!SEATED.has(a.slot.q.pose)&&!a.slot.q.seated&&!['ground','squat'].includes(a.slot.q.pose),way=turn(Math.atan2(p.x-a.x,p.z-a.z),a.yaw);a.speed=0;if(up){a.yaw+=way*Math.min(1,dt*8);const h=a.m.held.scale.x>.01;stand(a.m);gesture(a.m,c,this.time);if(h&&!c.angry)a.m.arms[0].rotation.x=-.4;}else{a.m.face.rotation.y=Math.max(-1,Math.min(1,way));if(this.time<c.speak||c.angry>this.time)a.m.arms[1].rotation.x=-.8+Math.sin(this.time*5)*.3;}this.put(a);}
  /** Someone who has had enough comes at the player with fists. */
- brawl(a,dt,p,walls){const b=a.brawl,dx=p.x-a.x,dz=p.z-a.z,d=Math.hypot(dx,dz);if(this.time>b.until||d>16||!p.onFoot){a.brawl=null;stand(a.m);a.away=true;return;}if(!a.moving2){a.moving2=true;stand(a.m);a.m.held.scale.setScalar(.0001);a.low=0;a.y=.22;}a.yaw=Math.atan2(dx,dz);if(d>1.05){const v=3.4,x=a.x+dx/d*v*dt,z=a.z+dz/d*v*dt;if(!pointBlocked(x,z,walls,.2)){a.x=x;a.z=z;}a.speed=v;a.phase+=pace(v)*dt;stride(a.m,a.phase,.75);}else{a.speed=0;stand(a.m);if(this.time>b.next){b.next=this.time+1.2;b.swing=this.time;this.sounds.push('slap');}}a.m.arms.forEach((l,i)=>l.rotation.x=i===0&&this.time-(b.swing??-9)<.25?-1.6:-.95);a.m.elbows.forEach(l=>l.rotation.x=-1.3);this.put(a);}
+ brawl(a,dt,p,walls){const b=a.brawl,dx=p.x-a.x,dz=p.z-a.z,d=Math.hypot(dx,dz);if(this.time>b.until||d>16||!p.onFoot){a.brawl=null;stand(a.m);a.away=true;return;}if(!a.moving2){a.moving2=true;stand(a.m);a.m.held.scale.setScalar(.0001);a.low=0;a.y=.22;}a.yaw=Math.atan2(dx,dz);if(d>1.05&&!b.wind){const v=3.4,x=a.x+dx/d*v*dt,z=a.z+dz/d*v*dt;if(!pointBlocked(x,z,walls,.2)){a.x=x;a.z=z;}a.speed=v;a.phase+=pace(v)*dt;stride(a.m,a.phase,.75);}else{a.speed=0;stand(a.m);if(b.wind){if(this.time>=b.wind){b.wind=0;b.swing=this.time;b.next=this.time+1.1+this.rng()*.4;if(d<1.75)this.blows.push({damage:b.move==='kick'?7:5,move:b.move,actor:a});}}else if(this.time>b.next){b.count=(b.count||0)+1;b.move=b.count%4===0?'kick':b.count%2?'cross':'jab';b.wind=this.time+.34;}}const t=b.wind?(1-(b.wind-this.time)/.34)*.24:.24+(this.time-(b.swing??-9))/.42;if(b.move&&t<1)blowPose(a.m,b.move,t);else guardPose(a.m,this.time+a.phase);this.put(a);}
  run(a,dt,walls,v){const x=a.x+Math.sin(a.yaw)*v*dt,z=a.z+Math.cos(a.yaw)*v*dt;if(!pointBlocked(x,z,walls,.35)){a.x=x;a.z=z;}else a.yaw+=1.3;if(!a.away){a.away=true;stand(a.m);a.m.held.scale.setScalar(.0001);a.low=0;}a.speed=v;a.phase+=dt*pace(v);stride(a.m,a.phase,.8);this.put(a);}
  /** Walk home to the spot after a fright. */
  back(a,dt,walls){const q=a.slot.q,dx=q.x-a.x,dz=q.z-a.z,d=Math.hypot(dx,dz);if(d<.35||q.pose==='football'||q.pose==='tag'||q.pose==='jog'){a.away=false;a.speed=0;a.yaw=q.yaw;a.go=null;if(d<.35){a.x=q.x;a.z=q.z;}this.settle(a);return;}a.yaw=Math.atan2(dx,dz);const v=1.35,x=a.x+dx/d*v*dt,z=a.z+dz/d*v*dt;if(pointBlocked(x,z,walls,.25)){a.lost=(a.lost||0)+dt;if(a.lost>3){a.lost=0;a.x=q.x;a.z=q.z;}}else{a.x=x;a.z=z;}a.speed=v;a.phase+=dt*pace(v);stride(a.m,a.phase,.44);this.put(a);}
@@ -227,15 +230,15 @@ export class Crowd{
   if(near(a,b)<.75&&b.y<.8&&this.time>(b.next||0)){b.next=this.time+.55;const shoot=this.rng()<.35||Math.abs(b.z-(s.z-side*8.5))<6,mate=this.list.filter(o=>o!==a&&o.slot?.s===s&&o.slot.q.team===q.team&&o.slot.q.pose==='football'),aim=shoot||!mate.length?{x:s.x+(this.rng()-.5)*4.6,z:s.z-side*8.7}:pick(this.rng,mate),l=Math.hypot(aim.x-b.x,aim.z-b.z)||1,f=shoot?9.5:Math.min(9,3+l*.8);b.vx=(aim.x-b.x)/l*f+(this.rng()-.5)*1.4;b.vz=(aim.z-b.z)/l*f;b.vy=this.rng()<.35?3+this.rng()*2:.6;a.swing=this.time+.25;this.sounds.push('kick');}
   if(this.time<(a.swing||0)){m.legs[1].rotation.x=-1.1;m.knees[1].rotation.x=.1;}this.put(a);
  }
- draw(){this.torches.forEach((t,n)=>{const a=this.list[n],on=a.m.group.visible&&!a.crash&&Boolean(a.slot)&&(this.hour>18.5||this.hour<6);t.visible=on;if(on){t.position.set(a.x+Math.sin(a.yaw+Math.sin(this.time*.9)*.25)*3.1,a.y+.05,a.z+Math.cos(a.yaw+Math.sin(this.time*.9)*.25)*3.1);t.rotation.z=a.yaw;}});for(const a of this.list){a.seen=a.m.group.visible&&inView(a,this.eye,110);if(a.seen){a.m.group.scale.setScalar(a.m.size);a.m.group.updateMatrixWorld(true);}}this.batches.draw(a=>a.seen);}
+ draw(){this.torches.forEach((t,n)=>{const a=this.list[n],on=a.m.group.visible&&!a.crash&&Boolean(a.slot)&&(this.hour>18.5||this.hour<6);t.visible=on;if(on){t.position.set(a.x+Math.sin(a.yaw+Math.sin(this.time*.9)*.25)*3.1,a.y+.05,a.z+Math.cos(a.yaw+Math.sin(this.time*.9)*.25)*3.1);t.rotation.z=a.yaw;}});for(const a of this.list){a.seen=a.m.group.visible&&inView(a,this.eye,110);if(a.seen){a.m.group.scale.setScalar(a.m.size);a.m.group.updateMatrixWorld(true);}}this.batches.draw(a=>a.seen,a=>isFar(a,this.eye,this.lite?21:44));}
  /** Children are never something a car can hit: they always get out of the way. */
  obstacles(){return this.list.filter(a=>a.m.group.visible&&!a.crash&&!a.child).map(a=>({x:a.x,z:a.z,hx:.28,hz:.28,kind:'person',actor:a,h:1.8,velocity:{x:Math.sin(a.yaw)*a.speed,z:Math.cos(a.yaw)*a.speed}}));}
  hurl(a,vx,vz,up,spin,fall){if(!a.away){stand(a.m);a.m.held.scale.setScalar(.0001);a.low=0;a.away=true;}a.crash={air:toss(up,spin),vx,vz,fall};}
  impact(k){const a=k.obstacle.actor;if(a.crash||a.child)return null;const t=thrown('person',k.impulse/(k.mass||70)),fall=k.fallen||t.out>3.5;if(t.out<1.2)return {actor:a,kind:'person',fallen:false,broken:false};this.hurl(a,-k.normal.x*t.out,-k.normal.z*t.out,t.up,fall?t.turn*(this.rng()<.5?-1:1):0,fall);this.scare(a,18);return {actor:a,kind:'person',fallen:fall,broken:false};}
  /** Everyone near a crash or a shot runs from it. */
  scare(o,r=22){let n=0;for(const a of this.list)if(a!==o&&a.m.group.visible&&!a.crash&&near(a,o)<r){a.flee=this.time+2.5+this.rng()*3;a.yaw=Math.atan2(a.x-o.x,a.z-o.z);n++;}return n;}
- strike(a,yaw,power=1){if(a.crash||a.child)return null;a.chat=null;a.hp-=power;if(a.brawl&&a.hp>0){this.scare(a,7);return {actor:a,down:false};}a.brawl=null;if(a.hp<=0){this.hurl(a,Math.sin(yaw)*(2+power),Math.cos(yaw)*(2+power),1.6+power*.5,Math.PI/2,true);a.hp=3;this.scare(a,14);return {actor:a,down:true};}a.flee=this.time+4;a.yaw=yaw;this.scare(a,7);return {actor:a,down:false};}
- punch(x,z,yaw,{reach=1.9,power=1}={}){let hit=null,best=reach;for(const a of this.list){if(!a.m.group.visible||a.crash||a.child)continue;const dx=a.x-x,dz=a.z-z,d=Math.hypot(dx,dz);if(d<best+.15&&(d<.7||(dx*Math.sin(yaw)+dz*Math.cos(yaw))/d>.45)){best=d;hit=a;}}return hit?this.strike(hit,yaw,power):null;}
+ strike(a,yaw,power=1,move=null){if(a.crash||a.child)return null;a.chat=null;a.hp-=power;if(move&&a.hp>0)a.reel=reel(yaw,MOVES[move],this.time);if(a.brawl&&a.hp>0){this.scare(a,7);return {actor:a,down:false};}a.brawl=null;if(a.hp<=0){this.hurl(a,Math.sin(yaw)*(2+power),Math.cos(yaw)*(2+power),1.6+power*.5,Math.PI/2,true);a.hp=3;this.scare(a,14);return {actor:a,down:true};}this.scare(a,7);if(move&&this.rng()<.32)a.brawl={until:this.time+14,next:this.time+.6+MOVES[move].stun};else{a.flee=this.time+4;a.yaw=yaw;}return {actor:a,down:false};}
+ punch(x,z,yaw,{reach=1.9,power=1,move=null}={}){let hit=null,best=reach;for(const a of this.list){if(!a.m.group.visible||a.crash||a.child)continue;const dx=a.x-x,dz=a.z-z,d=Math.hypot(dx,dz);if(d<best+.15&&(d<.7||(dx*Math.sin(yaw)+dz*Math.cos(yaw))/d>.45)){best=d;hit=a;}}return hit?this.strike(hit,yaw,power,move):null;}
  react(){return pick(this.rng,STILL_SAY);}
  /** What someone close by is saying, or null. */
  overheard(p){const a=this.list.filter(a=>a.m.group.visible&&a.slot&&!a.away&&!a.crash&&!a.child&&GOSSIP[a.slot.s.kind]&&near(a,p)<7).sort((m,n)=>near(m,p)-near(n,p))[0];return a?{actor:a,name:a.name,line:pick(this.rng,GOSSIP[a.slot.s.kind])}:null;}
@@ -249,7 +252,7 @@ export class Everyone{
  update(dt,p,o={}){this.village.update(dt,p,o);this.crowd.update(dt,p,o);}
  obstacles(){return this.village.obstacles().concat(this.crowd.obstacles());}
  impact(k){return this.of(k.obstacle.actor).impact(k);}
- strike(a,yaw,power){return this.of(a).strike(a,yaw,power);}
+ strike(a,yaw,power,move){return this.of(a).strike(a,yaw,power,move);}
  punch(...a){return this.village.punch(...a)||this.crowd.punch(...a);}
  react(a){return this.of(a).react(a);}
 }

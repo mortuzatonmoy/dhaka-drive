@@ -26,6 +26,8 @@ export class Effects{
  bell(){for(let k=0;k<3;k++){this.tone(2480,.3,.15,'sine',k*.12);this.tone(3720,.2,.07,'sine',k*.12);}}
  find(){[1047,1319,1568,2093].forEach((f,i)=>this.tone(f,.35,.12,'sine',i*.07));}
  bird(){const f=2600+Math.random()*1500,n=2+Math.floor(Math.random()*4);for(let k=0;k<n;k++)this.tone(f*(1+Math.random()*.15),.09,.035,'sine',k*.14,f*(.8+Math.random()*.5));}
+ cluck(){for(let k=0;k<4;k++)this.tone(720+Math.random()*260,.07,.05,'sawtooth',k*.1+Math.random()*.03,480);}
+ quack(){for(let k=0;k<2+Math.random()*2;k++){this.tone(410,.13,.05,'sawtooth',k*.2,300);this.burst('bandpass',1150,4,.1,.05,k*.2);}}
  caw(){for(let k=0;k<2;k++){this.burst('bandpass',1050,3,.2,.09,k*.34);this.tone(560,.2,.03,'sawtooth',k*.34,430);}}
  hawker(){for(let k=0;k<4;k++)this.tone(1750+(k%2)*180,.24,.03,'triangle',k*.2);}
  clatter(){for(let k=0;k<3;k++)this.burst('bandpass',2100+Math.random()*1500,4,.06,.06,k*.09+Math.random()*.05);}

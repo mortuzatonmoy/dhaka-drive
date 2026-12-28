@@ -1,6 +1,6 @@
-import {MASS} from './crash.js?v=dhaka-13';
-import {insideWorld} from './outlands.js?v=dhaka-13';
-export {ROAD_CENTERS,roadAt} from './city-layout.js?v=dhaka-13';
+import {MASS} from './crash.js?v=dhaka-14';
+import {insideWorld} from './outlands.js?v=dhaka-14';
+export {ROAD_CENTERS,roadAt} from './city-layout.js?v=dhaka-14';
 export function freshCar(){return {x:-2.5,z:16,yaw:Math.PI,speed:0,steer:0};}
 function approach(value,target,step){return value<target?Math.min(value+step,target):Math.max(value-step,target);}
 const DEFAULT_SPEC={max:19,reverse:7,accel:9.5,brake:15,grip:.21,mass:1200,probe:[-1.12,0,1.12],radius:1};
@@ -17,9 +17,11 @@ export function advanceCar(input,controls,dt,obstacles=[],spec=DEFAULT_SPEC){
    else if(controls.down&&!controls.up)car.speed=Math.max(-spec.reverse,car.speed-(car.speed>0?19:6)*h);
    else car.speed=approach(car.speed,0,(1.3+Math.abs(car.speed)*.1)*h);
    const steer=controls.steer??(controls.left?1:0)-(controls.right?1:0);
-   car.steer=(car.steer||0)+(steer-(car.steer||0))*(1-Math.exp(-18*h));
-   const grip=spec.grip/(1+Math.abs(car.speed)*.055)*(sliding?1.75:controls.brake?1.5:1);
-   if(spec.drift){const goal=sliding?car.steer*.62:0;car.slip=(car.slip||0)+(goal-(car.slip||0))*(1-Math.exp(-(sliding?4.5:3.2)*h));if(Math.abs(car.slip)<.002)car.slip=0;}
+   car.steer=(car.steer||0)+(steer-(car.steer||0))*(1-Math.exp(-(spec.answer||18)*h));
+   const wet=spec.wet||0,grip=spec.grip/(1+Math.abs(car.speed)*.055)*(sliding?1.75:controls.brake?1.5:1)*(1-.2*wet);
+   if(spec.drift||wet||car.slip){
+    // On a wet road the tyres let go in a fast bend, sooner under braking; hands off the wheel and they bite again.
+    const skate=wet*Math.max(0,Math.min(1,(Math.abs(car.speed)-7)/9))*(spec.slick||1),goal=sliding?car.steer*(.62+.16*wet):car.steer*skate*(controls.brake||controls.down?.3:.18);car.slip=(car.slip||0)+(goal-(car.slip||0))*(1-Math.exp(-(sliding?4.5:3.2-1.5*wet)*h));if(Math.abs(car.slip)<.002)car.slip=0;}
    const course=yaw=>yaw-(car.slip||0);
    const next={...car,yaw:car.yaw+car.steer*car.speed*grip*h};next.x+=Math.sin(course(next.yaw))*car.speed*h;next.z+=Math.cos(course(next.yaw))*car.speed*h;
    const collision=contact(next,obstacles,ignored,spec);

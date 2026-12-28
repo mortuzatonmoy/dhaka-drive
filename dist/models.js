@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {personModel,SKINS} from './human.js?v=dhaka-13';
-import {gloss,assemble} from './shapes.js?v=dhaka-13';
-import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-13';
+import {personModel,SKINS} from './human.js?v=dhaka-14';
+import {PAINT,gloss,assemble} from './shapes.js?v=dhaka-14';
+import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-14';
 export {carModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,legunaModel,ambulanceModel,busModel,policeModel};
 export {personModel};
 const materials=new Map(),cube=new THREE.BoxGeometry(1,1,1),headGeometry=new THREE.SphereGeometry(.16,8,6);
@@ -39,15 +39,28 @@ export function dogModel(c='#b98149'){
  const tail=new THREE.Group();tail.position.set(0,.53,-.32);g.add(tail);assemble(tail,'dog-tail',k=>k.pipe([[0,0,0],[0,.12,-.1],[0,.25,-.1],[0,.31,-.02]],.02,'paint',{sides:6}),c);
  const legs=[[-.07,.2],[.07,.2],[-.07,-.24],[.07,-.24]].map(([x,z])=>limbs(x,z));return {group:g,body,tail,legs};
 }
+/** A hill cow of the country: humped, loose-skinned at the throat, with short curved horns. The neck turns with the head. */
 export function cowModel(c='#efe9dc'){
- const g=new THREE.Group(),still=new THREE.Group(),dark='#4c3a30';g.add(still);box(still,.62,.66,1.35,0,1.02,0,c);box(still,.64,.3,.5,0,1.1,-.25,c==='#efe9dc'?'#9a6a48':c);box(still,.4,.26,.36,0,1.42,.36,c);box(still,.26,.14,.26,0,.66,-.4,'#d8a48f');bake(still);
- const head=new THREE.Group();head.position.set(0,1.22,.66);box(head,.26,.3,.36,0,.12,.14,c);box(head,.3,.34,.3,0,.2,.4,c);box(head,.22,.18,.14,0,.12,.58,'#c79c86');for(const s of [-1,1]){box(head,.2,.08,.06,s*.24,.3,.34,c);const h=box(head,.05,.22,.05,s*.12,.46,.36,'#d9cfb8');h.rotation.z=-s*.35;box(head,.04,.05,.02,s*.09,.25,.56,'#1d1a18');}g.add(head);bake(head);
- const tail=new THREE.Group();tail.position.set(0,1.25,-.68);box(tail,.05,.62,.05,0,-.3,-.03,c);box(tail,.09,.16,.09,0,-.64,-.03,dark);g.add(tail);bake(tail);
- const legs=[[-.21,.46],[.21,.46],[-.21,-.5],[.21,-.5]].map(([x,z])=>limb(g,x,.74,z,.15,.74,.16,c));return {group:g,head,tail,legs};
+ const g=new THREE.Group(),still=new THREE.Group(),dark='#3a2d26',part=(key,x,y,z,design)=>{const p=new THREE.Group();p.position.set(x,y,z);g.add(p);assemble(p,key,design,c);return p;};g.add(still);
+ assemble(still,'cow',k=>{
+  k.hull([[-.78,.06,.92,1.12],[-.7,.2,.8,1.24],[-.5,.27,.72,1.29],[-.15,.31,.64,1.24],[.2,.29,.66,1.25],[.45,.25,.7,1.3],[.62,.18,.78,1.27],[.74,.09,.88,1.18]],PAINT,{round:.8,sides:16,shade:(x,y)=>.78+.28*Math.min(1,Math.max(0,(y-.65)/.55))});
+  k.ball(0,1.21,.4,.15,.21,.25,PAINT,{sides:12});for(const s of [-1,1]){k.ball(s*.15,1,-.52,.12,.24,.19,PAINT,{sides:10});k.ball(s*.16,.96,.44,.11,.24,.17,PAINT,{sides:10});}
+  k.ball(0,.68,-.42,.13,.1,.15,'#d9a392',{sides:9});for(const [x,z]of [[-.05,-.37],[.05,-.37],[-.05,-.48],[.05,-.48]])k.tube([x,.62,z],[x,.55,z],.018,'#c98a7a',{sides:5}); },c);
+ const head=part('cow-head',0,1.16,.6,k=>{
+  k.tube([0,.02,-.02],[0,.2,.3],.17,PAINT,{r2:.115,sides:11});k.quad([0,-.02,.02],[0,-.3,.16],[0,-.02,.36],[0,.12,.3],'#e0d5c2');k.quad([.015,-.2,-.02],[.015,-.36,.1],[.015,-.1,.3],[.015,.02,.12],PAINT);
+  k.hull([[.24,.08,.16,.36],[.34,.115,.12,.4],[.46,.095,.07,.34],[.58,.07,.03,.24],[.66,.075,.01,.19],[.7,.05,.03,.16]],PAINT,{round:.85,sides:12});k.ball(0,.1,.68,.075,.075,.045,'#2f2622',{sides:9});for(const s of [-1,1]){k.ball(s*.035,.12,.72,.014,.011,.01,'#0f0c0a',{sides:5});k.ball(s*.098,.28,.42,.018,.022,.028,'#120e0c',{sides:7});k.pipe([[s*.07,.38,.3],[s*.15,.45,.29],[s*.17,.55,.31],[s*.13,.63,.33]],.026,'#d8ccb0',{sides:6});k.quad([s*.1,.33,.29],[s*.2,.36,.24],[s*.31,.25,.27],[s*.17,.24,.33],PAINT);}
+  k.pipe([[-.11,.2,.4],[0,.3,.5],[.11,.2,.4],[0,.02,.52],[-.11,.2,.4]],.009,'#b5342f',{sides:4});k.ball(0,-.13,.2,.045,.05,.045,'#c9a02e',{sides:7,shine:.6});
+ });
+ const tail=part('cow-tail',0,1.18,-.76,k=>{k.pipe([[0,0,0],[0,-.18,-.06],[0,-.5,-.05]],.022,PAINT,{sides:5});k.ball(0,-.6,-.05,.045,.13,.045,dark,{sides:7});});
+ const legs=[[-.17,.44],[.17,.44],[-.17,-.54],[.17,-.54]].map(([x,z],n)=>part(n<2?'cow-fore':'cow-hind',x,.86,z,k=>{const b=n<2?.02:-.06;k.tube([0,.04,0],[0,-.4,b],.095,PAINT,{r2:.055,sides:8});k.ball(0,-.4,b,.058,.06,.06,PAINT,{sides:7});k.tube([0,-.4,b],[0,-.74,0],.046,PAINT,{r2:.04,sides:7});k.tube([0,-.74,.01],[0,-.85,.025],.05,'#2f2622',{r2:.062,sides:7});}));
+ return {group:g,head,tail,legs};
 }
+/** The house crow: grey neck, glossy black elsewhere, a strong beak. */
 export function crowModel(){
- const g=new THREE.Group(),still=new THREE.Group();g.add(still);box(still,.13,.13,.3,0,.17,0,'#23262b');box(still,.11,.12,.12,0,.27,.16,'#4a4d52');box(still,.04,.04,.12,0,.26,.27,'#15171a');box(still,.09,.03,.16,0,.16,-.22,'#1b1d21');for(const s of [-1,1])box(still,.02,.12,.02,s*.04,.06,0,'#15171a');bake(still);
- const wings=[-1,1].map(s=>{const w=new THREE.Group();w.position.set(s*.06,.22,0);box(w,.36,.02,.2,s*.18,0,-.02,'#1b1d21');g.add(w);bake(w);return w;});return {group:g,wings};
+ const g=new THREE.Group(),still=new THREE.Group(),black='#1c1f26';g.add(still);
+ assemble(still,'crow',k=>{k.hull([[-.17,.018,.17,.2],[-.11,.052,.12,.215],[0,.07,.1,.24],[.08,.058,.13,.27],[.13,.03,.19,.28]],black,{round:.9,sides:10,shine:.35});k.tube([0,.2,.08],[0,.285,.135],.052,'#6d6a6c',{r2:.042,sides:9});k.ball(0,.302,.15,.043,.042,.05,'#23262d',{sides:9});k.tube([0,.3,.19],[0,.287,.27],.018,'#101216',{r2:.004,sides:6});for(const s of [-1,1]){k.ball(s*.036,.312,.172,.0055,.0055,.0055,'#8d8f94',{sides:5});k.tube([s*.028,.12,-.01],[s*.03,.012,.01],.007,'#14161a',{sides:4});for(const a of [-.5,0,.5])k.tube([s*.03,.012,.01],[s*.03+Math.sin(a)*.045,.006,.01+Math.cos(a)*.045],.005,'#14161a',{sides:3});k.tube([s*.03,.012,.01],[s*.03,.006,-.03],.005,'#14161a',{sides:3});}
+  for(let n=-2;n<=2;n++)k.quad([n*.008,.175,-.13],[n*.012+.02,.18,-.13],[n*.022+.022,.15,-.31],[n*.022-.012,.15,-.31],n%2?'#15171c':'#22252d');});
+ const wings=[-1,1].map(s=>{const w=new THREE.Group();w.position.set(s*.055,.225,0);assemble(w,'crow-wing'+s,k=>{k.quad([0,0,.09],[s*.2,.012,.1],[s*.19,.008,-.05],[0,0,-.1],'#262a33');for(let n=0;n<6;n++){const u=n/5,x=s*(.1+u*.16);k.quad([x-s*.03,.006,.06-u*.02],[x+s*.03,.008,.07-u*.03],[s*(.15+u*.26),.002,-.13+u*.13],[s*(.11+u*.24),0,-.17+u*.1],n%2?'#14161b':'#1e2129');}});g.add(w);return w;});return {group:g,wings};
 }
 /** A seller with a tin tray on a cane stand. */
 export function jhalmuriModel(){

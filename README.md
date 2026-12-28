@@ -44,11 +44,11 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 
 M big map · 1–5 weapon · T roof or inside while riding · In the air: Space up, Shift down, E jump, then Space for the parachute
 
-WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake / drift, or jump / climb on foot · Shift (or N) nitro or run · H horn · X or click punch · P phone · G talk to someone · V any vehicle · T take by force · O photo · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have their own layout that keeps the road clear: map in the corner (tap for the whole city), steering on the left (a thumb can slide between the two arrows), pedals on the right, nitro level on its button, and actions only when there is something to do. Camera, sound, photo and return-to-road are in the pause menu. Turning the phone sideways gives the widest view.
+WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake / drift, or jump / climb on foot · Shift (or N) nitro or run · H horn · X or click punch (three in a row make a combo) · Z kick · hold B or the right mouse button to guard, X while guarding to shove · P phone · G talk to someone · V any vehicle · T take by force · O photo · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have their own layout that keeps the road clear: map in the corner (tap for the whole city), steering on the left (a thumb can slide between the two arrows), pedals on the right, nitro level on its button, and actions only when there is something to do. Camera, sound, photo and return-to-road are in the pause menu. Turning the phone sideways gives the widest view.
 
 **Mouse look:** move the mouse, with nothing held down, to look all the way round, driving, walking or indoors. In a moving vehicle the view swings back behind it after a moment. On foot, W walks where the camera looks. The pointer is held by the game from the first key or click; Esc releases it and pauses.
 
-**Gamepad:** left stick steers · RT / LT drive and reverse · A handbrake or run · B / RB nitro · X horn or punch · Y get in / out · LB camera · Back phone · Start pause · D-pad up any vehicle, left garage or metro, right map · in menus, D-pad up / down moves, A selects and B closes.
+**Gamepad:** left stick steers · RT / LT drive and reverse · A handbrake or run · B / RB nitro · X horn or punch · on foot RT kicks and LT guards · Y get in / out · LB camera · Back phone · Start pause · D-pad up any vehicle, left garage or metro, right map · in menus, D-pad up / down moves, A selects and B closes.
 
 **Settings** (pause menu): graphics quality, festival dressing and a frame counter. On automatic quality the game lowers shadows and resolution when it runs under 32 frames a second.
 
@@ -76,6 +76,15 @@ WASD / arrows move · E or F get in / out, use a place · G garage while driving
 - **Daily life:** school and office hours, prayer times, quiet nights, people using shops, buses and rickshaws, drivers who get out to argue.
 - **Inside:** street-side houses have open doors, 21 kinds of room, an upstairs flat and a way to the roof (`interiors.js`).
 
+## Trees, village, driving feel and fights
+
+- **Trees** (`trees.js`): krishnachura, coconut palm, banyan with hanging roots, mango and banana, stirring in the wind.
+- **Buildings** (`facade.js`): balcony grilles, washing on lines, pots, and arches, columns, balustrades and crests in the old town.
+- **Village** (`village.js`): mud houses under thatch, standing rice and mustard, hens, ducks and a market marked on the big map.
+- **Driving feel** (`feel.js`): bodies dip and lean on springs, wet roads slide and need longer to stop, buses are slow to answer.
+- **Fighting** (`brawl.js`): combos, kicks, guards and shoves; people stagger, hit back after drawing their arm, and passers-by part the two.
+- **Far away** (`low.js`, `blocks.js`): distant people, vehicles and trees use simple shapes, and only blocks ahead are drawn.
+
 ## People, vehicles and things
 
 - **People** (`human.js`, `batch.js`): rounded bodies in shirts, lungis, panjabis, sarees, kameez, hijabs and burqas; many heads of hair, stout and slim builds, children; a walk whose feet stay where they are put down. Only what is in view is drawn.
@@ -95,7 +104,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-152 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
+168 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. Blood is slight and stylised, and can be switched off in settings. People get up again. There is no multiplayer.
 

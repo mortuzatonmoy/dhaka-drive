@@ -122,3 +122,8 @@ body.photo #game>*:not(#world):not(.photo-bar):not(#photo-flash):not(#toast):not
 .chatting .interaction,.chatting .touch-controls,.chatting .drive-help,.chatting .speed-panel{display:none!important}.interaction #chat-open{background:#2f7f68;border-color:#ffffff40;color:#fff;padding:8px 16px;font-size:13px}.touch .interaction #chat-open{padding:7px 13px}
 .touch .chat{bottom:calc(var(--edge-b) + 4px);padding:11px 12px 12px}.touch .chat p{font-size:14.5px;margin:4px 0 9px}.touch .chat button i{display:none}.touch .chat button{font-size:13px}
 @media(max-height:480px){.chat{width:min(640px,94vw)}.chat #chat-options{grid-template-columns:1fr 1fr 1fr}}
+
+/* Fighting: two extra buttons, shown on touch screens only while a fight is on */
+.brawl-touch{display:none}
+@media(pointer:coarse),(max-width:760px){.walking.fighting .brawl-touch{display:block;position:absolute;z-index:3;width:54px;height:54px;padding:0;border-radius:50%;border:1px solid #ffd9a6;background:#8a3b2ee0;font-size:12px;touch-action:none;user-select:none;-webkit-user-select:none}#kick{right:14px;bottom:168px}#guard{right:78px;bottom:168px}.brawl-touch.active{background:#f2c16f;color:#16353e}}
+@media(max-height:550px){#kick{right:14px;bottom:166px}#guard{right:78px;bottom:166px}}

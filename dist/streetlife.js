@@ -1,9 +1,9 @@
 // Dogs, cows, crows and jhalmuri sellers. Animals always step aside or stand firm; none can be hurt.
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-13';
-import {zoneAt} from './districts.js?v=dhaka-13';
-import {pointBlocked} from './physics.js?v=dhaka-13';
-import {dogModel,cowModel,crowModel,jhalmuriModel} from './models.js?v=dhaka-13';
+import {ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-14';
+import {zoneAt} from './districts.js?v=dhaka-14';
+import {pointBlocked} from './physics.js?v=dhaka-14';
+import {dogModel,cowModel,crowModel,jhalmuriModel} from './models.js?v=dhaka-14';
 export const SNACK=20,SNACK_HEALTH=10;
 const SHARE={old:.62,market:.75,slum:.5,mid:.35,posh:.12,industry:.3};
 /** Where a block's jhalmuri seller stands, or null. Always the same corner of the same block. */
@@ -63,7 +63,7 @@ export class StreetLife{
    const gap=near(c,focus);if(gap>120&&c.mood!=='fly'||c.mood==='new'){const lead=this.crows[n-n%3],at=n%3&&lead.mood==='rest'&&near(lead,focus)<100?{x:lead.x+(this.rng()-.5)*4,z:lead.z+(this.rng()-.5)*4}:this.spot(focus,n%2===0,25,85);if(at)this.place(c,at);else c.group.visible=false;return;}
    if(c.mood==='rest'&&(gap<7||!onFoot&&gap<8+pace*.6)){const to=this.spot(focus,n%2===0,30,80);c.mood='fly';c.from={x:c.x,z:c.z};c.to=to||{x:c.x+25,z:c.z+25};c.start=this.time;c.trip=Math.max(2.5,near(c.from,c.to)/11);c.yaw=Math.atan2(c.to.x-c.x,c.to.z-c.z);if(n%3===0)this.sounds.push('caw');}
    if(c.mood==='fly'){const u=clamp((this.time-c.start)/c.trip,0,1);c.x=c.from.x+(c.to.x-c.from.x)*u;c.z=c.from.z+(c.to.z-c.from.z)*u;c.y=.22+Math.sin(u*Math.PI)*16;c.wings.forEach((w,k)=>w.rotation.z=(k?-1:1)*Math.sin(this.time*17+n)*.9);if(u===1){c.mood='rest';c.y=.22;}}
-   else c.wings.forEach((w,k)=>w.rotation.z=(k?-1:1)*1.35);
+   else c.wings.forEach((w,k)=>w.rotation.z=(k?-1:1)*1.35);const fold=c.mood==='fly'?1:.4;for(const w of c.wings)w.scale.x=fold;
    const peck=c.mood==='rest'&&Math.sin(this.time*1.3+n*2)>.4?Math.max(0,Math.sin(this.time*8+n))*.5:0;c.group.position.set(c.x,c.y,c.z);c.group.rotation.set(peck,c.yaw,0);
   });
  }

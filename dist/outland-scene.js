@@ -1,16 +1,17 @@
 // Draws everything outside the ordinary streets: village, hills, bridge, airport, launches, trains, rooms and parked cars.
 import * as THREE from './vendor/three.module.js';
-import {zoneAt} from './districts.js?v=dhaka-13';
-import {WORLD_MIN,WORLD_MAX,CITY_SPAN,GRID_SIZE,GAPS,districtType,seededRandom,midOf} from './city-layout.js?v=dhaka-13';
-import {BANK,RIVER,WEST,AIR,RUNWAY,TAXI,BEACH,SHORE,SEA,PIER,JETTIES,ROOM,OUTROADS,TERRAIN,LAND,groundHeight,planeAt} from './outlands.js?v=dhaka-13';
-import {railAt,gateClosed,gateArms,crossingNear,RAIL_X} from './railway.js?v=dhaka-13';
-import {makeBlock} from './city-world.js?v=dhaka-13';
-import {launchAt} from './rides.js?v=dhaka-13';
-import {stand,stride} from './human.js?v=dhaka-13';
-import {makeRoom} from './interiors.js?v=dhaka-13';
-import {VEHICLES,PAINTS} from './rules.js?v=dhaka-13';
-import {box,bake,railTrain,airliner,launchModel,zooAnimal,porterModel,personModel,cowModel,vehicleModel} from './models.js?v=dhaka-13';
-import {carObstacle} from './physics.js?v=dhaka-13';
+import {zoneAt} from './districts.js?v=dhaka-14';
+import {WORLD_MIN,WORLD_MAX,CITY_SPAN,GRID_SIZE,GAPS,districtType,seededRandom,midOf} from './city-layout.js?v=dhaka-14';
+import {BANK,RIVER,WEST,AIR,RUNWAY,TAXI,BEACH,SHORE,SEA,PIER,JETTIES,ROOM,OUTROADS,TERRAIN,LAND,groundHeight,planeAt} from './outlands.js?v=dhaka-14';
+import {railAt,gateClosed,gateArms,crossingNear,RAIL_X} from './railway.js?v=dhaka-14';
+import {makeBlock} from './city-world.js?v=dhaka-14';
+import {launchAt} from './rides.js?v=dhaka-14';
+import {stand,stride} from './human.js?v=dhaka-14';
+import {makeRoom} from './interiors.js?v=dhaka-14';
+import {Village} from './village.js?v=dhaka-14';
+import {VEHICLES,PAINTS} from './rules.js?v=dhaka-14';
+import {box,bake,railTrain,airliner,launchModel,zooAnimal,porterModel,personModel,cowModel,vehicleModel} from './models.js?v=dhaka-14';
+import {carObstacle} from './physics.js?v=dhaka-14';
 const cube=new THREE.BoxGeometry(1,1,1),drum=new THREE.CylinderGeometry(1,1,1,10),leaf=new THREE.IcosahedronGeometry(1,1),plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9}),pose=new THREE.Object3D(),tint=new Map(),paint=c=>{if(!tint.has(c))tint.set(c,new THREE.Color(c));return tint.get(c);};
 pose.rotation.order='YXZ';
 function still(group,geometry,items,material=plain,shadow=true){if(!items.length)return null;const m=new THREE.InstancedMesh(geometry,material,items.length);items.forEach((p,n)=>{pose.position.set(p.x,p.y,p.z);pose.rotation.set(p.rx||0,p.ry||0,p.rz||0);pose.scale.set(p.w,p.h,p.d);pose.updateMatrix();m.setMatrixAt(n,pose.matrix);m.setColorAt(n,paint(p.c));});m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;group.add(m);return m;}
@@ -28,11 +29,9 @@ function buildWest(group){
  // The bridge: red steel arches over the hump of the road.
  for(let k=0;k<24;k++){const x=WORLD_MIN-(k+.5)*RIVER/24,y=groundHeight(x,0),u=(k+.5)/24;b(RIVER/24+.15,.7,18,x,y-.42,0,'#a3a69d');for(const s of [-1,1]){b(RIVER/24+.15,.16,.16,x,y+1.15,s*8.7,'#c9402f');b(.14,1.2,.14,x,y+.6,s*8.7,'#c9402f');const top=11*Math.sin(((u*2)%1)*Math.PI);b(RIVER/24+.7,.55,.55,x,y+top+.6,s*8.9,'#b8443a',0,Math.cos(((u*2)%1)*Math.PI)*-.78);b(.18,Math.max(.2,top),.18,x,y+top/2+.5,s*8.9,'#c9402f');}}
  for(const u of [.02,.5,.98])for(const s of [-1,1])b(3,7,3,WORLD_MIN-u*RIVER,groundHeight(WORLD_MIN-u*RIVER,0)-3.9,s*7,'#8f948c');
- for(const f of LAND.fields){const tone={rice:'#6fae4a',gold:'#d3b04a',mustard:'#e6cf3f',pond:'#4f9aa8',soil:'#8f7350'}[f.kind];b(f.w,.12,f.d,f.x,.06,f.z,tone);for(const s of [-1,1]){b(f.w+.8,.3,.5,f.x,.12,f.z+s*(f.d/2+.2),'#8a7a52');b(.5,.3,f.d+.8,f.x+s*(f.w/2+.2),.12,f.z,'#8a7a52');}
-  if(f.kind!=='pond'&&f.kind!=='soil')for(let k=0;k<7;k++)b(f.w-1.5,.42,.35,f.x,.28,f.z-f.d/2+2.2+k*(f.d-4.4)/6,f.kind==='rice'?(k%2?'#83c25a':'#5f9c3f'):f.kind==='gold'?'#e2c465':'#f1de62');}
- const walls=['#a9785a','#c9b48a','#8fa0a6','#b98a62','#9fb08a'],roofs=['#8d989d','#a3623f','#6f8ea0','#9a8f7f','#b0714a'];
- for(const h of LAND.houses){const s=Math.sin(h.yaw),c=Math.cos(h.yaw),at=(w,t,d,lx,y,lz,k,rx=0)=>{const x=h.x+lx*c+lz*s,z=h.z-lx*s+lz*c;boxes.push({w,h:t,d,x,y,z,c:k,ry:h.yaw,rx});};at(h.w,2.6,h.d,0,1.4,0,walls[h.tint]);at(h.w+.8,.3,h.d+1.4,0,.15,0,'#b08c62');for(const e of [-1,1])at(h.w+1,.12,h.d*.68,0,3.35,e*h.d*.28,roofs[h.tint],e*.42);at(1,1.9,.1,0,1.25,h.d/2+.03,'#4a3a2c');for(const e of [-1,1])at(.8,.8,.1,e*h.w*.3,1.7,h.d/2+.03,'#33464a');drums.push({w:1.5,h:2.2,d:1.5,x:h.x-s*6.5,y:1.1,z:h.z-c*6.5,c:'#d8b45c'});leaves.push({w:1.6,h:1.1,d:1.6,x:h.x-s*6.5,y:2.3,z:h.z-c*6.5,c:'#cfa84e'});}
- for(const t of LAND.trees){const y=groundHeight(t.x,t.z);if(t.palm){drums.push({w:.2,h:7*t.s,d:.2,x:t.x,y:y+3.5*t.s,z:t.z,c:'#8a7150'});for(let k=0;k<6;k++){const a=k*Math.PI/3;boxes.push({w:.45,h:.08,d:2.6,x:t.x+Math.sin(a)*1.2,y:y+7*t.s,z:t.z+Math.cos(a)*1.2,c:'#5f8f45',ry:a,rx:.35});}}else{drums.push({w:.24,h:3*t.s,d:.24,x:t.x,y:y+1.5*t.s,z:t.z,c:'#6f5a42'});leaves.push({w:2.2*t.s,h:2.7*t.s,d:2.2*t.s,x:t.x,y:y+4.2*t.s,z:t.z,c:t.s>1.2?'#56803f':'#6f9a4c'});}}
+ for(const f of LAND.fields){const tone={rice:'#6b8f55',gold:'#b89a4c',mustard:'#a8a843',pond:'#4f9aa8',soil:'#8f7350'}[f.kind];b(f.w,.12,f.d,f.x,.06,f.z,tone);for(const s of [-1,1]){b(f.w+.8,.3,.5,f.x,.12,f.z+s*(f.d/2+.2),'#8a7a52');b(.5,.3,f.d+.8,f.x+s*(f.w/2+.2),.12,f.z,'#8a7a52');}
+  if(f.kind!=='pond'&&f.kind!=='soil')for(let k=0;k<7;k++)b(f.w-1.5,.05,1.3,f.x,.13,f.z-f.d/2+2.2+k*(f.d-4.4)/6,f.kind==='rice'?(k%2?'#78a055':'#628a48'):f.kind==='gold'?'#c4a552':'#b8b645');}
+ b(28,.06,19,LAND.haat.x,.04,LAND.haat.z,'#b39468');
  for(let k=0;k<30;k++)b(4,1.4,.9,BANK-1,.2,-130+k*9,'#a08a62',Math.PI/2);
  still(group,cube,boxes);still(group,drum,drums);still(group,leaf,leaves);
  [[130,-60],[200,-240],[330,-190],[290,-290],[170,-330],[430,-80]].forEach(([u,z],n)=>{const m=cowModel(['#efe9dc','#8a5a3a','#3b3532','#c9a27c'][n%4]);m.head.rotation.x=.9;m.group.position.set(BANK-u,groundHeight(BANK-u,z),z);m.group.rotation.y=n*1.9;group.add(m.group);});
@@ -91,7 +90,7 @@ function buildGhat(group){
 export class OutScene{
  constructor(scene,compact=false){
   this.scene=scene;this.time=0;this.zone={west:new THREE.Group(),east:new THREE.Group(),ghat:new THREE.Group(),beach:new THREE.Group(),far:new THREE.Group()};for(const g of Object.values(this.zone)){g.visible=false;scene.add(g);}
-  buildWest(this.zone.west);this.glow=buildEast(this.zone.east);buildGhat(this.zone.ghat);buildBeach(this.zone.beach);this.sea=buildBackdrop(this.zone.far);this.zone.far.visible=true;this.far=null;
+  buildWest(this.zone.west);this.village=new Village(this.zone.west,compact);this.glow=buildEast(this.zone.east);buildGhat(this.zone.ghat);buildBeach(this.zone.beach);this.sea=buildBackdrop(this.zone.far);this.zone.far.visible=true;this.far=null;
   this.launches=['#e7e2d2','#dfe6e6','#ecdcc0'].map((c,n)=>{const m=launchModel(c);if(n===1){m.position.set(WORLD_MIN-28,-.6,JETTIES[1]+11);m.rotation.y=-Math.PI/2;this.zone.ghat.add(m);}else if(n===2){m.position.set(BANK-420,-.6,-800);m.rotation.y=.7;this.zone.beach.add(m);}else scene.add(m);return m;});this.ferry=this.launches[0];
   for(const s of LAND.slots)if(s.kind==='heli'){const w=new THREE.Mesh(new THREE.CircleGeometry(5.4,28),new THREE.MeshStandardMaterial({color:'#6b7472',roughness:1}));w.rotation.x=-Math.PI/2;w.position.set(s.x,groundHeight(s.x,s.z)+.1,s.z);const h=[];for(const q of [-1,1])h.push({w:.5,h:.03,d:4,x:s.x+q*1.3,y:groundHeight(s.x,s.z)+.13,z:s.z,c:'#fff6e2'});h.push({w:2.6,h:.03,d:.5,x:s.x,y:groundHeight(s.x,s.z)+.13,z:s.z,c:'#fff6e2'});const g=this.zone[s.x>0?'east':'beach'];g.add(w);still(g,cube,h);}
   this.porters=Array.from({length:compact?5:9},(_,n)=>{const m=porterModel(['#bd684f','#5d8e9b','#d0be81','#7fa36b'][n%4]);this.zone.ghat.add(m.group);return m;});
@@ -103,6 +102,7 @@ export class OutScene{
  gates(){return [...this.closed].flatMap(gateArms);}
  update(dt,p,time,night=0,high=0,city=null){
   this.time+=dt;const {west,east,ghat,beach}=this.zone,see=Math.min(700,high*7);west.visible=p.x<WORLD_MIN+110+see&&p.z>-790-see;east.visible=p.x>WORLD_MAX-150-see&&p.x<WORLD_MAX+900;ghat.visible=p.x<WORLD_MIN+150+see&&p.x>BANK-90-see&&p.z<JETTIES[1]+190+see&&p.z>JETTIES[0]-190-see;beach.visible=p.x<WORLD_MIN+90+see&&p.z<-250+see;
+  if(west.visible||beach.visible){this.village.look(city?.eye);}this.village.birds.update(dt,p,west.visible);
   if(high>6&&city&&!this.far)this.far=new FarCity(this.scene);if(city)this.far?.update(high>6,city);
   const f=launchAt(time);this.ferry.visible=Math.hypot(f.x-p.x,f.z-p.z)<260+see;this.ferry.position.set(f.x,-.6+Math.sin(time*.8)*.06,f.z);this.ferry.rotation.y=f.yaw;this.glow.emissiveIntensity=night*1.5;
   let loud=0;this.trains.forEach((g,n)=>{const t=railAt(time,n),d=Math.hypot(RAIL_X-p.x,t.z-p.z);g.visible=t.visible&&d<240+see;g.position.set(RAIL_X,.35+(t.speed?Math.sin(this.time*21)*.015:0),t.z);if(t.speed)loud=Math.max(loud,1-d/95);});

@@ -1,5 +1,5 @@
 // The land beyond the city: bridge, village, hills, airport and launch terminal. Pure rules: no DOM or Three.js.
-import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,midOf,seededRandom,clamp} from './city-layout.js?v=dhaka-13';
+import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,midOf,seededRandom,clamp} from './city-layout.js?v=dhaka-14';
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
 export const RIVER=84,BANK=WORLD_MIN-RIVER,WEST={x0:BANK-560,x1:BANK,z0:-420,z1:830};
 /** The beach south of the village; the sea begins where the sand dips under it. */
@@ -52,8 +52,11 @@ export const LAND=(()=>{
  for(const r of OUTROADS.slice(1,4))for(let k=5;k<r.line.length-3;k+=6){if(rng()<.2)continue;const p=r.line[k],q=r.line[k+1],yaw=Math.atan2(q.x-p.x,q.z-p.z),side=rng()<.5?-1:1,off=12+rng()*5,x=p.x+Math.cos(yaw)*side*off,z=p.z-Math.sin(yaw)*side*off;if(!clearOf(x,z,6.5)||x<WEST.x0+12||x>BANK-14||houses.some(h=>Math.hypot(h.x-x,h.z-z)<15))continue;
   // Houses stand square to the map so their walls can be solid boxes; the door looks to the road.
   const dx=p.x-x,dz=p.z-z,face=Math.abs(dx)>Math.abs(dz)?(dx>0?Math.PI/2:-Math.PI/2):(dz>0?0:Math.PI),turned=Math.abs(Math.sin(face))>.5,w=7+rng()*2,d=5;houses.push({x,z,yaw:face,w,d,tint:Math.floor(rng()*5)});solid(x,z,(turned?d:w)/2,(turned?w:d)/2);doors.push({x:x+Math.sin(face)*(d/2+.9),z:z+Math.cos(face)*(d/2+.9),yaw:face,room:'tin',seed:houses.length});}
- for(let x=WEST.x0+24;x<BANK-24;x+=36)for(let z=WEST.z0+20;z<190;z+=28){if(!clearOf(x,z,19)||houses.some(h=>Math.abs(h.x-x)<24&&Math.abs(h.z-z)<20))continue;const n=rng();fields.push({x,z,w:33,d:25,kind:n<.55?'rice':n<.75?'gold':n<.88?'mustard':n<.94?'pond':'soil'});if(fields.at(-1).kind==='pond')solid(x,z,15,11,'water');}
- for(let n=0;n<520;n++){const x=WEST.x0+6+rng()*(BANK-WEST.x0-12),z=WEST.z0+6+rng()*(WEST.z1-WEST.z0-12),hill=z>215;if(!clearOf(x,z,hill?5:3)||houses.some(h=>Math.hypot(h.x-x,h.z-z)<7)||fields.some(f=>Math.abs(f.x-x)<f.w/2+.8&&Math.abs(f.z-z)<f.d/2+.8))continue;trees.push({x,z,s:.8+rng()*.8,palm:!hill&&rng()<.35});solid(x,z,.35,.35,'tree');}
+ // The weekly market: the open ground nearest the bridge that has room for it beside a village road.
+ const haat=(()=>{let best=null;for(const r of OUTROADS.slice(1,4))for(let k=4;k<r.line.length-4;k++)for(const s of [-1,1]){const p=r.line[k],q=r.line[k+1],yaw=Math.atan2(q.x-p.x,q.z-p.z),off=r.width/2+17,x=p.x+Math.cos(yaw)*s*off,z=p.z-Math.sin(yaw)*s*off,d=Math.hypot(x-BANK,z);if(x>BANK-45||x<WEST.x0+30||z>170||z<WEST.z0+30||best&&d>=best.d||!clearOf(x,z,14)||houses.some(h=>Math.hypot(h.x-x,h.z-z)<23)||groundHeight(x,z)!==0)continue;best={x,z,d,name:'গ্রামের হাট',stalls:[]};}
+  const goods=['veg','fish','veg','sacks','pots','coop','pots','coop'],tones=['#d8cba8','#3f7fb0','#c9a35a','#c8402f','#d8cba8','#e0a62b','#2f8a5c','#c9a35a'];goods.forEach((g,n)=>{const row=n<4?-1:1,open=n>3&&n!==5,x=best.x-9+(n%4)*6,z=best.z+row*4.6;best.stalls.push({x,z,yaw:row<0?0:Math.PI,goods:g,open,c:tones[n]});solid(x,z,open?1.6:1.75,open?.7:1.1,undefined,open?.6:2.5);});return best;})();
+ for(let x=WEST.x0+24;x<BANK-24;x+=36)for(let z=WEST.z0+20;z<190;z+=28){if(!clearOf(x,z,19)||Math.abs(x-haat.x)<33&&Math.abs(z-haat.z)<24||houses.some(h=>Math.abs(h.x-x)<24&&Math.abs(h.z-z)<20))continue;const n=rng();fields.push({x,z,w:33,d:25,kind:n<.55?'rice':n<.75?'gold':n<.88?'mustard':n<.94?'pond':'soil'});if(fields.at(-1).kind==='pond')solid(x,z,15,11,'water');}
+ for(let n=0;n<520;n++){const x=WEST.x0+6+rng()*(BANK-WEST.x0-12),z=WEST.z0+6+rng()*(WEST.z1-WEST.z0-12),hill=z>215;if(!clearOf(x,z,hill?5:3)||Math.hypot(x-haat.x,z-haat.z)<16||houses.some(h=>Math.hypot(h.x-x,h.z-z)<7)||fields.some(f=>Math.abs(f.x-x)<f.w/2+.8&&Math.abs(f.z-z)<f.d/2+.8))continue;trees.push({x,z,s:.8+rng()*.8,palm:!hill&&rng()<.35});solid(x,z,.35,.35,'tree');}
  const E=WORLD_MAX;solid(E+88,60,14,46,undefined,10);doors.push({x:E+73,z:60,yaw:-Math.PI/2,room:'terminal',seed:1});solid(E+74,-70,4,4,undefined,30);
  const hangars=[-390,-340,-450].map(z=>({x:E+95,z}));for(const h of hangars)for(const s of [-1,1])solid(h.x,h.z+s*18,20,1,undefined,13);for(const h of hangars)solid(h.x-20,h.z,1,18,undefined,13);
  const planes=[-190,-120,-20,60,130].map((z,k)=>({x:E+140,z,yaw:Math.PI/2,tint:k}));for(const p of planes)solid(p.x,p.z,14,1.9,undefined,5.4);
@@ -65,11 +68,11 @@ export const LAND=(()=>{
  for(let u=70;u<520;u+=13)if(rng()<.8)beach.umbrellas.push({x:BANK-u,z:-534-rng()*20,tint:Math.floor(rng()*5)});
  for(const u of [110,205,395,490]){const x=BANK-u,z=-520;beach.stalls.push({x,z});solid(x,z,2.2,1.4,undefined,2.8);}
  slots.push({x:BANK-512,z:-520,yaw:0,seed:930,kind:'heli'});for(let k=0;k<5;k++)slots.push({x:BANK-336-k*3.4,z:-460,yaw:Math.PI,seed:940+k});
- return {houses,fields,trees,doors,slots,obstacles,hangars,planes,beach};
+ return {haat,houses,fields,trees,doors,slots,obstacles,hangars,planes,beach};
 })();
 const GRID=(()=>{const m=new Map();for(const o of LAND.obstacles){const a=Math.floor((o.x-o.hx)/60),b=Math.floor((o.x+o.hx)/60),c=Math.floor((o.z-o.hz)/60),d=Math.floor((o.z+o.hz)/60);for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){const k=i+':'+j;(m.get(k)||m.set(k,[]).get(k)).push(o);}}return m;})();
 export function landObstacles(x,z){const i=Math.floor(x/60),j=Math.floor(z/60),out=new Set();for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const o of GRID.get((i+a)+':'+(j+b))||[])out.add(o);return [...out];}
-export const outName=p=>{const s=sideOf(p);if(s==='east')return Math.abs(p.x-RUNWAY.x)<30?'রানওয়ে':'বিমানবন্দর';if(s==='jetty')return 'লঞ্চঘাট';if(p.z<WEST.z0)return p.x>BANK-34?'সৈকত ঘাট':'নীল সাগর সৈকত';if(p.x>BANK)return 'বুড়ি নদীর সেতু';return p.z>215?'সবুজ পাহাড়':'নদীর ওপারের গ্রাম';};
+export const outName=p=>{const s=sideOf(p);if(s==='east')return Math.abs(p.x-RUNWAY.x)<30?'রানওয়ে':'বিমানবন্দর';if(s==='jetty')return 'লঞ্চঘাট';if(p.z<WEST.z0)return p.x>BANK-34?'সৈকত ঘাট':'নীল সাগর সৈকত';if(p.x>BANK)return 'বুড়ি নদীর সেতু';return Math.hypot(p.x-LAND.haat.x,p.z-LAND.haat.z)<24?LAND.haat.name:p.z>215?'সবুজ পাহাড়':'নদীর ওপারের গ্রাম';};
 // --- Moving things on fixed timetables ------------------------------------------
 /** The airliner takes off, comes back and lands, over and over. */
 export function planeAt(time){const t=((time%110)+110)%110,span=RUNWAY.z1-RUNWAY.z0-60;if(t<34){const u=t/34,z=RUNWAY.z0+30+span*1.5*u*u,air=Math.max(0,u-.62)/.38;return {x:RUNWAY.x,z,y:air*air*95,pitch:-Math.min(.24,air*.6),yaw:0,visible:true};}if(t<62)return {x:RUNWAY.x,z:0,y:200,pitch:0,yaw:0,visible:false};if(t<96){const u=(t-62)/34,v=1-u,z=RUNWAY.z0+30+span*(1-1.5*v*v),air=Math.max(0,v-.62)/.38;return {x:RUNWAY.x,z,y:air*air*95,pitch:-air*.08,yaw:0,visible:true};}return {x:RUNWAY.x,z:RUNWAY.z0+30+span,y:0,pitch:0,yaw:0,visible:t<100};}
