@@ -52,10 +52,10 @@ test('rivals follow the streets, never enter buildings, and finish every kind of
 test('race progress grows along the line and corners stay smooth',()=>{
  const line=raceLine({x:0,z:0},[{x:96,z:0},{x:96,z:96}]);assert.equal(line.total,192);assert.equal(playerProgress(line,0,{x:30,z:0}),30);assert.equal(playerProgress(line,1,{x:96,z:50}),146);let last=lineAt(line,0,5.2);for(let s=.5;s<192;s+=.5){const at=lineAt(line,s,5.2);assert(Math.hypot(at.x-last.x,at.z-last.z)<1.4);last=at;}
 });
-test('roadblocks appear from three stars, always leave a gap, and RAB joins at five',()=>{
+test('roadblocks appear from four stars, always leave a gap, and RAB joins at five',()=>{
  assert(chaseSpeed(5,true)>VEHICLES.gt.max&&chaseSpeed(5,true)<boosted(VEHICLES.gt).max);
  const drive=(stars,seed)=>{const f=new PoliceForce(new THREE.Scene(),false,seededRandom(seed)),t={x:2,z:-800,yaw:0,speed:24,onFoot:false,reach:2.15};let blocks=0,rab=0;for(let n=0;n<30*60;n++){t.z+=24/30;if(t.z>850)t.z=-800;const o=f.update(1/30,t,stars,[]);if(o.block){blocks++;const c=f.blocks[0].z,boxes=f.obstacles().filter(b=>f.blocks.includes(b.actor));let gap=false;for(let x=-9.5;x<=9.5;x+=.25)if(!pointBlocked(x,c,boxes,1.3))gap=true;assert(gap,'a car fits through');assert(Math.abs(c-t.z)>90);}rab=Math.max(rab,f.units.filter(u=>u.rab).length);}f.clear();assert.equal(f.blocks.length,0);return {blocks,rab};};
- assert.equal(drive(2,1).blocks,0);const three=drive(3,2);assert(three.blocks>=2);assert.equal(three.rab,0);const five=drive(5,3);assert(five.blocks>=2);assert.equal(five.rab,2);
+ assert.equal(drive(3,1).blocks,0);const four=drive(4,2);assert(four.blocks>=2);assert.equal(four.rab,0);const five=drive(5,3);assert(five.blocks>=2);assert.equal(five.rab,2);
 });
 test('touching a rival never pins it: a tap from behind pushes, a side hit moves it over and it recovers',()=>{
  const r=new Rivals(new THREE.Scene());r.start({x:0,z:0},[{x:0,z:384}],'gt');for(let n=0;n<100;n++)r.update(.05,20,[]);const q=r.list[1],v=q.speed;r.shove(q,{x:-Math.sin(q.yaw),z:-Math.cos(q.yaw)},6);assert(q.speed>v);const home=q.side;r.shove(q,{x:-1,z:0},9);r.update(.05,20,[]);assert(q.side>home);for(let n=0;n<300;n++)r.update(.02,20,[]);assert(Math.abs(q.side-q.home)<.2);

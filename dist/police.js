@@ -40,14 +40,16 @@ export function stepPursuit(u,t,dt,max,obstacles=[],ram=false){
  u.stuck=moved||goal<1?0:(u.stuck||0)+dt;return range;
 }
 /** Top speed of the chase: quick from three stars, and RAB is quicker still. */
-export const chaseSpeed=(stars,rab=false)=>rab?31:14.4+stars*2.7;
-export const BLOCK_STARS=3,RAB_STARS=5;
+export const chaseSpeed=(stars,rab=false)=>rab?30:12.6+stars*2.6;
+export const BLOCK_STARS=4,RAB_STARS=5;
+/** Cars sent for each star, how long they take to arrive, and how far they can see. */
+export const SENT=[0,1,1,2,4,5],DELAY=[0,9,6,3.5,2.2,2.2],SIGHT=40,SIGHT_HIDDEN=10;
 const inCar=u=>({x:u.x,z:u.z,hx:1.6,hz:1.6,kind:'police',actor:u,velocity:{x:Math.sin(u.yaw)*u.speed,z:Math.cos(u.yaw)*u.speed}});
 export class PoliceForce{
- constructor(scene,compact=false,rng=Math.random){this.scene=scene;this.limit=compact?3:5;this.rng=rng;this.units=[];this.pool=[];this.blocks=[];this.blockWait=5;this.bust=0;this.time=0;this.wait=0;this.known=null;this.track=0;}
+ constructor(scene,compact=false,rng=Math.random){this.scene=scene;this.limit=compact?3:5;this.rng=rng;this.units=[];this.pool=[];this.blocks=[];this.blockWait=5;this.bust=0;this.time=0;this.wait=0;this.known=null;this.track=0;this.called=0;}
  /** A fresh report: for a few seconds the force knows where the player is. */
- alert(){this.track=9;}
- clear(){for(const u of [...this.units])this.remove(u);this.liftBlocks();this.bust=0;this.wait=0;this.known=null;this.track=0;}
+ alert(){this.track=4.5;}
+ clear(){for(const u of [...this.units])this.remove(u);this.liftBlocks();this.bust=0;this.wait=0;this.known=null;this.track=0;this.called=0;}
  remove(u){u.model.group.visible=false;u.officer.group.visible=false;this.units.splice(this.units.indexOf(u),1);this.pool.push(u);}
  /** Take a car and its officer from the pool, or build them. */
  fetch(rab=false){
@@ -57,9 +59,9 @@ export class PoliceForce{
  spawn(t,rab=false){
   const u=this.fetch(rab);
   const ix=roadIndex(t.x),iz=roadIndex(t.z);let best=null;
-  if(['west','east'].includes(sideOf(t)))for(let n=0;n<40&&!best;n++){const a=this.rng()*Math.PI*2,r=78+this.rng()*30,x=t.x+Math.sin(a)*r,z=t.z+Math.cos(a)*r;if(sideOf({x,z})===sideOf(t)&&insideWorld(x,z,4))best={x,z,d:r};}
+  if(['west','east'].includes(sideOf(t)))for(let n=0;n<40&&!best;n++){const a=this.rng()*Math.PI*2,r=96+this.rng()*30,x=t.x+Math.sin(a)*r,z=t.z+Math.cos(a)*r;if(sideOf({x,z})===sideOf(t)&&insideWorld(x,z,4))best={x,z,d:r};}
   else
-  for(let n=0;n<14;n++){const i=clamp(ix+Math.floor(this.rng()*7)-3,0,GRID_SIZE-1),j=clamp(iz+Math.floor(this.rng()*7)-3,0,GRID_SIZE-1),x=ROAD_CENTERS[i],z=ROAD_CENTERS[j],d=Math.hypot(x-t.x,z-t.z);if(d<78||this.units.some(q=>Math.hypot(q.x-x,q.z-z)<12))continue;if(!best||d<best.d)best={x,z,d};}
+  for(let n=0;n<14;n++){const i=clamp(ix+Math.floor(this.rng()*7)-3,0,GRID_SIZE-1),j=clamp(iz+Math.floor(this.rng()*7)-3,0,GRID_SIZE-1),x=ROAD_CENTERS[i],z=ROAD_CENTERS[j],d=Math.hypot(x-t.x,z-t.z);if(d<96||this.units.some(q=>Math.hypot(q.x-x,q.z-z)<12))continue;if(!best||d<best.d)best={x,z,d};}
   if(!best){this.pool.push(u);return;}
   Object.assign(u,{x:best.x,z:best.z,yaw:Math.atan2(t.x-best.x,t.z-best.z),speed:0,stuck:0,stun:0,foot:null,kx:0,kz:0,hitAt:-9});u.model.group.visible=true;this.units.push(u);
  }
@@ -86,10 +88,10 @@ export class PoliceForce{
  punch(x,z,yaw,reach=1.9){for(const u of this.units){const f=u.foot;if(f&&Math.hypot(f.x-x,f.z-z)<reach){f.stun=2.6;return u;}}return null;}
  /** t: {x,z,speed,onFoot}. Returns what happened this frame. */
  update(dt,t,stars,obstacles){
-  const out={seen:false,busted:false,ram:null};this.time+=dt;const wanted=Math.min(this.limit,stars);this.track=Math.max(0,this.track-dt);
-  if(!this.known||this.track>0||this.units.some(u=>Math.hypot(u.x-t.x,u.z-t.z)<(t.hidden?13:52)))this.known={x:t.x,z:t.z};const known=this.known,seen=Math.hypot(known.x-t.x,known.z-t.z)<1;out.seen=stars>0&&(this.track>0);
+  const out={seen:false,busted:false,ram:null};this.time+=dt;const wanted=Math.min(this.limit,SENT[stars]);if(stars&&!this.called)this.wait=DELAY[stars];else if(stars>this.called)this.wait=Math.min(this.wait,DELAY[stars]);this.called=stars;this.track=Math.max(0,this.track-dt);
+  if(!this.known||this.track>0||this.units.some(u=>Math.hypot(u.x-t.x,u.z-t.z)<(t.hidden?SIGHT_HIDDEN:SIGHT)))this.known={x:t.x,z:t.z};const known=this.known,seen=Math.hypot(known.x-t.x,known.z-t.z)<1;out.seen=stars>0&&(this.track>0);
   const rabShort=stars>=RAB_STARS&&this.units.filter(u=>u.rab).length<(this.limit>3?2:1);
-  if(this.units.length<wanted){this.wait-=dt;if(this.wait<=0){this.spawn(known,rabShort);this.wait=2.2;}}
+  if(this.units.length<wanted){this.wait-=dt;if(this.wait<=0){this.spawn(known,rabShort);this.wait=DELAY[stars]*.8;}}
   // At five stars far-off patrol cars hand over to RAB.
   else if(rabShort){const far=this.units.filter(u=>!u.rab&&Math.hypot(u.x-t.x,u.z-t.z)>55)[0];if(far){this.remove(far);this.spawn(known,true);}}
   let grabbing=false;
@@ -101,10 +103,10 @@ export class PoliceForce{
    this.slide(u,dt,obstacles);if(u.air&&(stepToss(u.air,dt),u.air.age>u.air.time+.8))u.air=null;
    if(u.stun>0)u.stun-=dt;
    else if(!stars){const away={x:u.x+(u.x-t.x)*3,z:u.z+(u.z-t.z)*3,speed:9};stepPursuit(u,{x:clamp(away.x,WORLD_MIN+12,WORLD_MAX-12),z:clamp(away.z,WORLD_MIN+12,WORLD_MAX-12),speed:9},dt,9,obstacles);}
-   else if(!u.foot)stepPursuit(u,seen?t:{...known,speed:0},dt,chaseSpeed(stars,u.rab),obstacles,stars>=3&&!t.onFoot&&Math.abs(t.speed)>5);
+   else if(!u.foot)stepPursuit(u,seen?t:{...known,speed:0},dt,chaseSpeed(stars,u.rab),obstacles,stars>=4&&!t.onFoot&&Math.abs(t.speed)>5);
    for(const other of this.units)if(other!==u){const dx=u.x-other.x,dz=u.z-other.z,d=Math.hypot(dx,dz)||1;if(d<4.6){u.x+=dx/d*dt*2.5;u.z+=dz/d*dt*2.5;}}
    if(!t.onFoot&&range<3.4){const dx=u.x-t.x,dz=u.z-t.z,d=Math.hypot(dx,dz)||1,x=u.x+(dx||1)/d*dt*4,z=u.z+dz/d*dt*4;if(!pointBlocked(x,u.z,obstacles,1))u.x=x;if(!pointBlocked(u.x,z,obstacles,1))u.z=z;}
-   if(stars&&range<(t.hidden?13:52))out.seen=true;const halted=!t.onFoot&&Math.abs(t.speed)<2.5;
+   if(stars&&range<(t.hidden?SIGHT_HIDDEN:SIGHT))out.seen=true;const halted=!t.onFoot&&Math.abs(t.speed)<2.5;
    // Officer on foot.
    if(stars&&!u.foot&&u.stun<=0&&(t.onFoot&&range<17&&u.speed<9||halted&&range<16&&u.speed<1)){u.speed=0;u.foot={x:u.x+Math.cos(u.yaw)*1.7,z:u.z-Math.sin(u.yaw)*1.7,yaw:u.yaw,phase:0,stun:.4};}
    if(u.foot){const f=u.foot,chase=stars&&(t.onFoot||halted),goal=chase?t:u,dx=goal.x-f.x,dz=goal.z-f.z,d=Math.hypot(dx,dz);u.speed=0;
@@ -118,7 +120,7 @@ export class PoliceForce{
    this.draw(u,stars);
   }
   this.updateBlocks(dt,t,stars,obstacles,out);
-  this.bust=grabbing?this.bust+dt:Math.max(0,this.bust-dt*1.5);if(this.bust>(t.onFoot?1.2:2.4)){this.bust=0;out.busted=true;}
+  this.bust=grabbing?this.bust+dt:Math.max(0,this.bust-dt*1.5);if(this.bust>(t.onFoot?2.2:3.6)){this.bust=0;out.busted=true;}
   out.grabbing=grabbing;return out;
  }
  draw(u,stars){const g=u.model.group;const pose=u.air?tossPose(u.air,1.7):{y:0,roll:0,pitch:0},hill=sideOf(u)==='west';g.position.set(u.x,groundHeight(u.x,u.z)+pose.y,u.z);g.rotation.order='YXZ';g.rotation.set(pose.pitch-(hill?Math.atan(gradeAt(u.x,u.z,u.yaw)):0),u.yaw,pose.roll);u.model.wheels.forEach(w=>w.rotation.x+=u.speed*.045);

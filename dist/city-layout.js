@@ -33,7 +33,7 @@ export const roadworkAt=(i,j)=>i>0&&HOUSES[j]>=3&&j>0&&j<GRID_SIZE-2&&![17,18,19
 const bump=(d,reach)=>d<reach?Math.cos(d/reach*Math.PI/2)**2:0;
 /** How far from the centre line a lane runs at this point of its street. */
 export function laneAt(p,along=p.along){
- let lane=p.lane;const k=roadIndex(along);if(lane<6.6&&(p.axis==='z'?isCircle(p.road,k):isCircle(k,p.road)))lane+=(6.7-lane)*bump(Math.abs(along-ROAD_CENTERS[k]),15);
+ let lane=p.lane;const k=roadIndex(along);if(lane>0&&lane<6.6&&(p.axis==='z'?isCircle(p.road,k):isCircle(k,p.road)))lane+=(6.7-lane)*bump(Math.abs(along-ROAD_CENTERS[k]),15);
  if(p.axis==='z'&&p.sign<0&&lane>5.4&&lane<11){const j=blockIndex(along);if(roadworkAt(p.road,j))lane-=(lane-5.1)*Math.min(1,bump(Math.max(0,Math.abs(along-midOf(j))-7),11));}
  return lane;
 }

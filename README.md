@@ -60,6 +60,10 @@ WASD / arrows move · E or F get in / out, use a place · G garage while driving
 
 ## The city
 
+**Pavement life** (`crowd.js`): tea stalls, fruit and vegetable sellers, shoppers, bus queues, chatting neighbours, football, picnics, joggers, anglers, and people who wait for a gap and cross the road. What is going on depends on the neighbourhood, the hour and the rain. Children always get clear and cannot be hit. `details.js` adds washing, roof plants, AC boxes and tangled wires.
+
+**Police:** a single slip is forgiven; a second soon after brings one star. Patrols need time to arrive and give up sooner; roadblocks start at four stars.
+
 - Explore parks with benches and trees, bounded ponds, open football fields, Bengali storefronts and pedestrian overbridges. Stairs and bridge decks support walking; cars pass underneath.
 - Desktop population: 36 pedestrians, 18 rickshaws, 18 bicycles, 6 CNGs, 14 cars, 5 buses, 7 motorcycles, 3 legunas and an ambulance. Small/touch screens: 24, 12, 12, 4, 8, 3, 4, 2 and 1. Nearby animals and sellers come from small pools. At most 49 detailed blocks are streamed using pooled instanced meshes.
 
@@ -74,7 +78,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-114 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights and long-running traffic.
+125 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. Blood is slight and stylised, and can be switched off in settings. People get up again. There is no multiplayer.
 

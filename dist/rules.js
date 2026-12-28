@@ -26,19 +26,20 @@ export const PAINTS=['#f36b35','#c62f36','#263a63','#2f7f68','#e8c14c','#e9e6da'
 export const money=n=>'৳'+bn(Math.round(n).toLocaleString('en-IN'));
 
 // --- Wanted level -------------------------------------------------------------
-export const STAR_HEAT=[20,50,100,170,260];
-export const CRIMES={bump:7,person:26,bike:16,steal:12,stealPolice:45,punch:11,police:28,gun:24};
+/** One slip is forgiven: it takes a second offence soon after to bring the police. */
+export const STAR_HEAT=[40,85,145,220,300];
+export const CRIMES={bump:3,person:22,bike:12,steal:9,stealPolice:50,punch:6,police:24,gun:16};
 export class Wanted{
  constructor(){this.heat=0;this.hidden=0;}
  get stars(){let n=0;while(n<5&&this.heat>=STAR_HEAT[n])n++;return n;}
- get needed(){return 7+this.stars*3;}
+ get needed(){return 4+this.stars*2;}
  crime(kind){return this.add(CRIMES[kind]||0);}
- add(points){const before=this.stars;this.heat=Math.min(320,this.heat+points);this.hidden=0;return this.stars-before;}
+ add(points){const before=this.stars;this.heat=Math.min(360,this.heat+points);this.hidden=0;return this.stars-before;}
  raise(stars){this.heat=Math.max(this.heat,STAR_HEAT[clamp(stars,1,5)-1]);this.hidden=0;}
  clear(){this.heat=0;this.hidden=0;}
  /** Returns true when a star has just been lost. */
  update(dt,seen){
-  if(!this.stars){this.heat=Math.max(0,this.heat-dt*.6);this.hidden=0;return false;}
+  if(!this.stars){this.heat=Math.max(0,this.heat-dt*1.3);this.hidden=0;return false;}
   if(seen){this.hidden=0;return false;}
   this.hidden+=dt;if(this.hidden<this.needed)return false;
   const s=this.stars;this.heat=s>1?STAR_HEAT[s-2]:0;this.hidden=0;return true;
@@ -46,7 +47,7 @@ export class Wanted{
 }
 export const fineFor=(stars,cash)=>Math.min(cash,250*Math.max(1,stars));
 export const hospitalBill=cash=>Math.min(cash,400);
-export function crashDamage(speed,spec){return {vehicle:Math.max(0,speed-5)**1.35*.62*(spec.armor||1),player:Math.max(0,speed-9)*1.15*(spec.mass<300?2:1)};}
+export function crashDamage(speed,spec){return {vehicle:Math.max(0,speed-6.5)**1.3*.36*(spec.armor||1),player:Math.max(0,speed-9)*1.15*(spec.mass<300?2:1)};}
 export const repairCost=hp=>Math.ceil((100-clamp(hp,0,100))*6);
 
 // --- Traffic signals ----------------------------------------------------------
