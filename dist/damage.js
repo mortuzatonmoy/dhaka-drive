@@ -1,6 +1,6 @@
 // Bits that come off cars, dents left behind, and burst tyres.
 import * as THREE from './vendor/three.module.js';
-import {groundHeight} from './outlands.js?v=dhaka-8';
+import {groundHeight} from './outlands.js?v=dhaka-9';
 const cube=new THREE.BoxGeometry(1,1,1),dark=new THREE.MeshStandardMaterial({color:'#1a2224',roughness:.9});
 const BODY=new Set(['car','gt','storm','police','rab','ambulance','leguna','bus','cng']);
 /** Parts a vehicle can lose. x and z are fractions of its half width and half length. */

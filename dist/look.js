@@ -1,5 +1,6 @@
 // Looking around with the mouse. Pure rules: no DOM or Three.js.
-import {clamp} from './city-layout.js?v=dhaka-8';
+import {inBox} from './boxes.js?v=dhaka-9';
+import {clamp} from './city-layout.js?v=dhaka-9';
 const TURN=.0026,TILT=.0021,REST=1.6,LOW=-.05,HIGH=1.4;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class Look{
@@ -24,4 +25,4 @@ export function swing(p,c,a){const x=p.x-c.x,z=p.z-c.z,s=Math.sin(a),k=Math.cos(
 /** Raise or lower a camera around what it looks at. Returns how much higher the target should be to look upwards. */
 export function tiltCamera(cam,pivot,pitch){const x=cam.x-pivot.x,y=cam.y-pivot.y,z=cam.z-pivot.z,flat=Math.hypot(x,z)||.001,r=Math.hypot(flat,y),want=Math.atan2(y,flat)+pitch,a=clamp(want,LOW,HIGH),k=Math.cos(a)*r/flat;cam.x=pivot.x+x*k;cam.z=pivot.z+z*k;cam.y=pivot.y+Math.sin(a)*r;return want<LOW?(LOW-want)*r:0;}
 /** How far out a camera can go before a wall gets in the way, from .22 to 1. */
-export function clearView(cam,pivot,walls){for(let f=.22;f<1;f+=.06){const x=pivot.x+(cam.x-pivot.x)*f,z=pivot.z+(cam.z-pivot.z)*f;for(const o of walls)if(Math.abs(x-o.x)<o.hx+.45&&Math.abs(z-o.z)<o.hz+.45)return Math.max(.22,f-.08);}return 1;}
+export function clearView(cam,pivot,walls){for(let f=.22;f<1;f+=.06){const x=pivot.x+(cam.x-pivot.x)*f,z=pivot.z+(cam.z-pivot.z)*f;for(const o of walls)if(inBox(o,x,z,.45))return Math.max(.22,f-.08);}return 1;}

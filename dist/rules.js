@@ -1,8 +1,9 @@
 // Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
-import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-8';
-import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-8';
-import {readWeapons} from './weapons.js?v=dhaka-8';
-import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-8';
+import {ISH} from './map.js?v=dhaka-9';
+import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-9';
+import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-9';
+import {readWeapons} from './weapons.js?v=dhaka-9';
+import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-9';
 
 export const VEHICLES={
  gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:.8,price:18000,color:'#f36b35',sound:'sport',radio:true},
@@ -10,6 +11,8 @@ export const VEHICLES={
  car:{name:'সেডান',max:19,reverse:7,accel:9,brake:17,grip:.21,mass:1100,hx:.98,hz:1.85,armor:1,price:4000,color:'#d0bb8b',sound:'car',radio:true},
  cng:{name:'সিএনজি',max:13,reverse:5,accel:6.5,brake:13,grip:.25,mass:500,hx:.85,hz:1.3,probe:[-.5,.5],radius:.8,armor:1.5,price:2500,color:'#327963',sound:'cng',radio:true},
  rickshaw:{name:'রিকশা',max:7.5,reverse:2,accel:3.4,brake:8,grip:.3,mass:240,hx:.85,hz:1.45,probe:[-.6,.6],radius:.75,armor:1.8,price:900,color:'#43957c',sound:'bell'},
+ van:{name:'ভ্যানগাড়ি',max:6.5,reverse:1.8,accel:2.9,brake:7,grip:.3,mass:260,hx:.8,hz:1.7,probe:[-.8,0,.8],radius:.75,armor:1.6,price:700,color:'#a67c46',sound:'bell'},
+ auto:{name:'অটো',max:11.5,reverse:4,accel:5,brake:11,grip:.26,mass:420,hx:.82,hz:1.45,probe:[-.6,.6],radius:.8,armor:1.4,price:1800,color:'#2f8fbf',sound:'cng'},
  bike:{name:'সাইকেল',max:9,reverse:1.5,accel:4.5,brake:9,grip:.34,mass:90,hx:.4,hz:1.15,probe:[-.7,0,.7],radius:.42,armor:2,price:500,color:'#5d8e9b',sound:'bell'},
  moto:{name:'মোটরসাইকেল',max:25,reverse:2.5,accel:13.5,brake:17,grip:.29,mass:210,hx:.42,hz:1.1,probe:[-.7,0,.7],radius:.45,armor:1.7,price:6500,color:'#b5342f',sound:'sport'},
  leguna:{name:'লেগুনা',max:16,reverse:6,accel:7,brake:14,grip:.22,mass:1500,hx:.92,hz:2.15,armor:.9,price:7500,color:'#2d6f9e',sound:'cng',radio:true},
@@ -62,7 +65,7 @@ export function mustStop(plan,half,time){
  const gap=Math.abs(ROAD_CENTERS[next]-plan.along)-11.6-half;if(gap<0||gap>2.4)return false;
  return signalState(plan.axis,plan.axis==='z'?plan.road:next,plan.axis==='z'?next:plan.road,time)!=='green';
 }
-export function junctionAt(x,z){const ix=roadIndex(x),iz=roadIndex(z);return Math.abs(x-ROAD_CENTERS[ix])<11&&Math.abs(z-ROAD_CENTERS[iz])<11?{ix,iz}:null;}
+export function junctionAt(x,z){if(ISH)return null;const ix=roadIndex(x),iz=roadIndex(z);return Math.abs(x-ROAD_CENTERS[ix])<11&&Math.abs(z-ROAD_CENTERS[iz])<11?{ix,iz}:null;}
 
 // --- Clock, light and water ---------------------------------------------------
 export const DAY_MINUTES=1440,CLOCK_RATE=2;
@@ -73,10 +76,11 @@ export function rushHour(clock){const h=clock/60;return (h>=8&&h<10)||(h>=17&&h<
 export function clockText(clock){const h=Math.floor(clock/60)%24,m=Math.floor(clock%60/10)*10,part=h<4?'রাত':h<6?'ভোর':h<12?'সকাল':h<15?'দুপুর':h<18?'বিকাল':h<20?'সন্ধ্যা':'রাত';return part+' '+bn(h%12||12)+':'+bn(String(m).padStart(2,'0'));}
 /** Low-lying stretches of north-south road that fill with rainwater. */
 export const lowStreet=(i,j)=>(i*5+j*11)%6===0;
-export function floodAt(x,z){const ix=roadIndex(x),j=blockIndex(z),cz=midOf(j);return lowStreet(ix,j)&&Math.abs(x-ROAD_CENTERS[ix])<11&&Math.abs(z-cz)<12;}
+export function floodAt(x,z){if(ISH)return false;const ix=roadIndex(x),j=blockIndex(z),cz=midOf(j);return lowStreet(ix,j)&&Math.abs(x-ROAD_CENTERS[ix])<11&&Math.abs(z-cz)<12;}
 
 // --- Save data ----------------------------------------------------------------
-export const SAVE_KEY='dhaka-drive-save-v1';
+/** Each map keeps its own game. */
+export const SAVE_KEY='dhaka-drive-save-v1'+(ISH?'-ishwardi':'');
 export const newSave=()=>({money:1000,health:100,story:0,jobs:0,clock:480,visited:[],owned:[{kind:'gt',color:VEHICLES.gt.color,hp:100}],active:0,sound:true,speech:true,station:0,found:[],daily:null,records:newRecords(),settings:newSettings(),weapons:['fist'],weapon:'fist'});
 export function readSave(text){
  const base=newSave();let raw;try{raw=JSON.parse(text);}catch{return base;}

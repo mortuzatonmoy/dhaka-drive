@@ -1,10 +1,13 @@
 // The city railway: a line through one column of blocks, with gates at every street. Pure rules: no DOM or Three.js.
-import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,midOf,roadIndex} from './city-layout.js?v=dhaka-8';
+import {ISH} from './map.js?v=dhaka-9';
+import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,midOf,roadIndex} from './city-layout.js?v=dhaka-9';
+/** The other map's rules, loaded only when it is being played. */
+const I=ISH?await import('./ishwardi.js?v=dhaka-9'):null;
 export const RAIL_BLOCK=18,RAIL_X=midOf(RAIL_BLOCK),STATION_BLOCK=22,STATION_Z=midOf(STATION_BLOCK),TRAIN_HALF=31;
 const SPEED=19,END=150,STOP=11,FROM=WORLD_MIN-END,TO=WORLD_MAX+END,ARRIVE=(STATION_Z-FROM)/SPEED,RUN=ARRIVE+STOP+(TO-STATION_Z)/SPEED;
 export const RAIL_CYCLE=RUN+14;
 /** Two trains, half a timetable apart, always heading north and calling at the station. */
-export function railAt(time,n=0){const t=(((time+n*RAIL_CYCLE/2)%RAIL_CYCLE)+RAIL_CYCLE)%RAIL_CYCLE;const brake=60/SPEED;
+export function railAt(time,n=0){if(I)return I.railAt(time,n);const t=(((time+n*RAIL_CYCLE/2)%RAIL_CYCLE)+RAIL_CYCLE)%RAIL_CYCLE;const brake=60/SPEED;
  if(t>RUN)return {z:TO+500,speed:0,visible:false};
  if(t<ARRIVE-brake)return {z:FROM+t*SPEED*(STATION_Z-30-FROM)/((ARRIVE-brake)*SPEED),speed:SPEED,visible:true};
  if(t<ARRIVE){const u=(t-ARRIVE+brake)/brake;return {z:STATION_Z-30+30*u*(2-u),speed:SPEED*(1-u),visible:true};}
@@ -18,4 +21,4 @@ export const crossingNear=(x,z,reach=130)=>{const out=[];if(Math.abs(x-RAIL_X)>r
 /** Must a follower of an east–west lane wait for the train? half is half its length. */
 export function mustWait(plan,half,time){if(plan.axis!=='x')return false;const gap=(RAIL_X-plan.along)*plan.sign-7-half;return gap>-.5&&gap<3&&gateClosed(plan.road,time);}
 /** Distance the train sweeps, for hitting whatever stands on the line. */
-export const trainHits=(p,time,wide=1)=>[0,1].map(n=>railAt(time,n)).find(t=>t.visible&&Math.abs(p.x-RAIL_X)<1.6+wide&&Math.abs(p.z-t.z)<TRAIN_HALF+1)||null;
+export const trainHits=(p,time,wide=1)=>I?I.trainHits(p,time,wide):[0,1].map(n=>railAt(time,n)).find(t=>t.visible&&Math.abs(p.x-RAIL_X)<1.6+wide&&Math.abs(p.z-t.z)<TRAIN_HALF+1)||null;

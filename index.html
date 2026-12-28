@@ -2,14 +2,14 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#142b2e"><meta name="description" content="ঢাকার খোলা শহরে 3D অভিযান: যেকোনো গাড়ি চালাও, মিশন করো, পুলিশ এড়াও, বৃষ্টিভেজা রাতের রাস্তায় ঘোরো।">
-  <title>ঢাকা ড্রাইভ — গলির গল্প</title><link rel="stylesheet" href="./dist/style.css?v=dhaka-8">
+  <meta name="theme-color" content="#142b2e"><meta name="description" content="ঢাকা আর ঈশ্বরদীর খোলা রাস্তায় 3D অভিযান: যেকোনো গাড়ি চালাও, মিশন করো, পুলিশ এড়াও, বৃষ্টিভেজা রাতের রাস্তায় ঘোরো।">
+  <title>ঢাকা ড্রাইভ — গলির গল্প</title><link rel="stylesheet" href="./dist/style.css?v=dhaka-9">
 </head>
 <body>
   <main id="game" aria-label="ঢাকা ড্রাইভ 3D গেম">
     <div id="world"></div><div class="vignette"></div><div id="hurt"></div>
     <header class="topbar">
-      <div class="brand"><span class="brand-icon">ঢা</span><div><h1>ঢাকা ড্রাইভ<span>গলির গল্প</span></h1><p id="street-name">৪০×৪০ শহর · ৮০টি রাস্তা</p></div></div>
+      <div class="brand"><span class="brand-icon">ঢা</span><div><h1>ঢাকা ড্রাইভ<span id="town-name">গলির গল্প</span></h1><p id="street-name">৪০×৪০ শহর · ৮০টি রাস্তা</p></div></div>
       <nav aria-label="গেমের মেনু"><button id="phone" title="ফোন: মিশন ও কাজ (P)">ফোন<i id="phone-dot" class="hidden"></i></button><button id="camera" title="ক্যামেরা বদলাও (C)">ক্যামেরা</button><button id="pause" title="বিরতি (Esc)" aria-label="বিরতি">Ⅱ</button></nav>
     </header>
     <section class="journey" aria-label="তোমার অবস্থা ও মিশন">
@@ -32,17 +32,21 @@
     <div class="touch-controls" aria-label="টাচ ড্রাইভিং কন্ট্রোল"><div><button data-key="ArrowLeft" aria-label="বাঁয়ে ঘোরাও">◀</button><button data-key="ArrowRight" aria-label="ডানে ঘোরাও">▶</button></div><div><button data-key="ArrowDown" aria-label="পিছনে চালাও">পেছনে</button><button id="brake-label" data-key="Space" aria-label="হ্যান্ডব্রেক অথবা দৌড়">ব্রেক</button><button id="accelerate-label" data-key="ArrowUp" class="accelerate" aria-label="সামনে চালাও">চালাও</button></div></div>
     <button class="nitro-touch" data-key="ShiftLeft" type="button" aria-label="নাইট্রো">নাইট্রো</button>
     <button id="reset" class="reset" title="গাড়ি কাছের রাস্তায় আনো (R)">রাস্তায় ফেরাও</button>
-    <div class="overlay" id="loading" role="status"><section class="intro-card"><h2>শহর তৈরি হচ্ছে…</h2><p>একটু পরেই গাড়ি চালাতে পারবে।</p></section></div>
+    <div class="overlay choose hidden" id="choose"><section><h2>কোথায় চালাবে?</h2><div class="towns">
+      <button id="town-dhaka" type="button"><b>ঢাকা</b><span>বড় শহর, জ্যাম আর গলি</span><small>মিশন, রেস, মেট্রো, সমুদ্রসৈকত, পাহাড়</small></button>
+      <button id="town-ishwardi" type="button"><b>ঈশ্বরদী</b><span>আসল ম্যাপ থেকে বানানো</span><small>রেল জংশন, হার্ডিঞ্জ ব্রিজ, লালন শাহ সেতু, ইপিজেড, রূপপুর</small></button></div>
+      <p>দুই জায়গার খেলা আলাদা সেভ থাকে। পরে বিরতিতে গিয়ে বদলানো যাবে।</p><p class="credit">ঈশ্বরদীর ম্যাপ ডেটা © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> অবদানকারীরা</p></section></div>
+    <div class="overlay" id="loading" role="status"><section class="intro-card"><h2 id="loading-title">শহর তৈরি হচ্ছে…</h2><p>একটু পরেই গাড়ি চালাতে পারবে।</p></section></div>
     <div class="overlay hidden" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title"><section class="panel-card"><header><h2 id="panel-title"></h2><button id="panel-close" type="button" aria-label="বন্ধ করো">✕</button></header><div id="panel-body"></div></section></div>
     <div class="overlay hidden" id="bigmap" role="dialog" aria-modal="true" aria-label="বড় ম্যাপ"><canvas id="bigmap-canvas" aria-label="পুরো দুনিয়ার ম্যাপ: টেনে সরাও, চাপ দিয়ে গন্তব্য ঠিক করো"></canvas>
       <p id="bigmap-hint">টেনে সরাও · স্ক্রল বা দুই আঙুলে জুম · চাপ দিলেই হলুদ পথ</p>
       <div class="bigmap-zoom"><button id="bigmap-in" type="button" aria-label="কাছে আনো">+</button><button id="bigmap-out" type="button" aria-label="দূরে নাও">−</button><button id="bigmap-me" type="button" aria-label="আমি কোথায়">◎</button></div>
-      <div class="bigmap-bar"><button id="bigmap-clear" type="button" class="secondary hidden">পথ মোছো</button><button id="bigmap-close" type="button" class="primary">খেলায় ফেরো</button></div></div>
+      <small class="map-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small><div class="bigmap-bar"><button id="bigmap-clear" type="button" class="secondary hidden">পথ মোছো</button><button id="bigmap-close" type="button" class="primary">খেলায় ফেরো</button></div></div>
     <div class="overlay hidden" id="down-screen" role="alert"><section class="down-card"><h2 id="down-title"></h2><p id="down-text"></p></section></div>
-    <div class="overlay hidden" id="pause-screen"><section class="pause-card"><h2>খেলা থেমে আছে</h2><button id="resume" class="primary">আবার চালাও</button><div class="toggles"><button id="sound-toggle" class="secondary" aria-pressed="true">শব্দ চালু</button><button id="dialogue-toggle" class="secondary" aria-pressed="true">কথা চালু</button></div><div class="toggles"><button id="photo-open" class="secondary">ছবি তোলো</button><button id="settings-open" class="secondary">সেটিংস</button></div><div class="toggles touch-row"><button id="camera-touch" class="secondary">ক্যামেরা বদলাও</button><button id="reset-touch" class="secondary">রাস্তায় ফেরাও</button></div><p class="keys">মাউস নাড়াও: চারদিকে দেখো · Esc মাউস ছাড়া · E ওঠা-নামা · Shift নাইট্রো · Space ব্রেক / ড্রিফট / দৌড় · H হর্ন · X ঘুসি / অস্ত্র · 1–5 হাতিয়ার · P ফোন · V যেকোনো গাড়ি · T জোর করে নাও · O ছবি · Q শব্দ · C ক্যামেরা · M বড় ম্যাপ · R রাস্তায় ফেরাও</p><button id="restart" class="secondary danger">সব মুছে নতুন খেলা</button></section></div>
+    <div class="overlay hidden" id="pause-screen"><section class="pause-card"><h2>খেলা থেমে আছে</h2><button id="resume" class="primary">আবার চালাও</button><div class="toggles"><button id="sound-toggle" class="secondary" aria-pressed="true">শব্দ চালু</button><button id="dialogue-toggle" class="secondary" aria-pressed="true">কথা চালু</button></div><div class="toggles"><button id="photo-open" class="secondary">ছবি তোলো</button><button id="settings-open" class="secondary">সেটিংস</button></div><div class="toggles touch-row"><button id="camera-touch" class="secondary">ক্যামেরা বদলাও</button><button id="reset-touch" class="secondary">রাস্তায় ফেরাও</button></div><p class="keys">মাউস নাড়াও: চারদিকে দেখো · Esc মাউস ছাড়া · E ওঠা-নামা · Shift নাইট্রো · Space ব্রেক / ড্রিফট / দৌড় · H হর্ন · X ঘুসি / অস্ত্র · 1–5 হাতিয়ার · P ফোন · V যেকোনো গাড়ি · T জোর করে নাও · O ছবি · Q শব্দ · C ক্যামেরা · M বড় ম্যাপ · R রাস্তায় ফেরাও</p><button id="town-change" class="secondary">ঢাকা / ঈশ্বরদী বদলাও</button><button id="restart" class="secondary danger">সব মুছে নতুন খেলা</button></section></div>
     <div id="photo-flash" aria-hidden="true"></div>
     <div id="photo-bar" class="photo-bar hidden"><p>টেনে ঘোরাও · স্ক্রল বা দুই আঙুলে জুম<span> · WASD সরাও · Q / E নিচে-ওপরে</span></p><div><button id="photo-shot" type="button" class="primary">ছবি তোলো</button><button id="photo-close" type="button" class="secondary">ফিরে যাও</button></div></div>
     <div id="error" class="error hidden" role="alert"></div>
   </main>
-  <script type="module" src="./dist/game.js?v=dhaka-8"></script>
+  <script type="module" src="./dist/start.js?v=dhaka-9"></script>
 </body></html>

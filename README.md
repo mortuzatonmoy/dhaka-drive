@@ -40,6 +40,14 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 - **Damage and traffic:** doors, bumpers and bonnets come off, tyres burst. Traffic turns at junctions, changes lanes, honks and pulls over for sirens.
 - **Weapons:** stick, hockey stick, slingshot and, later in the story, a pistol. Bought on the phone. Six more missions use the new places.
 
+## Two towns
+
+The first screen asks where to drive: **ঢাকা** (the invented city with its missions) or **ঈশ্বরদী** (the real town, for roaming). Each keeps its own save, and the pause menu has a button to change. `?map=dhaka` or `?map=ishwardi` skips the question.
+
+Ishwardi is built at true scale (about 6 × 11 km) from an OpenStreetMap extract: its roads, buildings, railway yard, stations, water, airfield, walls and power lines, plus the Hardinge and Lalon Shah bridges. Building heights, colours, trees, crops, stalls and people are made up, because the map does not record them. Areas nobody has surveyed yet, such as much of the bazaar, are open ground. To rebuild the data: `python3 tools/build-ishwardi.py your-extract.osm`.
+
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database License. `dist/ish-data.js` is derived from it and carries the same licence.
+
 ## Controls
 
 M big map · 1–5 weapon · T roof or inside while riding · In the air: Space up, Shift down, E jump, then Space for the parachute
@@ -58,6 +66,8 @@ WASD / arrows move · E or F get in / out, use a place · G garage while driving
 
 `rules.js` (vehicles, wanted level, signals, clock, save data), `missions.js` (story, jobs, step engine) `physics.js`, `stunts.js` (nitro, drift, combo), `extras.js` (upgrades, keepsakes, daily challenge), `modes.js` (trials, survival, records, settings), `metro.js` (line and timetable), `districts.js` (neighbourhoods and their buildings), `landmarks.js`, `outlands.js` (land, heights and bounds outside the city), `railway.js`, `interiors.js`, `route.js` (map line, photo camera) and `gamepad.js` are free of rendering code. `police.js`, `city-world.js`, `sky.js`, `audio.js`, `sfx.js`, `rivals.js`, `scenery.js` (trains, boats, festivals), `streetlife.js` (animals, sellers), `outland-scene.js` (land outside the city, trains, rooms, parked cars) and `models.js` build the world; `game.js` connects everything. When changing any file in `dist/`, change the `?v=` tag everywhere too so browsers do not mix old and new files. Open with `?debug` to expose the live game as `dhaka` in the console.
 
+Ishwardi lives in `map.js` (which town), `start.js` (first screen), `ishwardi.js` (rules), `ish-data.js` (survey), `ish-tiles.js`, `ish-fixed.js`, `ish-city.js`, `ish-scene.js`, `ish-folk.js` and `ish-map.js`.
+
 ## The city
 
 - Explore parks with benches and trees, bounded ponds, open football fields, Bengali storefronts and pedestrian overbridges. Stairs and bridge decks support walking; cars pass underneath.
@@ -74,7 +84,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-114 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights and long-running traffic.
+130 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, long-running traffic and the Ishwardi map.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. Blood is slight and stylised, and can be switched off in settings. People get up again. There is no multiplayer.
 
