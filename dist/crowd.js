@@ -1,16 +1,16 @@
 // Life on Dhaka's pavements: tea-stall talk, hawkers, shoppers, bus queues, football, people crossing the road.
-import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-14';
+import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-15';
 import * as THREE from './vendor/three.module.js';
-import {HOUSES,ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,seededRandom,GRID_SIZE,blockIndex} from './city-layout.js?v=dhaka-14';
-import {alleyOf} from './landmarks.js?v=dhaka-14';
-import {zoneAt} from './districts.js?v=dhaka-14';
-import {sellerAt} from './streetlife.js?v=dhaka-14';
-import {sideOf} from './outlands.js?v=dhaka-14';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-14';
-import {thrown} from './crash.js?v=dhaka-14';
-import {gesture} from './gesture.js?v=dhaka-14';
-import {personModel,childModel,sit,stand,stride,sprawl,pace} from './human.js?v=dhaka-14';
-import {Batches,inView,isFar} from './batch.js?v=dhaka-14';
+import {HOUSES,ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,seededRandom,GRID_SIZE,blockIndex} from './city-layout.js?v=dhaka-15';
+import {alleyOf} from './landmarks.js?v=dhaka-15';
+import {zoneAt} from './districts.js?v=dhaka-15';
+import {sellerAt} from './streetlife.js?v=dhaka-15';
+import {sideOf} from './outlands.js?v=dhaka-15';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-15';
+import {thrown} from './crash.js?v=dhaka-15';
+import {gesture} from './gesture.js?v=dhaka-15';
+import {cloak,personModel,childModel,sit,stand,stride,sprawl,pace} from './human.js?v=dhaka-15';
+import {Batches,inView,isFar} from './batch.js?v=dhaka-15';
 const pick=(r,l)=>l[Math.floor(r()*l.length)],near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 /** Scenes by neighbourhood; a name listed twice is twice as common. */
 const MIX={old:['tea','tea','chat','fruit','veg','cobbler','paper','sweep'],market:['browse','browse','browse','browse','phone'],slum:['tea','veg','chat','chat','sweep','paper'],mid:['tea','fruit','chat','shop','paper','phone','sweep','cobbler'],posh:['chat','phone','phone','paper','sweep'],industry:['tea','tea','chat','fruit','phone']};
@@ -103,7 +103,7 @@ export class Crowd{
   this.lite=compact;this.blows=[];
   this.rng=rng;this.time=0;this.sounds=[];this.wait=0;this.scenes=[];this.cache=new Map();this.crossers=[];this.reach=compact?62:80;this.key='';
   const shirts=['#bd684f','#5d8e9b','#d0be81','#98749e','#579782','#e0dccb','#3f5f86','#a8503f','#c98aa0','#6f8f4a'],total=compact?34:92,kids=compact?6:14;
-  this.list=Array.from({length:total},(_,n)=>{const child=n>=total-kids,guard=n<2,m=child?childModel(shirts[n%10],n):guard?personModel('#8a7a4c',false,{look:n?3:0,outfit:'uniform',wrap:'cap',hair:n?'bald':'short',pants:'#6a5c38',build:1.05}):personModel(shirts[n%10]),held=new THREE.Mesh(cube,new THREE.MeshStandardMaterial());held.position.set(0,-.33,.06);held.userData.held=true;m.elbows[0].add(held);m.held=held;m.size=child?.68:m.group.scale.x;m.group.scale.setScalar(m.size);m.group.visible=false;m.group.rotation.order='YXZ';const a={wild:true,crowd:true,child,guard,kind:'person',is:'person',m,spec:{half:.3,hx:.3},hp:3,x:0,z:9e5,y:.22,yaw:0,speed:0,slot:null,crash:null,flee:0,phase:n*1.7,name:'এলাকার মানুষ'};a.pose=a;return a;});
+  this.list=Array.from({length:total},(_,n)=>{const child=n>=total-kids,guard=n<2,m=child?childModel(shirts[n%10],n):guard?personModel('#8a7a4c',false,{look:n?3:0,outfit:'uniform',wrap:'cap',hair:n?'bald':'short',pants:'#6a5c38',build:1.05}):n%2?cloak(personModel(shirts[n%10]),n):personModel(shirts[n%10]),held=new THREE.Mesh(cube,new THREE.MeshStandardMaterial());held.position.set(0,-.33,.06);held.userData.held=true;m.elbows[0].add(held);m.held=held;m.size=child?.68:m.group.scale.x;m.group.scale.setScalar(m.size);m.group.visible=false;m.group.rotation.order='YXZ';const a={wild:true,crowd:true,child,guard,kind:'person',is:'person',m,spec:{half:.3,hx:.3},hp:3,x:0,z:9e5,y:.22,yaw:0,speed:0,slot:null,crash:null,flee:0,phase:n*1.7,name:'এলাকার মানুষ'};a.pose=a;return a;});
   let glow=null;if(typeof document!=='undefined'){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');if(g?.createRadialGradient){const q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'#fff');q.addColorStop(.5,'#666');q.addColorStop(1,'#000');g.fillStyle=q;g.fillRect(0,0,64,64);}glow=new THREE.CanvasTexture(c);}
   this.torches=[0,1].map(()=>{const t=new THREE.Mesh(new THREE.PlaneGeometry(2,3.4),new THREE.MeshBasicMaterial({color:'#ffdc98',map:glow,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false}));t.rotation.x=-Math.PI/2;t.visible=false;scene.add(t);return t;});
   // Everyone is drawn together, one batch for each shape.
@@ -157,7 +157,7 @@ export class Crowd{
    if(a.chat){if(this.time>a.chat.until||near(a,p)>6){a.chat=null;if(a.slot&&!a.away)this.settle(a);}else if(this.time>=a.flee){this.converse(a,dt,p);continue;}}
    if(this.time<a.flee){this.run(a,dt,walls,a.child?4.6:3.8);continue;}
    if(!a.slot)continue;if(a.away){this.back(a,dt,walls);continue;}
-   this.act(a,dt,p,traffic,rain);
+   a.gossip=!a.child&&Boolean(GOSSIP[a.slot.s.kind])&&Math.sin(this.time*.45+a.phase*3)>.3;this.act(a,dt,p,traffic,rain);
   }
   this.draw();
  }
@@ -230,7 +230,7 @@ export class Crowd{
   if(near(a,b)<.75&&b.y<.8&&this.time>(b.next||0)){b.next=this.time+.55;const shoot=this.rng()<.35||Math.abs(b.z-(s.z-side*8.5))<6,mate=this.list.filter(o=>o!==a&&o.slot?.s===s&&o.slot.q.team===q.team&&o.slot.q.pose==='football'),aim=shoot||!mate.length?{x:s.x+(this.rng()-.5)*4.6,z:s.z-side*8.7}:pick(this.rng,mate),l=Math.hypot(aim.x-b.x,aim.z-b.z)||1,f=shoot?9.5:Math.min(9,3+l*.8);b.vx=(aim.x-b.x)/l*f+(this.rng()-.5)*1.4;b.vz=(aim.z-b.z)/l*f;b.vy=this.rng()<.35?3+this.rng()*2:.6;a.swing=this.time+.25;this.sounds.push('kick');}
   if(this.time<(a.swing||0)){m.legs[1].rotation.x=-1.1;m.knees[1].rotation.x=.1;}this.put(a);
  }
- draw(){this.torches.forEach((t,n)=>{const a=this.list[n],on=a.m.group.visible&&!a.crash&&Boolean(a.slot)&&(this.hour>18.5||this.hour<6);t.visible=on;if(on){t.position.set(a.x+Math.sin(a.yaw+Math.sin(this.time*.9)*.25)*3.1,a.y+.05,a.z+Math.cos(a.yaw+Math.sin(this.time*.9)*.25)*3.1);t.rotation.z=a.yaw;}});for(const a of this.list){a.seen=a.m.group.visible&&inView(a,this.eye,110);if(a.seen){a.m.group.scale.setScalar(a.m.size);a.m.group.updateMatrixWorld(true);}}this.batches.draw(a=>a.seen,a=>isFar(a,this.eye,this.lite?21:44));}
+ draw(){this.torches.forEach((t,n)=>{const a=this.list[n],on=a.m.group.visible&&!a.crash&&Boolean(a.slot)&&(this.hour>18.5||this.hour<6);t.visible=on;if(on){t.position.set(a.x+Math.sin(a.yaw+Math.sin(this.time*.9)*.25)*3.1,a.y+.05,a.z+Math.cos(a.yaw+Math.sin(this.time*.9)*.25)*3.1);t.rotation.z=a.yaw;}});for(const a of this.list){a.seen=a.m.group.visible&&inView(a,this.eye,110);if(a.seen){a.m.group.scale.setScalar(a.m.size);a.m.group.updateMatrixWorld(true);}}this.batches.draw(a=>a.seen,a=>isFar(a,this.eye,this.lite?21:44),this.time);}
  /** Children are never something a car can hit: they always get out of the way. */
  obstacles(){return this.list.filter(a=>a.m.group.visible&&!a.crash&&!a.child).map(a=>({x:a.x,z:a.z,hx:.28,hz:.28,kind:'person',actor:a,h:1.8,velocity:{x:Math.sin(a.yaw)*a.speed,z:Math.cos(a.yaw)*a.speed}}));}
  hurl(a,vx,vz,up,spin,fall){if(!a.away){stand(a.m);a.m.held.scale.setScalar(.0001);a.low=0;a.away=true;}a.crash={air:toss(up,spin),vx,vz,fall};}

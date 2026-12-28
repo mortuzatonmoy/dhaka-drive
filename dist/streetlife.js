@@ -1,9 +1,9 @@
 // Dogs, cows, crows and jhalmuri sellers. Animals always step aside or stand firm; none can be hurt.
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-14';
-import {zoneAt} from './districts.js?v=dhaka-14';
-import {pointBlocked} from './physics.js?v=dhaka-14';
-import {dogModel,cowModel,crowModel,jhalmuriModel} from './models.js?v=dhaka-14';
+import {ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-15';
+import {zoneAt} from './districts.js?v=dhaka-15';
+import {pointBlocked} from './physics.js?v=dhaka-15';
+import {dogModel,cowModel,crowModel,jhalmuriModel} from './models.js?v=dhaka-15';
 export const SNACK=20,SNACK_HEALTH=10;
 const SHARE={old:.62,market:.75,slum:.5,mid:.35,posh:.12,industry:.3};
 /** Where a block's jhalmuri seller stands, or null. Always the same corner of the same block. */

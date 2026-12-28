@@ -1,8 +1,9 @@
 // Day, night and rain.
 import * as THREE from './vendor/three.module.js';
-import {daylight,duskGlow} from './rules.js?v=dhaka-14';
-import {weather} from './surface.js?v=dhaka-14';
-const C=c=>new THREE.Color(c),DAY=C('#bcd6de'),NIGHT=C('#141f38'),DUSK=C('#ee8a52'),HIGH=C('#2f7fc8'),HIGH_NIGHT=C('#060a18'),HIGH_DUSK=C('#4d4599'),RAIN=C('#7f9092'),SUN=C('#ffdab1'),MOON=C('#8fa9dc'),LOW=C('#ff9c5a'),WHITE=C('#ffffff'),ROSE=C('#ffb08a');
+import {daylight,duskGlow} from './rules.js?v=dhaka-15';
+import {SEASONS,mistAt,goldAt} from './season.js?v=dhaka-15';
+import {weather} from './surface.js?v=dhaka-15';
+const C=c=>new THREE.Color(c),DAY=C('#bcd6de'),NIGHT=C('#141f38'),DUSK=C('#ee8a52'),HIGH=C('#2f7fc8'),HIGH_NIGHT=C('#060a18'),HIGH_DUSK=C('#4d4599'),RAIN=C('#7f9092'),SUN=C('#ffdab1'),MOON=C('#8fa9dc'),LOW=C('#ff9c5a'),WHITE=C('#ffffff'),ROSE=C('#ffb08a'),GOLD=C('#ffc26b'),MIST=C('#ffffff'),AIR=C('#e2f3f2'),WARM=C('#ffdcb4');
 const DOME=`varying vec3 vD;uniform vec3 uLow,uHigh,uCloud,uSun;uniform float uTime,uNight,uRain,uDusk,uRich;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -27,17 +28,17 @@ export class Sky{
  setRain(on,time=90){this.raining=on;this.next=time;}
  /** Returns true on the frame lightning strikes. */
  update(dt,clock,focus,lamps){
-  let thunder=false;this.next-=dt;if(this.next<=0){this.raining=!this.raining&&Math.random()<.5;this.next=70+Math.random()*80;}
+  let thunder=false;this.next-=dt;if(this.next<=0){this.raining=!this.raining&&Math.random()<(this.season?SEASONS[this.season].rain:.5);this.next=70+Math.random()*80;}
   this.rain+=Math.max(-dt*.25,Math.min(dt*.25,(this.raining?1:0)-this.rain));this.wet=Math.max(0,Math.min(1,this.wet+dt*(this.raining?.03:-.012)));
   if(this.rain>.8&&Math.random()<dt/22){this.flash=1;thunder=true;}this.flash=Math.max(0,this.flash-dt*2);
-  const day=daylight(clock),dusk=duskGlow(clock);this.night=1-day;
-  this.color.copy(NIGHT).lerp(DAY,day).lerp(DUSK,dusk*.55*(1-this.rain*.7)).lerp(RAIN,this.rain*.6*(.25+day*.75));if(this.flash>0)this.color.lerp(DAY,this.flash*.25);
-  this.scene.background.copy(this.color);this.scene.fog.color.copy(this.color);this.scene.fog.far=this.far*(1-this.rain*.42);this.scene.fog.near=60-this.rain*34;
+  const day=daylight(clock),dusk=duskGlow(clock),mist=this.season?mistAt(clock,this.season)*(1-this.rain*.6):0,gold=goldAt(clock)*(1-this.rain)*(1-mist*.6);this.mist=mist;this.night=1-day;
+  this.color.copy(NIGHT).lerp(DAY,day).lerp(DUSK,dusk*.55*(1-this.rain*.7)).lerp(RAIN,this.rain*.6*(.25+day*.75)).lerp(GOLD,gold*.24);if(mist)this.color.lerp(MIST.set(SEASONS[this.season].air).multiplyScalar(.12+day*.88).lerp(ROSE,dusk*.4),mist*.7);if(this.flash>0)this.color.lerp(DAY,this.flash*.25);
+  this.scene.background.copy(this.color);this.scene.fog.color.copy(this.color);this.scene.fog.far=this.far*(1-this.rain*.42)*(1-mist*.78);this.scene.fog.near=(60-this.rain*34)*(1-mist*.93);
   // The sun climbs from the airport side, crosses and sets behind the river.
-  const turn=(clock/60-6)/12*Math.PI,up=Math.max(.36,Math.sin(turn));if(day>.12)this.sunDir.set(Math.cos(turn)*.95,up,.34).normalize();else this.sunDir.set(-.5,.72,.3).normalize();
-  this.clock+=dt;const u=this.dome.material.uniforms;u.uTime.value=this.clock;u.uNight.value=this.night;u.uRain.value=this.rain;u.uDusk.value=dusk;u.uLow.value.copy(this.color);u.uHigh.value.copy(HIGH_NIGHT).lerp(HIGH,day).lerp(HIGH_DUSK,dusk*.6).lerp(this.color,this.rain*.85);u.uCloud.value.set('#1b2740').lerp(WHITE,day).lerp(ROSE,dusk*.62).lerp(RAIN,this.rain*.7*(.3+day*.7));const low=Math.max(.02,Math.sin(turn));u.uSun.value.set(Math.cos(turn),low,.34).normalize();
-  weather.uNight.value=this.night;weather.uWet.value=this.wet;weather.uSky.value.copy(this.color).lerp(u.uHigh.value,.35);
-  this.sun.intensity=(.5+day*2.7)*(1-this.rain*.55);this.sun.color.copy(MOON).lerp(SUN,day).lerp(LOW,dusk*.6);this.ambient.intensity=.72+day*1.38+this.flash*.5;
+  const turn=(clock/60-6)/12*Math.PI,up=Math.max(.2,Math.sin(turn));if(day>.12)this.sunDir.set(Math.cos(turn)*.95,up,.34).normalize();else this.sunDir.set(-.5,.72,.3).normalize();
+  this.clock+=dt;const u=this.dome.material.uniforms;u.uTime.value=this.clock;u.uNight.value=this.night;u.uRain.value=this.rain;u.uDusk.value=dusk;u.uLow.value.copy(this.color);u.uHigh.value.copy(HIGH_NIGHT).lerp(HIGH,day).lerp(HIGH_DUSK,dusk*.6).lerp(this.color,Math.min(1,this.rain*.85+mist*.85));u.uCloud.value.set('#1b2740').lerp(WHITE,day).lerp(ROSE,dusk*.62).lerp(RAIN,this.rain*.7*(.3+day*.7));const low=Math.max(.02,Math.sin(turn));u.uSun.value.set(Math.cos(turn),low,.34).normalize();
+  weather.uNight.value=this.night;weather.uWet.value=this.wet;weather.uSunDir.value.copy(day>.12?u.uSun.value:this.sunDir);weather.uSky.value.copy(this.color).lerp(u.uHigh.value,.35);
+  this.sun.intensity=(.5+day*2.7)*(1-this.rain*.55)*(1-mist*.55)*(1+gold*.2);this.sun.color.copy(MOON).lerp(SUN,day).lerp(GOLD,gold*.75).lerp(LOW,dusk*.6);this.ambient.color.copy(AIR).lerp(WARM,Math.min(1,gold*.5+dusk*.25));this.ambient.intensity=.72+day*1.38+gold*.25+mist*(.25+day*.8)+this.flash*.5;
   this.head.intensity=lamps?this.night*150:0;this.head.position.set(focus.x+Math.sin(focus.yaw)*2,1.5,focus.z+Math.cos(focus.yaw)*2);this.head.target.position.set(focus.x+Math.sin(focus.yaw)*18,.1,focus.z+Math.cos(focus.yaw)*18);
   this.lines.visible=this.rain>.02;if(this.lines.visible){this.lines.material.opacity=this.rain*.42;this.lines.position.set(focus.x,0,focus.z);const a=this.lines.geometry.attributes.position.array;this.drops.forEach((d,i)=>{d.y-=d.v*dt;if(d.y<0){d.y+=17;d.x=Math.random()*44-22;d.z=Math.random()*44-22;}a.set([d.x,d.y,d.z,d.x+.07,d.y+.62,d.z],i*6);});this.lines.geometry.attributes.position.needsUpdate=true;}
   return thunder;

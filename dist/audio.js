@@ -1,7 +1,11 @@
 // Engine and horn are recordings; everything else comes from sfx.js.
-import {Effects} from './sfx.js?v=dhaka-14';
+import {Effects} from './sfx.js?v=dhaka-15';
 const asset=name=>new URL('./audio/'+name,import.meta.url).href;
 export const STATIONS=[];
+/** Made engines laid over the recording, each with its own voice: firing note in Hz at rest, per gear and within a gear. */
+export const VOICES={bus:{idle:31,gear:3,rise:25,pull:5,span:3.6,tone:240,open:9,chop:.34,volume:.4},cng:{idle:58,gear:9,rise:52,pull:12,span:4.2,tone:820,open:42,chop:.7,beat:17,volume:.13},moto:{idle:52,gear:13,rise:96,pull:20,span:6,tone:620,open:58,chop:.55,volume:.17},car:{idle:40,gear:6,rise:44,pull:8,span:5,tone:380,open:16,chop:.16,volume:.1}};
+/** How much of the recording is left under them, and how it is pitched. */
+const MIX={bus:{rate:.5,level:.62},cng:{rate:1.42,level:.3},moto:{rate:1.36,level:.34},car:{rate:.9,level:.85}};
 export class GameAudio {
  constructor({contextFactory,fetcher=(...args)=>globalThis.fetch(...args),onStatus=()=>{}}={}){
   this.on=true;this.held=false;this.station=0;this.status='locked';this.buffers={};this.hornCount=0;this.isEngineActive=false;this.fetcher=fetcher;this.onStatus=onStatus;
@@ -32,12 +36,15 @@ export class GameAudio {
   this.hornCount++;source.onended=()=>{source.disconnect();gain.disconnect();if(this.hornSource===source)this.hornSource=null;};source.start();
  }
  horn(pressed,sound){const active=Boolean(pressed&&sound!=='bell');if(active&&!this.hornHeld){this.hornHeld=true;this.playHorn();}else if(!active)this.hornHeld=false;}
- update({speed=0,throttle=false,sound=null,paused=false,police=Infinity,rain=0,skid=0,nitro=false,train=0}={}){
+ update({speed=0,throttle=false,sound=null,paused=false,police=Infinity,rain=0,skid=0,nitro=false,train=0,near=null}={}){
   if(this.fx&&!this.held){const f=this.fx,go=paused?0:1,near=Number.isFinite(police)?Math.max(0,1-police/150):0,fast=Math.max(0,Math.abs(speed)-10)/22;
    f.level(f.siren,go*near*near*.17,.15);f.level(f.loops.rain,go*rain*.3,.3);f.level(f.loops.skid,go*skid*.34,.05);f.level(f.loops.nitro,go*(nitro?.42:0),.07);f.level(f.loops.wind,go*Math.max(Math.min(1,fast)*.13,train*.22),.2);}
+  if(this.fx?.motor&&!this.held){const f=this.fx,on=!paused&&this.on,v=Math.abs(speed),made=on&&sound?VOICES[sound]:null,span=made?.span||5,rev=v%span/span,gear=Math.floor(v/span);
+   if(made)f.run(f.motor,{hz:made.idle+gear*made.gear+rev*made.rise+(throttle?made.pull:0),tone:made.tone+v*made.open+(throttle?made.tone*.5:0),chop:made.chop,beat:made.beat?made.beat*(1+rev*.7+gear*.2):undefined},made.volume*(throttle?1:.62));else f.level(f.motor.g,0,.12);
+   f.run(f.busNear,{hz:46+(near?.bus||0)*20,tone:330,chop:.3},on?(near?.bus||0)*.2:0,.2);f.run(f.cngNear,{hz:92+(near?.cng||0)*36,tone:1150,chop:.62,beat:23},on?(near?.cng||0)*.075:0,.2);}
   if(!this.engine||this.held)return;const t=this.ctx.currentTime,motor=Boolean(sound&&sound!=='bell'&&!paused),v=Math.min(45,Math.abs(speed)),span=sound==='sport'?7:5,gear=Math.floor(v/span),rev=(v%span)/span;
-  const rate=Math.min(2.35,.65+gear*.12+rev*.62+(throttle?.13:0));this.engine.playbackRate.setTargetAtTime(rate,t,.1);
-  this.isEngineActive=motor&&this.on;this.engineGain.gain.setTargetAtTime(motor?(throttle?.52:.32):0,t,.09);
+  const rate=Math.min(2.35,.65+gear*.12+rev*.62+(throttle?.13:0));this.engine.playbackRate.setTargetAtTime(rate*(MIX[sound]?.rate||1),t,.1);
+  this.isEngineActive=motor&&this.on;this.engineGain.gain.setTargetAtTime(motor?(throttle?.52:.32)*(MIX[sound]?.level??1):0,t,.09);
  }
  play(name,...args){if(this.fx&&this.on&&!this.held&&this.ctx.state==='running')this.fx[name](...args);}
  tone(f,duration,volume,type){this.play('tone',f,duration,volume,type);}
@@ -53,6 +60,7 @@ export class GameAudio {
  bark(v){this.play('bark',v);} whistle(v){this.play('whistle',v);} shutter(v){this.play('shutter',v);}
  glass(v){this.play('glass',v);} knock(kind,v){this.play('knock',kind,v);}
  jump(){this.play('jump');} splash(v){this.play('splash',v);}
+ step(on,v){this.play('step',on,v);}
  door(){this.play('hiss_door');}
  distantHorn(){if(!this.fx||!this.on||this.held||!this.buffers.horn)return;const s=this.ctx.createBufferSource(),soft=this.fx.filter('lowpass',700,.5),g=this.ctx.createGain();s.buffer=this.buffers.horn;s.playbackRate.value=.8+Math.random()*.5;g.gain.value=.05+Math.random()*.05;s.connect(soft);soft.connect(g);g.connect(this.master);s.onended=()=>g.disconnect();s.start();}
  nextStation(){this.station=0;return null;}

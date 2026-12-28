@@ -1,9 +1,10 @@
 // Moving scenery and seasonal decoration: metro trains, boats, the river and festival dressing.
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,GAPS,midOf,WORLD_MIN,WORLD_MAX,CITY_SPAN} from './city-layout.js?v=dhaka-14';
-import {RIVER,BANK} from './outlands.js?v=dhaka-14';
-import {trainAt,DECK,METRO_ROAD} from './metro.js?v=dhaka-14';
-import {metroTrain,boatModel} from './models.js?v=dhaka-14';
+import {ROAD_CENTERS,GAPS,midOf,WORLD_MIN,WORLD_MAX,CITY_SPAN} from './city-layout.js?v=dhaka-15';
+import {RIVER,BANK} from './outlands.js?v=dhaka-15';
+import {trainAt,DECK,METRO_ROAD} from './metro.js?v=dhaka-15';
+import {watery} from './surface.js?v=dhaka-15';
+import {metroTrain,boatModel} from './models.js?v=dhaka-15';
 const pose=new THREE.Object3D(),mid=(WORLD_MIN+WORLD_MAX)/2,tint=new Map(),paint=c=>{if(!tint.has(c))tint.set(c,new THREE.Color(c));return tint.get(c);};
 const BRIGHT=['#e0433a','#f2b632','#2f9d72','#3678c2','#f3efe0','#d0568f'];
 export const dressed=(i,j)=>(i*3+j*5)%4<2;
@@ -32,7 +33,7 @@ export class Scenery{
   this.trains=[0,1].map(()=>{const g=metroTrain();g.position.y=DECK;scene.add(g);return g;});
   this.boats=Array.from({length:compact?5:9},(_,n)=>{const g=boatModel(['#8a4a32','#2f6f8f','#3f7a4e'][n%3]);g.visible=false;scene.add(g);return g;});
   this.riverBoats=Array.from({length:compact?3:5},(_,n)=>{const g=boatModel(['#3f7a4e','#8a4a32','#b98a35'][n%3]);g.scale.setScalar(1.7);scene.add(g);return g;});
-  const river=new THREE.Mesh(new THREE.PlaneGeometry(RIVER+1,CITY_SPAN+700),new THREE.MeshStandardMaterial({color:'#4b8f9c',roughness:.25,metalness:.1}));river.rotation.x=-Math.PI/2;river.position.set((WORLD_MIN+BANK)/2-.5,-.05,mid);scene.add(river);this.river=river;
+  const river=new THREE.Mesh(new THREE.PlaneGeometry(RIVER+1,CITY_SPAN+700),watery('#3f8593',.3));river.rotation.x=-Math.PI/2;river.position.set((WORLD_MIN+BANK)/2-.5,-.05,mid);scene.add(river);this.river=river;
   const bank=(geometry,count,material)=>{const m=new THREE.InstancedMesh(geometry,material,count);m.count=0;m.frustumCulled=false;scene.add(m);return m;},plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.85,side:THREE.DoubleSide});
   this.glow=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#ffc36b',emissiveIntensity:.25,roughness:.5,side:THREE.DoubleSide});
   this.banks={boxes:bank(new THREE.BoxGeometry(1,1,1),4200,plain),discs:bank(new THREE.CircleGeometry(.5,24),900,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:1,polygonOffset:true,polygonOffsetFactor:-2})),bulbs:bank(new THREE.SphereGeometry(.5,8,6),4200,this.glow),moons:bank(crescent(),260,this.glow)};

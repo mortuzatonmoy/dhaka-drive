@@ -3,6 +3,9 @@ export class Effects{
  constructor(ctx,out){
   this.ctx=ctx;this.out=out;const n=ctx.sampleRate*2,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;this.noise=b;
   this.loops={rain:this.hiss('lowpass',1500,.5),skid:this.hiss('bandpass',1150,5),nitro:this.hiss('bandpass',700,.8),wind:this.hiss('lowpass',420,.4),hum:this.hiss('lowpass',150,.6),murmur:this.hiss('bandpass',430,1.1),lap:this.hiss('lowpass',520,.7)};
+  // Engines beyond the recording: a firing note, its lower half, and a chop for the beat of a single cylinder.
+  const motor=()=>{const a=ctx.createOscillator(),b=ctx.createOscillator(),beat=ctx.createOscillator(),depth=ctx.createGain(),chopped=ctx.createGain(),soft=this.filter('lowpass',900,.8),g=ctx.createGain(),low=ctx.createGain();a.type='sawtooth';b.type='square';beat.type='square';low.gain.value=.5;depth.gain.value=.4;chopped.gain.value=.6;g.gain.value=0;a.connect(chopped);b.connect(low);low.connect(chopped);beat.connect(depth);depth.connect(chopped.gain);chopped.connect(soft);soft.connect(g);g.connect(out);for(const o of [a,b,beat])o.start();return {a,b,beat,depth,soft,g};};
+  this.motor=motor();this.busNear=motor();this.cngNear=motor();
   // Crickets: a high note chopped into chirps.
   const cr=ctx.createOscillator(),chop=ctx.createOscillator(),gate=ctx.createGain(),night=ctx.createGain();cr.type='sine';cr.frequency.value=4350;chop.type='square';chop.frequency.value=17;gate.gain.value=0;night.gain.value=0;chop.connect(gate.gain);cr.connect(gate);gate.connect(night);night.connect(out);cr.start();chop.start();this.crickets=night;
   // A two-tone siren: one oscillator swept by a slow square wave.
@@ -26,6 +29,10 @@ export class Effects{
  bell(){for(let k=0;k<3;k++){this.tone(2480,.3,.15,'sine',k*.12);this.tone(3720,.2,.07,'sine',k*.12);}}
  find(){[1047,1319,1568,2093].forEach((f,i)=>this.tone(f,.35,.12,'sine',i*.07));}
  bird(){const f=2600+Math.random()*1500,n=2+Math.floor(Math.random()*4);for(let k=0;k<n;k++)this.tone(f*(1+Math.random()*.15),.09,.035,'sine',k*.14,f*(.8+Math.random()*.5));}
+ /** Set one of the made engines: hz is the firing rate, tone its brightness, chop how uneven it beats. */
+ run(m,{hz,tone,chop,beat=hz/2},volume,time=.08){const t=this.ctx.currentTime;m.a.frequency.setTargetAtTime(hz,t,time);m.b.frequency.setTargetAtTime(hz/2,t,time);m.beat.frequency.setTargetAtTime(beat,t,time);m.soft.frequency.setTargetAtTime(tone,t,time);m.depth.gain.setTargetAtTime(chop,t,time);m.g.gain.setTargetAtTime(volume,t,time);}
+ /** One footfall on what is underfoot. */
+ step(on='road',v=.6){const k=.9+Math.random()*.2;if(on==='grass'){this.burst('highpass',2400*k,.5,.09,.09*v);this.burst('lowpass',320*k,.6,.06,.16*v);}else if(on==='sand'){this.burst('bandpass',1500*k,.5,.13,.1*v);}else if(on==='wood'){this.burst('bandpass',240*k,2.4,.09,.42*v);this.tone(120*k,.06,.09*v,'sine',0,80);}else if(on==='metal'){this.tone(410*k,.13,.04*v,'triangle');this.burst('bandpass',900*k,3,.06,.16*v);}else if(on==='wet'){this.burst('lowpass',1300*k,.7,.12,.24*v);this.burst('highpass',2900*k,.6,.08,.09*v,.02);}else if(on==='tile'){this.burst('bandpass',1050*k,1.6,.045,.22*v);this.burst('lowpass',210*k,.8,.05,.2*v);}else{this.burst('bandpass',760*k,1.1,.05,.2*v);this.burst('lowpass',190*k,.8,.05,.2*v);}}
  cluck(){for(let k=0;k<4;k++)this.tone(720+Math.random()*260,.07,.05,'sawtooth',k*.1+Math.random()*.03,480);}
  quack(){for(let k=0;k<2+Math.random()*2;k++){this.tone(410,.13,.05,'sawtooth',k*.2,300);this.burst('bandpass',1150,4,.1,.05,k*.2);}}
  caw(){for(let k=0;k<2;k++){this.burst('bandpass',1050,3,.2,.09,k*.34);this.tone(560,.2,.03,'sawtooth',k*.34,430);}}

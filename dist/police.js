@@ -1,9 +1,9 @@
 // Police cars chase along the street grid; an officer continues on foot when the player does.
-import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-14';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-14';
-import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-14';
-import {stride,stand} from './human.js?v=dhaka-14';
-import {vehicleModel,personModel,bake} from './models.js?v=dhaka-14';
+import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-15';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-15';
+import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-15';
+import {stride,stand} from './human.js?v=dhaka-15';
+import {vehicleModel,personModel,bake} from './models.js?v=dhaka-15';
 const onRoad=v=>{const i=roadIndex(v);return Math.abs(v-ROAD_CENTERS[i])<13?i:-1;};
 /** Where should a car at p steer next to reach t without cutting through a block? */
 /** Between the city and the land outside, everyone goes through the same two gates on the middle street. */
@@ -31,13 +31,17 @@ function streetPoint(p,t){
 }
 const turn=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;};
 export function stepPursuit(u,t,dt,max,obstacles=[],ram=false){
- const w=pursuitPoint(u,t),gap=Math.hypot(w.x-u.x,w.z-u.z),range=Math.hypot(t.x-u.x,t.z-u.z)-Math.max(0,(t.reach||0)-2.15),d=turn(u.yaw,Math.atan2(w.x-u.x,w.z-u.z));
+ const w=pursuitPoint(u,t);
+ // Keep to one side of a planted divider.
+ const strip=obstacles.find(o=>o.kind==='divider'&&Math.abs(u.x-o.x)<13&&Math.abs(u.z-o.z)<o.hz+11),way=strip&&(Math.sign(u.x-strip.x)||1);if(strip&&Math.abs(w.x-strip.x)<2.7&&Math.abs(w.z-u.z)>4)w.x=strip.x+way*2.7;
+ const gap=Math.hypot(w.x-u.x,w.z-u.z),range=Math.hypot(t.x-u.x,t.z-u.z)-Math.max(0,(t.reach||0)-2.15),d=turn(u.yaw,Math.atan2(w.x-u.x,w.z-u.z));
  u.yaw+=clamp(d,-3.1*dt,3.1*dt);let goal=Math.abs(d)>.5?6:max;if(!w.final&&gap<18)goal=Math.min(goal,10);
  if(w.final&&range<16&&!ram)goal=Math.min(goal,Math.max(Math.abs(t.speed||0),(range-4.6)*1.4));if((range<4.4||w.final&&gap<2.5)&&!ram)goal=0;
  u.speed+=clamp(goal-u.speed,-22*dt,11*dt);u.speed=Math.max(0,u.speed);
- const x=u.x+Math.sin(u.yaw)*u.speed*dt,z=u.z+Math.cos(u.yaw)*u.speed*dt;let moved=false;if(obstacles.some(o=>o.kind==='island'))obstacles=obstacles.filter(o=>o.kind!=='island');
+ const x=u.x+Math.sin(u.yaw)*u.speed*dt,z=u.z+Math.cos(u.yaw)*u.speed*dt;let moved=false;if(obstacles.some(o=>o.kind==='island'||o.kind==='divider'))obstacles=obstacles.filter(o=>o.kind!=='island'&&o.kind!=='divider');
  if(!pointBlocked(x,u.z,obstacles,1)){moved=moved||Math.abs(x-u.x)>.001;u.x=x;}if(!pointBlocked(u.x,z,obstacles,1)){moved=moved||Math.abs(z-u.z)>.001;u.z=z;}
  const round=sideOf(u)==='city'&&skirt(u.x,u.z,2);if(round){u.x=round.x;u.z=round.z;}
+ if(strip&&Math.abs(u.x-strip.x)<strip.hx+1.05&&Math.abs(u.z-strip.z)<strip.hz+1.05)u.x=strip.x+way*(strip.hx+1.05);
  u.stuck=moved||goal<1?0:(u.stuck||0)+dt;return range;
 }
 /** Top speed of the chase: quick from three stars, and RAB is quicker still. */

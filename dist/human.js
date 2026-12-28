@@ -18,9 +18,11 @@ function loft(rings,sides=8){
 /** An egg shape; `from` and `to` cut it between two heights, -1 to 1. */
 function egg(x,y,z,rx,ry,rz,c,sides=8,rows=6,from=-1,to=1){const rings=[];for(let r=0;r<=rows;r++){const h=from+(to-from)*r/rows,w=Math.max(.02,Math.sqrt(1-h*h));rings.push([y+h*ry,rx*w,rz*w,x,z,c]);}return loft(rings,sides);}
 function join(key,parts,drop=0){
- const pos=[],col=[],index=[];for(const p of parts){const base=pos.length/3;for(let i=0;i<p.pos.length;i++)pos.push(i%3===1?p.pos[i]-drop:p.pos[i]);col.push(...p.col);for(const i of p.index)index.push(i+base);}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(index);g.computeVertexNormals();g.userData.key='human-'+key;return g;
+ const pos=[],col=[],index=[],feat=[];for(const p of parts){const base=pos.length/3;for(let i=0;i<p.pos.length/3;i++)feat.push(p.feat||0);for(let i=0;i<p.pos.length;i++)pos.push(i%3===1?p.pos[i]-drop:p.pos[i]);col.push(...p.col);for(const i of p.index)index.push(i+base);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(index);g.computeVertexNormals();if(key.startsWith('head-')){g.setAttribute('feat',new THREE.Float32BufferAttribute(feat,1));g.userData.face=true;}g.userData.key='human-'+key;return g;
 }
+/** Marks a part so that a living face can move it: 1 eye, 2 lips, 3 brow. */
+const part=(p,feat)=>(p.feat=feat,p);
 const NECK=1.38,shape=(key,make,drop=0)=>{if(!shapes.has(key))shapes.set(key,join(key,make(),drop));return shapes.get(key);};
 const HAIR='#17110e',GREY='#8b857c',WHITE='#c9c5bc',DARK='#2a2320',FOLD='#d2d2d2',lit=(a,k)=>k%2?'#ffffff':FOLD;
 // --- Upper bodies. The first ring is the hem. ---
@@ -50,9 +52,9 @@ const skull=()=>[loft([[1.33,.06,.058,0,-.004],[1.43,.053,.055,0,.002]],10),
  // Nose, cheeks, brow.
  loft([[1.493,.012,.01,0,.108],[1.503,.02,.018,0,.114,'#f0d8cc'],[1.52,.017,.022,0,.114],[1.56,.0085,.013,0,.11]],7),
  ...[-1,1].flatMap(s=>[egg(s*.094,1.525,-.004,.013,.028,.02,'#ecd2c6',6,4),
-  egg(s*.036,1.553,.099,.0165,.0115,.012,'#ffffff',8,4),egg(s*.036,1.553,.1085,.0085,.0095,.005,'#0c0a09',6,3),loft([[1.561,.019,.008,s*.036,.107,'#7a5a4c'],[1.567,.017,.006,s*.036,.105,'#c9a894']],6)])];
-const brows=c=>[-1,1].map(s=>loft([[1.576,.021,.007,s*.037,.106,c],[1.586,.018,.007,s*.036,.104,c]],6));
-const lips=c=>[loft([[1.457,.022,.01,0,.096,c],[1.465,.029,.012,0,.099,c],[1.47,.029,.01,0,.1,'#6e3a32'],[1.477,.022,.01,0,.1,c]],8)];
+  part(egg(s*.036,1.553,.099,.0165,.0115,.012,'#ffffff',8,4),1),part(egg(s*.036,1.553,.1085,.0085,.0095,.005,'#0c0a09',6,3),1),loft([[1.561,.019,.008,s*.036,.107,'#7a5a4c'],[1.567,.017,.006,s*.036,.105,'#c9a894']],6)])];
+const brows=c=>[-1,1].map(s=>part(loft([[1.576,.021,.007,s*.037,.106,c],[1.586,.018,.007,s*.036,.104,c]],6),3));
+const lips=c=>[part(loft([[1.457,.022,.01,0,.096,c],[1.465,.029,.012,0,.099,c],[1.47,.029,.01,0,.1,'#6e3a32'],[1.477,.022,.01,0,.1,c]],8),2)];
 const crown=(h,top=0,wide=0)=>loft([[1.598,.099+wide,.1+wide,0,-.018,h],[1.63,.098+wide,.108+wide,0,-.008,h],[1.665+top*.4,.082+wide,.095+wide,0,-.004,h],[1.695+top*.8,.052+wide,.064+wide,0,-.002,h],[1.712+top,.016,.02,0,0,h]],14);
 const nape=(h,low=1.485,fat=0)=>loft([[low,.05,.02+fat,0,-.084,h],[1.51,.088,.04+fat,0,-.076,h],[1.57,.099,.052+fat,0,-.066,h],[1.63,.095,.058+fat,0,-.052,h]],12);
 const sideburns=(h,low)=>[-1,1].map(s=>loft([[low,.009,.018,s*.089,.012,h],[1.6,.014,.044,s*.089,.006,h]],6));
@@ -78,6 +80,13 @@ const veil=full=>shape('veil'+(full?1:0),()=>[loft([[1.25,.185,.15,0,.004,lit],[
  ...(full?[loft([[1.27,.12,.03,0,.142,lit],[1.38,.1,.05,0,.1,lit],[1.46,.092,.052,0,.076],[1.52,.092,.05,0,.076],[1.527,.05,.02,0,.08]],12)]:[loft([[1.375,.085,.06,0,.048,FOLD],[1.402,.066,.05,0,.05],[1.418,.04,.03,0,.052]],12)])],NECK);
 /** A gamcha wound round the head, for people who work in the sun. */
 const gamcha=()=>shape('gamcha',()=>[loft([[1.6,.108,.12,0,-.002,(a,k)=>k%3?'#ffffff':'#b8b8b8'],[1.63,.118,.13,0,-.002,(a,k)=>k%3===1?'#b8b8b8':'#ffffff'],[1.665,.112,.122,0,-.002,(a,k)=>k%3?'#ffffff':'#b8b8b8'],[1.69,.07,.08,0,-.004,FOLD]],14)],NECK);
+/** A winter shawl round the shoulders, with one end thrown back. */
+const shawl=()=>shape('shawl',()=>[loft([[.9,.205,.165,0,.02,(a,k)=>k%3?'#d8d2c6':'#b9b2a4'],[.96,.222,.176,0,.018,(a,k)=>k%3?'#f4efe4':'#ffffff'],[1.06,.258,.184,0,.012,lit],[1.18,.278,.172,0,.006,lit],[1.27,.264,.146],[1.33,.19,.116,0,.002,FOLD],[1.392,.09,.088,0,.006]],16),loft([[.74,.075,.014,-.1,-.185,'#b9b2a4'],[.8,.078,.018,-.1,-.186],[1.1,.085,.02,-.1,-.19,FOLD],[1.3,.075,.03,-.1,-.14],[1.36,.05,.03,-.09,-.09]],8)]);
+const SHAWLS=['#8a4a3a','#5a6472','#7a6a4a','#3f5f4f','#9a8a72','#6a3f5a','#b9a684','#39465a'];
+/** What the weather makes people put on. */
+export const wearing={shawl:false};
+/** Give someone a shawl for the winter; it is only drawn in the season. */
+export function cloak(m,n=0){if(m.cloak||m.tones?.long&&m.outfit!=='lungi')return m;const s=new THREE.Mesh(shawl(),tint(SHAWLS[n%8]));s.castShadow=s.receiveShadow=true;s.userData.cloak=true;s.scale.set(m.build,1,Math.max(1,m.build*1.04));m.body.add(s);m.cloak=s;return m;}
 const cap=()=>shape('cap',()=>[loft([[1.615,.1,.114,0,-.002,'#d0d0d0'],[1.64,.1,.114,0,-.002],[1.69,.086,.098,0,-.004],[1.718,.05,.056,0,-.004],[1.725,.01,.01]],14),loft([[1.614,.07,.062,0,.13,'#c0c0c0'],[1.626,.068,.06,0,.126]],12)],NECK);
 // --- Limbs ---
 const sleeve=kind=>shape('sleeve'+kind,()=>kind==='wide'?[loft([[-.315,.066,.07,0,0,FOLD],[-.2,.063,.067],[-.06,.062,.066],[.005,.055,.06],[.03,.041,.047],[.046,.02,.024]],10)]:[loft([[-.31,.041,.045],[-.215,.044,.048],[-.205,.055,.06,0,0,FOLD],[-.13,.054,.058],[-.04,.058,.062],[.005,.053,.058],[.03,.04,.046],[.046,.02,.024]],10)]);
@@ -143,16 +152,20 @@ export function sit(m){m.legs.forEach((l,i)=>{l.rotation.x=-1.32;l.rotation.z=m.
 export const pace=(v,size=1)=>{v=Math.abs(v)/Math.sqrt(size);return v*4.4/(1+Math.max(0,v-1.35)*.36);};
 /** One moment of walking (size about .45) or running (about .8). */
 export function stride(m,phase,size){
- const g=m.gait,run=size>.6,z=size*(g?.step??1),sway=g?.sway??1,swing=(g?.arm??1)*size;
+ // The change from walking to running is gradual, and so is any change of stride.
+ const from=m.pacing;m.pacing=size=from===undefined||Math.abs(from-size)>.6?size:from+(size-from)*.16;
+ const g=m.gait,run=Math.max(0,Math.min(1,(size-.5)/.22)),mix=(a,b)=>a+(b-a)*run,z=size*(g?.step??1),sway=g?.sway??1,swing=(g?.arm??1)*size;
  for(let i=0;i<2;i++){const p=phase+i*Math.PI,s=Math.sin(p),push=Math.max(0,Math.cos(p+.4));
-  m.legs[i].rotation.x=-z*(s*(run?.74:.95)+(run?.26:.06)+push*.14);m.legs[i].rotation.z=0;
+  m.legs[i].rotation.x=-z*(s*mix(.95,.74)+mix(.06,.26)+push*.14);m.legs[i].rotation.z=0;
   // The knee folds as the foot swings through, is almost straight when the heel lands, then gives a little.
-  m.knees[i].rotation.x=z*(.1+push*Math.sqrt(push)*(run?1.9:1.35)+Math.max(0,Math.cos(p-2.1))*.2);
-  m.arms[i].rotation.x=swing*(s*.78+(run?.1:0));m.elbows[i].rotation.x=-.16-size*(run?1.75:.3)-Math.max(0,-s)*swing*.45;}
+  m.knees[i].rotation.x=z*(.1+push*Math.sqrt(push)*mix(1.35,1.9)+Math.max(0,Math.cos(p-2.1))*.2);
+  m.arms[i].rotation.x=swing*(s*.78+mix(0,.1));m.elbows[i].rotation.x=-.16-size*mix(.3,1.75)-Math.max(0,-s)*swing*.45;}
  const s=Math.sin(phase),c=Math.cos(phase);
- m.body.position.y=-.7*(1-Math.cos(z*s*.95))+(run?Math.abs(c)*.05:0);m.body.position.x=c*.014*sway;
- m.body.rotation.x=(run?.17:.025)+(g?.lean??0);m.body.rotation.y=s*size*.15;m.body.rotation.z=-c*size*.045*sway;
+ m.body.position.y=-.7*(1-Math.cos(z*s*.95))+run*Math.abs(c)*.05;m.body.position.x=c*.014*sway;
+ m.body.rotation.x=mix(.025,.17)+(g?.lean??0);m.body.rotation.y=s*size*.15;m.body.rotation.z=-c*size*.045*sway;
 }
+/** Come to a halt from a stride: call every frame while standing. */
+export function halt(m,dt=1/60){if(!(m.pacing>.02)){stand(m);m.pacing=0;return;}const k=Math.exp(-9*dt);m.pacing*=k;for(const p of [...m.legs,...m.knees,...m.arms])p.rotation.x*=k;m.elbows.forEach(e=>e.rotation.x+=(-.14-e.rotation.x)*(1-k));m.body.position.multiplyScalar(k);const b=m.body.rotation;b.set((m.gait?.lean??0)+(b.x-(m.gait?.lean??0))*k,b.y*k,b.z*k);}
 export function stand(m){for(const p of [...m.legs,...m.knees,...m.arms])p.rotation.x=0;for(const l of m.legs)l.rotation.z=0;m.elbows.forEach(e=>e.rotation.x=-.14);m.body.position.set(0,0,0);m.body.rotation.set(m.gait?.lean??0,0,0);}
 /** Limbs flung about while tumbling; k runs from 0 to 1. */
 export function sprawl(m,k,side=1){m.legs.forEach((l,i)=>l.rotation.x=(i?-.75:.35)*k);m.knees.forEach((l,i)=>l.rotation.x=(i?1.1:.3)*k);m.arms.forEach((a,i)=>a.rotation.x=(i?-1.9:.8)*k);m.elbows.forEach((a,i)=>a.rotation.x=(i?-.5:-1.1)*k);m.body.rotation.y=side*.3*k;}

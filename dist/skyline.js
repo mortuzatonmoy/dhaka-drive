@@ -1,9 +1,9 @@
 // The rest of the city, seen from afar: plain blocks with windows that light up at night, and tree crowns.
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,GRID_SIZE,midOf,blockIndex} from './city-layout.js?v=dhaka-14';
-import {makeBlock} from './city-world.js?v=dhaka-14';
-import {crownOf} from './trees.js?v=dhaka-14';
-import {painted} from './surface.js?v=dhaka-14';
+import {ROAD_CENTERS,GRID_SIZE,midOf,blockIndex} from './city-layout.js?v=dhaka-15';
+import {makeBlock} from './city-world.js?v=dhaka-15';
+import {crownOf} from './trees.js?v=dhaka-15';
+import {painted} from './surface.js?v=dhaka-15';
 /** Only what shows from a distance: big bodies and crowns of trees. */
 export function outline(block){return {bodies:block.cubes.concat(block.glows).filter(c=>c.h>2.4&&Math.max(c.w,c.d)>3&&Math.min(c.w,c.d)>2&&!c.rx).concat(block.cylinders.filter(c=>c.w>.6&&c.h>6).map(c=>({...c,w:c.w*1.7,d:c.d*1.7}))),crowns:block.leaves.filter(l=>l.w>1.3).concat(block.trees.map(crownOf))};}
 const pose=new THREE.Object3D(),tone=new THREE.Color();
@@ -13,7 +13,7 @@ export class Skyline{
   this.bodies=bank(new THREE.BoxGeometry(1,1,1),far,compact?3200:7500);this.crowns=bank(new THREE.IcosahedronGeometry(1,0),leaf,compact?1200:3000);
  }
  /** Work out the outlines that are still missing, a few at a time so that no frame waits. */
- think(n){let done=0;while(this.pending.length&&done<n){const {i,j,k}=this.pending.shift();if(this.cache.has(k))continue;this.cache.set(k,outline(makeBlock(i,j)));done++;}if(done)this.stale=true;return done;}
+ think(n){let done=0;while(this.pending.length&&done<n){const {i,j,k}=this.pending.shift();if(this.cache.has(k))continue;this.cache.set(k,outline(makeBlock(i,j,true)));done++;}if(done)this.stale=true;return done;}
  update(dt,p,near,reach,budget=1){
   const ci=blockIndex(p.x),cj=blockIndex(p.z),key=ci+':'+cj+':'+near.size+':'+Math.round(reach/60);this.wait-=dt;
   if(key!==this.key){this.key=key;this.stale=true;this.seen=[];for(let i=0;i<GRID_SIZE-1;i++){const dx=Math.max(ROAD_CENTERS[i]-p.x,p.x-ROAD_CENTERS[i+1],0);if(dx>reach)continue;for(let j=0;j<GRID_SIZE-1;j++){const dz=Math.max(ROAD_CENTERS[j]-p.z,p.z-ROAD_CENTERS[j+1],0);if(dz<reach&&Math.hypot(dx,dz)<reach)this.seen.push({i,j,k:i+':'+j,d:Math.hypot(midOf(i)-p.x,midOf(j)-p.z)});}}

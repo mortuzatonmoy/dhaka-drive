@@ -1,12 +1,14 @@
 // The village across the river: mud houses under thatch, standing rice, trees, hens and ducks, and the weekly market.
 import * as THREE from './vendor/three.module.js';
-import {Rough,TOP,OWN} from './low.js?v=dhaka-14';
-import {BlockBank,treeBanks,pieceBanks,inFront,moved} from './blocks.js?v=dhaka-14';
-import {plant} from './trees.js?v=dhaka-14';
-import {solidPiece,washing} from './facade.js?v=dhaka-14';
-import {treeMaterial} from './trees.js?v=dhaka-14';
-import {LAND,groundHeight} from './outlands.js?v=dhaka-14';
-import {seededRandom,clamp} from './city-layout.js?v=dhaka-14';
+import {Rough,TOP,OWN} from './low.js?v=dhaka-15';
+import {BlockBank,treeBanks,pieceBanks,inFront,moved} from './blocks.js?v=dhaka-15';
+import {plant} from './trees.js?v=dhaka-15';
+import {solidPiece,washing} from './facade.js?v=dhaka-15';
+import {treeMaterial} from './trees.js?v=dhaka-15';
+import {pondPlants} from './streetscape.js?v=dhaka-15';
+import {pointBlocked} from './physics.js?v=dhaka-15';
+import {WEST,BANK,OUTROADS,landObstacles,LAND,groundHeight} from './outlands.js?v=dhaka-15';
+import {seededRandom,clamp} from './city-layout.js?v=dhaka-15';
 const MUD='#a97c56',MUD2='#8a6243',STRAW='#ffffff',BAMBOO='#a98a52',CELL=60;
 const both=(k,a,b,c,d,col,role=OWN)=>{k.quad(a,b,c,d,col,role);k.quad(d,c,b,a,col,role);};
 /** A thatched roof: a curved ridge, sagging sides and a ragged edge. */
@@ -52,11 +54,16 @@ export const CROPS={rice:['paddy',['#6fb04a','#7cbc52','#63a344']],gold:['grain'
 /** Everything that stands in the village, sorted into squares of sixty metres. */
 export function villageCells(){
  const cells=new Map(),cell=(x,z)=>{const i=Math.floor(x/CELL),j=Math.floor(z/CELL),key=i+':'+j;if(!cells.has(key))cells.set(key,{cx:(i+.5)*CELL,cz:(j+.5)*CELL,trees:[],pieces:[],things:[]});return cells.get(key);},add=(kind,x,z,o={})=>cell(x,z).things.push({kind,x,y:0,z,w:1,h:1,d:1,ry:0,c:'#ffffff',...o});
- LAND.trees.forEach((t,n)=>{const hill=t.z>215,kind=t.palm?'palm':hill?(n%4?'mango':'banyan'):n%9===0?'krishna':n%7===0?'banana':n%23===1?'banyan':'mango';cell(t.x,t.z).trees.push(plant(kind,t.x,t.z,kind==='banyan'?.62*t.s:kind==='palm'?t.s*.92:t.s,groundHeight(t.x,t.z)));});
+ LAND.trees.forEach((t,n)=>{const hill=t.z>215,kind=t.palm?'palm':hill?(n%4?'mango':'banyan'):n%9===0?'krishna':n%7===0?'banana':n%23===1?'banyan':n%6===2?'kadam':'mango';cell(t.x,t.z).trees.push(plant(kind,t.x,t.z,kind==='banyan'?.62*t.s:kind==='palm'?t.s*.92:t.s,groundHeight(t.x,t.z)));});
  LAND.houses.forEach((h,n)=>{const s=Math.sin(h.yaw),c=Math.cos(h.yaw),at=(lx,lz)=>[h.x+lx*c+lz*s,h.z-lx*s+lz*c],mud=n%5<3;add(mud?'mud':'tin',h.x,h.z,{w:h.w/8,d:h.d/5,ry:h.yaw,c:mud?['#d9b566','#c9a458','#b99a5e'][h.tint%3]:['#7fa3b3','#9c7a5e','#8fae8f','#b8784f','#c9c2ae'][h.tint]});
   const [x,z]=at(h.tint%2?3.4:-3.4,-6.4);add('stack',x,z,{ry:n,c:'#d8b45c'});const [bx,bz]=at(h.tint%2?-4.6:4.6,-4.6);cell(bx,bz).trees.push(plant('banana',bx,bz,1.15,0));
   if(n%2){const e=h.tint%2?-1:1,L=[at(e*5.6,-2),at(e*5.6,2)],P=cell(h.x,h.z).pieces;for(const [px,pz]of L)add('post',px,pz);washing((kind,w,hh,d,lx,y,lz,col)=>{const [px,pz]=at(e*5.6,lx);P.push({kind,w,h:hh,d,x:px,y,z:pz,ry:h.yaw+Math.PI/2,c:col});},-1.9,1.9,1.85,0,n*7,6);}});
  const r=seededRandom(64);LAND.fields.forEach(f=>{const crop=CROPS[f.kind];if(!crop)return;const [kind,tones]=crop,nx=11,nz=9;for(let a=0;a<nx;a++)for(let b=0;b<nz;b++)add(kind,f.x+((a+.5)/nx-.5)*(f.w-1),f.z+((b+.5)/nz-.5)*(f.d-1),{ry:Math.floor(r()*4)*Math.PI/2,h:.85+r()*.35,w:1.1,d:1.05,c:tones[Math.floor(r()*tones.length)]});});
+ // Grass, wild flowers and bushes on open ground, reeds and lilies on the ponds, and a trodden path from every door to the road.
+ const g=seededRandom(3131),free=(x,z,p)=>!pointBlocked(x,z,landObstacles(x,z),p)&&!LAND.fields.some(f=>Math.abs(f.x-x)<f.w/2+.5&&Math.abs(f.z-z)<f.d/2+.5)&&(Math.abs(x-LAND.haat.x)>14.5||Math.abs(z-LAND.haat.z)>10),grow=(kind,x,z,o)=>cell(x,z).pieces.push({kind,w:1,h:1,d:1,ry:g()*6.3,c:'#ffffff',x,y:groundHeight(x,z)-.01,z,...o});
+ for(let n=0;n<9000;n++){const x=WEST.x0+8+g()*(BANK-WEST.x0-16),z=WEST.z0+8+g()*(WEST.z1-WEST.z0-16),k=g();if(!free(x,z,.5)||OUTROADS.some(r=>Math.abs(z-r.line[0].z)<900&&r.line.some(p=>Math.abs(p.x-x)<r.width/2+.6&&Math.abs(p.z-z)<r.width/2+3)))continue;const s=k<.8?1+g()*.8:.8+g()*.5;grow(k<.8?'grass':k<.93?'wildflower':'bush',x,z,{w:s,h:s*.95,d:s,c:k<.8?['#7fa84f','#8fb35a','#6f9a4c'][n%3]:k<.93?['#f2c63d','#ffffff','#d0568f','#8a6fd0'][n%4]:'#5f8a45'});}
+ for(const f of LAND.fields)if(f.kind==='pond')pondPlants(f,g,(kind,x,z,o)=>grow(kind,x,z,{...o,y:.12}));
+ for(const h of LAND.houses){let best=null;for(const r of OUTROADS.slice(0,4))for(const p of r.line){const d=Math.hypot(p.x-h.x,p.z-h.z);if(!best||d<best.d)best={d,p,r};}if(!best||best.d>30)continue;const s=Math.sin(h.yaw),c=Math.cos(h.yaw),a={x:h.x+s*(h.d/2+1),z:h.z+c*(h.d/2+1)},dx=best.p.x-a.x,dz=best.p.z-a.z,l=Math.hypot(dx,dz)-best.r.width/2;for(let q=0;q<l;q+=1.1){const u=q/Math.hypot(dx,dz),w=Math.sin(q*.7+h.x)*.25;grow('blot',a.x+dx*u+w,a.z+dz*u-w,{y:.045,w:1.9+Math.sin(q)*.3,d:2.1,c:'#b39468'});}}
  for(const s of LAND.haat.stalls){add('stall',s.x,s.z,{ry:s.yaw,c:s.c,kind:s.open?'mat':'stall'});add(s.goods,s.x,s.z,{ry:s.yaw});}
  return cells;
 }
@@ -64,7 +71,7 @@ SHAPES.post=k=>{k.rod([0,0,0],[0,1.95,0],.05,BAMBOO,OWN,5);};SHAPES.mat=k=>{k.bo
 /** The village's own drawing: whatever is near and ahead. */
 export class Village{
  constructor(group,compact=false){
-  this.cells=villageCells();const pick=kind=>b=>b.things.filter(t=>t.kind===kind),near=compact?62:105;this.banks=[...treeBanks(group,compact?58:105,520,!compact),...pieceBanks(group,compact?70:120,260,false)];
+  this.cells=villageCells();const pick=kind=>b=>b.things.filter(t=>t.kind===kind),near=compact?62:105;this.banks=[...treeBanks(group,compact?58:105,520,!compact),...pieceBanks(group,compact?70:120,9000,false)];
   for(const kind of Object.keys(SHAPES)){let n=0;for(const b of this.cells.values())n+=b.things.filter(t=>t.kind===kind).length;if(n)this.banks.push(new BlockBank(group,villageShape(kind),GROWN.has(kind)?treeMaterial:solidPiece,n,pick(kind),{near:GROWN.has(kind)?near:kind==='mud'||kind==='tin'||kind==='stack'?340:190,shadow:!GROWN.has(kind)}));}
   this.birds=new Poultry(group,compact);
  }

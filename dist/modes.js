@@ -1,5 +1,5 @@
 // Time trials, police survival, the record board and challenge links. Pure rules: no DOM or Three.js.
-import {ROAD_CENTERS,bn,clamp} from './city-layout.js?v=dhaka-14';
+import {ROAD_CENTERS,bn,clamp} from './city-layout.js?v=dhaka-15';
 const at=(a,b)=>({x:ROAD_CENTERS[20+a],z:ROAD_CENTERS[20+b]});
 const circuit=(id,name,hint,start,points)=>{let length=0,p=start;for(const q of points){length+=Math.abs(q.x-p.x)+Math.abs(q.z-p.z);p=q;}const gold=Math.round(length/19+points.length*1.2);return {id,name,hint,start,points,length,medals:[gold,Math.round(gold*1.25),Math.round(gold*1.7)]};};
 export const CIRCUITS=[
@@ -41,10 +41,11 @@ export function readChallenge(hash){
 }
 export const beats=(challenge,id,time)=>Boolean(challenge)&&challenge.id===id&&(id==='survival'?time>challenge.time:time<challenge.time);
 // --- Settings and festivals ---------------------------------------------------
+import {SEASON_CHOICES} from './season.js?v=dhaka-15';
 export const QUALITY={auto:'নিজে ঠিক করবে',high:'বেশি',medium:'মাঝারি',low:'কম'};
 export const FESTIVALS={auto:'তারিখ দেখে',boishakh:'পহেলা বৈশাখ',eid:'ঈদ',none:'সাজ নেই'};
-export const newSettings=()=>({quality:'auto',festival:'auto',fps:false,blood:true});
-export function readSettings(raw){const out=newSettings();if(Object.hasOwn(QUALITY,raw?.quality??''))out.quality=raw.quality;if(Object.hasOwn(FESTIVALS,raw?.festival??''))out.festival=raw.festival;out.fps=raw?.fps===true;out.blood=raw?.blood!==false;return out;}
+export const newSettings=()=>({quality:'auto',festival:'auto',season:'auto',fps:false,blood:true});
+export function readSettings(raw){const out=newSettings();if(Object.hasOwn(QUALITY,raw?.quality??''))out.quality=raw.quality;if(Object.hasOwn(FESTIVALS,raw?.festival??''))out.festival=raw.festival;if(Object.hasOwn(SEASON_CHOICES,raw?.season??''))out.season=raw.season;out.fps=raw?.fps===true;out.blood=raw?.blood!==false;return out;}
 export const nextOption=(options,now)=>{const k=Object.keys(options);return k[(k.indexOf(now)+1)%k.length];};
 /** Eid dates come from the calculated Islamic calendar; the sighted moon can differ by a day, so the window is wide. */
 export function festivalOn(date=new Date()){

@@ -1,16 +1,16 @@
 // Boxes and other fixed pieces of the city, kept ready block by block. Only blocks in front of the player are sent to the
 // graphics card, and small pieces only when they are near enough to be seen.
 import * as THREE from './vendor/three.module.js';
-import {PIECES,pieceShape,pieceMaterial} from './facade.js?v=dhaka-14';
-import {TREES,treeShape,treeMaterial} from './trees.js?v=dhaka-14';
-import {midOf} from './city-layout.js?v=dhaka-14';
+import {FLAT,PIECES,pieceShape,pieceMaterial} from './facade.js?v=dhaka-15';
+import {TREES,treeShape,treeMaterial} from './trees.js?v=dhaka-15';
+import {midOf} from './city-layout.js?v=dhaka-15';
 const pose=new THREE.Object3D(),colors=new Map(),tone=c=>{if(!colors.has(c))colors.set(c,new THREE.Color(c));return colors.get(c);};
 const WHITE='#ffffff';
 export class BlockBank{
  /** pick takes the pieces out of a block; near limits how far away its blocks may be. */
- constructor(scene,geometry,material,capacity,pick,{near=Infinity,from=-1,shadow=true}={}){this.pick=pick;this.near=near;this.from=from;this.cache=new WeakMap();const m=this.mesh=new THREE.InstancedMesh(geometry,material,capacity);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(capacity*3),3);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.count=0;m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;scene.add(m);}
+ constructor(scene,geometry,material,capacity,pick,{near=Infinity,from=-1,shadow=true,kind=null}={}){this.kind=kind;this.on=true;this.pick=pick;this.near=near;this.from=from;this.cache=new WeakMap();const m=this.mesh=new THREE.InstancedMesh(geometry,material,capacity);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(capacity*3),3);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.count=0;m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;scene.add(m);}
  ready(block){let q=this.cache.get(block);if(q)return q;const items=this.pick(block)||[],m=new Float32Array(items.length*16),c=new Float32Array(items.length*3);items.forEach((p,i)=>{pose.position.set(p.x,p.y,p.z);pose.rotation.set(p.rx||0,p.ry||0,p.rz||0);pose.scale.set(p.w,p.h,p.d);pose.updateMatrix();m.set(pose.matrix.elements,i*16);const k=tone(p.c||WHITE);c[i*3]=k.r;c[i*3+1]=k.g;c[i*3+2]=k.b;});this.cache.set(block,q={m,c,n:items.length});return q;}
- show(blocks){const {mesh}=this,M=mesh.instanceMatrix.array,C=mesh.instanceColor.array,cap=mesh.instanceMatrix.count;let n=0;for(const {b,d}of blocks){if(d>this.near||d<=this.from)continue;const q=this.ready(b);if(n+q.n>cap)throw Error('City instance capacity exceeded');M.set(q.m,n*16);C.set(q.c,n*3);n+=q.n;}mesh.count=n;mesh.visible=n>0;mesh.instanceMatrix.clearUpdateRanges();mesh.instanceColor.clearUpdateRanges();mesh.instanceMatrix.addUpdateRange(0,n*16);mesh.instanceColor.addUpdateRange(0,n*3);mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;}
+ show(blocks){const {mesh}=this,M=mesh.instanceMatrix.array,C=mesh.instanceColor.array,cap=mesh.instanceMatrix.count;let n=0;if(this.on)for(const {b,d}of blocks){if(d>this.near||d<=this.from)continue;const q=this.ready(b);if(n+q.n>cap)throw Error('City instance capacity exceeded');M.set(q.m,n*16);C.set(q.c,n*3);n+=q.n;}mesh.count=n;mesh.visible=n>0;mesh.instanceMatrix.clearUpdateRanges();mesh.instanceColor.clearUpdateRanges();mesh.instanceMatrix.addUpdateRange(0,n*16);mesh.instanceColor.addUpdateRange(0,n*3);mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;}
 }
 /** The loaded blocks worth sending for this eye {x,z,yaw,h}: everything close by, and whatever lies in a wide cone ahead. */
 export function inFront(chunks,eye){
@@ -19,7 +19,8 @@ export function inFront(chunks,eye){
 }
 /** Banks for every kind of tree: leafy ones close by, plain ones beyond `reach`. */
 export function treeBanks(scene,reach,most,shadow=true){return TREES.flatMap(kind=>{const pick=b=>b.trees.filter(t=>t.kind===kind);return [new BlockBank(scene,treeShape(kind,true),treeMaterial,most,pick,{near:reach,shadow}),new BlockBank(scene,treeShape(kind,false),treeMaterial,most,pick,{from:reach,shadow:false})];});}
+const FINE=new Set(['litter','petals','blot','rubble','manhole','slab','hole','grass','wildflower','lily','hyacinth','bill']);
 /** Banks for grilles, clothes and mouldings, which only show from nearby. */
-export function pieceBanks(scene,near,most,shadow){return PIECES.map(kind=>new BlockBank(scene,pieceShape(kind),pieceMaterial(kind),most,b=>b.pieces.filter(p=>p.kind===kind),{near,shadow}));}
+export function pieceBanks(scene,near,most,shadow){return PIECES.map(kind=>new BlockBank(scene,pieceShape(kind),pieceMaterial(kind),most,b=>b.pieces.filter(p=>p.kind===kind),{near:FINE.has(kind)?near*.72:near,shadow:shadow&&!FLAT.has(kind),kind}));}
 /** Has the eye moved or turned enough for a new choice? */
 export const moved=(a,b)=>!a||!b||Math.hypot(a.x-b.x,a.z-b.z)>7||Math.abs(Math.atan2(Math.sin(a.yaw-b.yaw),Math.cos(a.yaw-b.yaw)))>.16||(a.h||0)<22!==(b.h||0)<22;

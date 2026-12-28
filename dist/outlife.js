@@ -1,12 +1,12 @@
 // Life beyond the city: cycle-vans, tractors, bicycles and walkers on the village roads, and people at the beach.
-import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-14';
-import {seededRandom,clamp} from './city-layout.js?v=dhaka-14';
-import {OUTROADS,BANK,BEACH,SHORE,LAND,groundHeight,sideOf} from './outlands.js?v=dhaka-14';
-import {thrown} from './crash.js?v=dhaka-14';
-import {toss,stepToss,tossPose} from './physics.js?v=dhaka-14';
-import {pace,stride,stand} from './human.js?v=dhaka-14';
-import {Batches,inView,isFar} from './batch.js?v=dhaka-14';
-import {personModel,bicycleModel,motoModel,vanModel,tractorModel,beachModel,box,bake} from './models.js?v=dhaka-14';
+import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-15';
+import {seededRandom,clamp} from './city-layout.js?v=dhaka-15';
+import {OUTROADS,BANK,BEACH,SHORE,LAND,groundHeight,sideOf} from './outlands.js?v=dhaka-15';
+import {thrown} from './crash.js?v=dhaka-15';
+import {toss,stepToss,tossPose} from './physics.js?v=dhaka-15';
+import {pace,stride,stand,halt,cloak} from './human.js?v=dhaka-15';
+import {Batches,inView,isFar} from './batch.js?v=dhaka-15';
+import {personModel,bicycleModel,motoModel,vanModel,tractorModel,beachModel,box,bake} from './models.js?v=dhaka-15';
 const SPEC={van:{speed:2.6,half:1.7,hx:.8,as:'rickshaw'},tractor:{speed:3.4,half:3,hx:1.1,as:'cng',heavy:true},bike:{speed:3.4,half:1.1,hx:.4,as:'bike'},moto:{speed:8.5,half:1.1,hx:.45,as:'moto'},person:{speed:1.25,half:.32,hx:.3,as:'person'}};
 const ROADS=[0,1,2,3,6,7],NAMES={van:'ভ্যানচালক',tractor:'ট্রাক্টরচালক',bike:'সাইকেল আরোহী',moto:'বাইকার',person:'গ্রামের মানুষ'};
 const LINES={van:['আস্তে ভাই! ভ্যানে মানুষ আছে!'],tractor:['ট্রাক্টরের সাথে লাগতে আসো?'],bike:['আরে! আমার সাইকেল!'],moto:['ও ভাই, গ্রামে এত জোরে চালায়?'],person:['বাবাগো! দেখে চালাও!']};
@@ -17,12 +17,12 @@ export class OutLife{
  constructor(scene,compact=false,rng=seededRandom(771)){
   this.lite=compact;
   this.rng=rng;this.time=0;this.sounds=[];this.list=[];this.active=false;const counts=compact?{van:3,tractor:2,bike:3,moto:1,person:7}:{van:5,tractor:3,bike:5,moto:2,person:13},shirts=['#bd684f','#5d8e9b','#d0be81','#98749e','#579782'];
-  for(const [kind,count]of Object.entries(counts))for(let n=0;n<count;n++){const m=kind==='van'?vanModel(n):kind==='tractor'?tractorModel(['#c9402f','#2f6f92','#d08a2f'][n%3]):kind==='bike'?bicycleModel(shirts[n%5]):kind==='moto'?motoModel(['#24527a','#b5342f'][n%2]):personModel(shirts[n%5]);this.add(scene,kind,m);}
+  for(const [kind,count]of Object.entries(counts))for(let n=0;n<count;n++){const m=kind==='van'?vanModel(n):kind==='tractor'?tractorModel(['#c9402f','#2f6f92','#d08a2f'][n%3]):kind==='bike'?bicycleModel(shirts[n%5]):kind==='moto'?motoModel(['#24527a','#b5342f'][n%2]):cloak(personModel(shirts[n%5]),n);this.add(scene,kind,m);}
   // Seaside walkers go up and down the sand.
   const walkers=compact?7:14;for(let n=0;n<walkers;n++){const m=beachModel(n,n%5===4),a=this.add(scene,'person',m);a.beach=true;a.lane=-533-rng()*32;a.home=BEACH.x0+40+rng()*(BEACH.x1-BEACH.x0-80);a.s=rng()*60;a.dir=rng()<.5?1:-1;a.child=n%5===4;}
   // The weekly market: sellers behind their goods, and people who go from stall to stall.
   const H=LAND.haat,looks=['#bd684f','#5d8e9b','#d9cfa8','#98749e','#579782','#c98a4a','#7f8fae'];H.stalls.forEach((s,n)=>{if(compact&&n%2)return;const m=personModel(looks[n%7],false,n%3===2?{look:1,outfit:'saree'}:{look:n%2?2:0,outfit:'lungi',...(n%2?{wrap:'#c9473a'}:{})}),a=this.add(scene,'person',m);a.haat={post:true,x:s.x-Math.sin(s.yaw)*(s.open?1:1.55),z:s.z-Math.cos(s.yaw)*(s.open?1:1.55),yaw:s.yaw};a.name='হাটের দোকানি';});
-  for(let n=0;n<(compact?6:15);n++){const m=personModel(looks[(n*3+2)%7]),a=this.add(scene,'person',m);a.haat={post:false};a.name='হাটের ক্রেতা';}
+  for(let n=0;n<(compact?6:15);n++){const m=personModel(looks[(n*3+2)%7]),a=this.add(scene,'person',m);a.haat={post:false};if(n%2)cloak(m,n);a.name='হাটের ক্রেতা';}
   this.batches=new Batches(scene,this.list,a=>a.m.group);this.sunbathers=new Resting(scene,compact,rng);
  }
  add(scene,kind,m){m.group.visible=false;m.group.rotation.order='YXZ';const a={wild:true,kind:SPEC[kind].as,is:kind,m,spec:SPEC[kind],hp:3,x:0,z:0,yaw:0,speed:0,placed:false,phase:this.rng()*6,wait:0,flee:0};a.pose=a;a.name=NAMES[kind];this.list.push(a);return a;}
@@ -68,8 +68,8 @@ export class OutLife{
   a.x+=Math.sin(a.yaw)*a.speed*dt;a.z+=Math.cos(a.yaw)*a.speed*dt;this.draw(a,dt);
   if(!a.speed){const t=this.time*2.2+a.phase;if(q.post){a.m.arms[0].rotation.x=-.7+Math.sin(t)*.35;a.m.elbows[0].rotation.x=-.9;}else if(Math.sin(t*.23)>.2){a.m.arms[1].rotation.x=-1+Math.sin(t*1.3)*.2;a.m.elbows[1].rotation.x=-.4;}}
  }
- send(){for(const a of this.list){a.seen=a.m.group.visible&&inView(a,this.eye,170);if(a.seen)a.m.group.updateMatrixWorld(true);}this.batches.draw(a=>a.seen,a=>isFar(a,this.eye,(this.lite?1:2)*(a.is==='person'?22:32)));}
- draw(a,dt){const g=a.m.group,y=groundHeight(a.x,a.z)+.04,ahead=groundHeight(a.x+Math.sin(a.yaw)*1.4,a.z+Math.cos(a.yaw)*1.4);let d=Math.atan2(Math.sin(a.yaw-g.rotation.y),Math.cos(a.yaw-g.rotation.y));g.position.set(a.x,Math.max(y,a.beach?-.45:y),a.z);g.rotation.set(a.is==='person'?0:-Math.atan((ahead-y+.04)/1.4),Math.abs(d)>2?a.yaw:g.rotation.y+d*Math.min(1,dt*7),0);a.phase+=a.is==='person'?pace(a.speed,a.child?.68:1)*dt:a.speed*dt*3.3;if(a.is==='person'){const run=this.time<a.flee;a.speed>.1?stride(a.m,a.phase,run?.75:.46):stand(a.m);if(run)a.m.arms.forEach(l=>l.rotation.x=-2.6);}else for(const w of a.m.wheels)w.rotation.x+=a.speed*dt/.42;}
+ send(){for(const a of this.list){a.seen=a.m.group.visible&&inView(a,this.eye,170);if(a.seen)a.m.group.updateMatrixWorld(true);}this.batches.draw(a=>a.seen,a=>isFar(a,this.eye,(this.lite?1:2)*(a.is==='person'?22:32)),this.time);}
+ draw(a,dt){const g=a.m.group,y=groundHeight(a.x,a.z)+.04,ahead=groundHeight(a.x+Math.sin(a.yaw)*1.4,a.z+Math.cos(a.yaw)*1.4);let d=Math.atan2(Math.sin(a.yaw-g.rotation.y),Math.cos(a.yaw-g.rotation.y));g.position.set(a.x,Math.max(y,a.beach?-.45:y),a.z);g.rotation.set(a.is==='person'?0:-Math.atan((ahead-y+.04)/1.4),Math.abs(d)>2?a.yaw:g.rotation.y+d*Math.min(1,dt*7),0);a.phase+=a.is==='person'?pace(a.speed,a.child?.68:1)*dt:a.speed*dt*3.3;if(a.is==='person'){const run=this.time<a.flee;a.speed>.1?stride(a.m,a.phase,run?.75:.46):halt(a.m,dt);if(run)a.m.arms.forEach(l=>l.rotation.x=-2.6);}else for(const w of a.m.wheels)w.rotation.x+=a.speed*dt/.42;}
  fly(a,dt,walls){const c=a.crash;stepToss(c.air,dt);const x=a.x+c.vx*dt,z=a.z+c.vz*dt;if(!walls.some(o=>Math.abs(x-o.x)<o.hx+.5&&Math.abs(z-o.z)<o.hz+.5)&&x<BANK-1){a.x=x;a.z=z;}else{c.vx*=-.3;c.vz*=-.3;}const going=Math.hypot(c.vx,c.vz),k=c.air.landed&&going?Math.max(0,1-6.8*dt/going):1;c.vx*=k;c.vz*=k;const p=tossPose(c.air,a.is==='person'?.36:1.1);a.m.group.position.set(a.x,groundHeight(a.x,a.z)+p.y+.04,a.z);a.m.group.rotation.set(0,a.yaw,p.roll);if(c.air.age>c.air.time+(c.fall?3.2:.8)){a.crash=null;a.flee=this.time+4;a.speed=0;if(a.haat){a.flee=this.time+3;}else if(!a.beach){a.placed=Math.hypot(a.x-pointOn(a.road,a.s).x,a.z-pointOn(a.road,a.s).z)<12;}else a.home=clamp(a.x-a.s,BEACH.x0+50,BEACH.x1-50);}}
 }
 /** People who stay put at the beach, and children playing in the shallows. */

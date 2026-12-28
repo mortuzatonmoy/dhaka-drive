@@ -22,7 +22,7 @@ test('survival raises the stars step by step up to five',()=>{const ctx={x:0,z:0
 test('records keep the best, pay each medal once, and survive hostile saves',()=>{
  const c=CIRCUITS[0],r=newRecords(),slow=recordTrial(r,c,c.medals[2]-1,'car');assert(slow.best&&slow.medal===2);const gold=recordTrial(r,c,c.medals[0]-1,'moto');assert(gold.medal===0&&gold.cash>slow.cash);const again=recordTrial(r,c,c.medals[0]-2,'gt');assert(again.best&&again.cash<slow.cash);assert(!recordTrial(r,c,300,'gt').best);assert.equal(r.trial.alley.kind,'gt');
  for(const t of [5,90,40,60,20,70])recordSurvival(r,t);assert.deepEqual(r.survival,[90,70,60,40,20]);assert.equal(r.survival.length,TOP);
- const save={...newSave(),records:r,settings:{quality:'low',festival:'eid',fps:true,blood:true}};assert.deepEqual(readSave(JSON.stringify(save)),save);
+ const save={...newSave(),records:r,settings:{quality:'low',festival:'eid',season:'spring',fps:true,blood:true}};assert.deepEqual(readSave(JSON.stringify(save)),save);
  assert.deepEqual(readRecords({trial:{alley:{time:'<b>'},x:{time:3},river:{time:50,kind:'__proto__'}},survival:[-1,'a',null,12]},VEHICLES),{trial:{river:{time:50,kind:'gt'}},survival:[12]});assert.deepEqual(readSettings({quality:'constructor',festival:5,fps:'yes'}),newSettings());assert.deepEqual(readSave('{"money":5}').records,newRecords());
 });
 test('challenge links carry a time there and back and reject anything else',()=>{

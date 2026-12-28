@@ -76,6 +76,15 @@ WASD / arrows move · E or F get in / out, use a place · G garage while driving
 - **Daily life:** school and office hours, prayer times, quiet nights, people using shops, buses and rickshaws, drivers who get out to argue.
 - **Inside:** street-side houses have open doors, 21 kinds of room, an upstairs flat and a way to the roof (`interiors.js`).
 
+## Light, seasons and small things
+
+- **Seasons** (`season.js`, `drift.js`): by the date or chosen in the settings. Winter mist and shawls, spring petals, kadam and rain in the monsoon.
+- **Light and water** (`sky.js`, `surface.js`): golden evenings, soft shade under buildings, moving water that mirrors the sky.
+- **Streets and ground** (`streetscape.js`): covers, drains, bills, planted dividers, windows on plain walls, grass, wild flowers, lilies and reeds.
+- **Faces** (`batch.js`, `human.js`): people blink, move their lips and show their mood; walking turns into running smoothly.
+- **Rooms** (`furnish.js`): sofas, beds, turning fans, television, curtains, and people who look about and talk.
+- **Camera and sound**: the view hangs back with speed, heels in bends and shakes from blows. Buses, three-wheelers and motorcycles each sound different, and footsteps depend on the ground.
+
 ## Trees, village, driving feel and fights
 
 - **Trees** (`trees.js`): krishnachura, coconut palm, banyan with hanging roots, mango and banana, stirring in the wind.
@@ -104,7 +113,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-168 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
+178 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. Blood is slight and stylised, and can be switched off in settings. People get up again. There is no multiplayer.
 

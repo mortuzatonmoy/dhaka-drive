@@ -1,27 +1,29 @@
 import * as THREE from './vendor/three.module.js';
-import {MASS,TIP,BRAKES,PICKUP,stopping,spinFrom,friction,thrown,touching,exchange} from './crash.js?v=dhaka-14';
-import {stride,stand,sprawl,pace} from './human.js?v=dhaka-14';
-import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-14';
-import {plant} from './trees.js?v=dhaka-14';
-import {balconies,washing} from './facade.js?v=dhaka-14';
-import {treeBanks,pieceBanks,BlockBank,inFront,moved} from './blocks.js?v=dhaka-14';
-import {Batches,inView,isFar} from './batch.js?v=dhaka-14';
-import {ROAD_CENTERS,GAPS,HOUSES,roadAhead,isCircle,roadworkAt,specialAt,LOT,midOf,roadIndex,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=dhaka-14';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-14';
-import {painted,weather} from './surface.js?v=dhaka-14';
-import {dressBlock,BLADES} from './details.js?v=dhaka-14';
-import {isShut} from './shutters.js?v=dhaka-14';
-import {gesture} from './gesture.js?v=dhaka-14';
-import {thingsAt} from './breakables.js?v=dhaka-14';
-import {drawSite,alleyOf,ALLEY_HALF} from './landmarks.js?v=dhaka-14';
-import {houseRoom} from './interiors.js?v=dhaka-14';
-import {RAIL_BLOCK,RAIL_X,mustWait} from './railway.js?v=dhaka-14';
-import {JETTIES} from './outlands.js?v=dhaka-14';
-import {sellerAt,sellerObstacle} from './streetlife.js?v=dhaka-14';
-import {zoneAt,BUILD} from './districts.js?v=dhaka-14';
-import {metroParts} from './metro.js?v=dhaka-14';
-import {signalState,mustStop,lowStreet} from './rules.js?v=dhaka-14';
-import {personModel,supercarModel,bicycleModel,rickshawModel,cngModel,carModel,busModel,motoModel,legunaModel,ambulanceModel} from './models.js?v=dhaka-14';
+import {MASS,TIP,BRAKES,PICKUP,stopping,spinFrom,friction,thrown,touching,exchange} from './crash.js?v=dhaka-15';
+import {stride,stand,halt,cloak,sprawl,pace} from './human.js?v=dhaka-15';
+import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-15';
+import {dressStreet,waterBox} from './streetscape.js?v=dhaka-15';
+import {watery,contact} from './surface.js?v=dhaka-15';
+import {plant} from './trees.js?v=dhaka-15';
+import {balconies,washing} from './facade.js?v=dhaka-15';
+import {treeBanks,pieceBanks,BlockBank,inFront,moved} from './blocks.js?v=dhaka-15';
+import {Batches,inView,isFar} from './batch.js?v=dhaka-15';
+import {ROAD_CENTERS,GAPS,HOUSES,roadAhead,isCircle,roadworkAt,specialAt,LOT,midOf,roadIndex,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=dhaka-15';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-15';
+import {painted,weather} from './surface.js?v=dhaka-15';
+import {dressBlock,BLADES} from './details.js?v=dhaka-15';
+import {isShut} from './shutters.js?v=dhaka-15';
+import {gesture} from './gesture.js?v=dhaka-15';
+import {thingsAt} from './breakables.js?v=dhaka-15';
+import {drawSite,alleyOf,ALLEY_HALF} from './landmarks.js?v=dhaka-15';
+import {houseRoom} from './interiors.js?v=dhaka-15';
+import {RAIL_BLOCK,RAIL_X,mustWait} from './railway.js?v=dhaka-15';
+import {JETTIES} from './outlands.js?v=dhaka-15';
+import {sellerAt,sellerObstacle} from './streetlife.js?v=dhaka-15';
+import {zoneAt,BUILD} from './districts.js?v=dhaka-15';
+import {metroParts} from './metro.js?v=dhaka-15';
+import {signalState,mustStop,lowStreet} from './rules.js?v=dhaka-15';
+import {personModel,supercarModel,bicycleModel,rickshawModel,cngModel,carModel,busModel,motoModel,legunaModel,ambulanceModel} from './models.js?v=dhaka-15';
 const cube=new THREE.BoxGeometry(1,1,1),cylinder=new THREE.CylinderGeometry(1,1,1,8),leaf=new THREE.IcosahedronGeometry(1,1),plane=new THREE.PlaneGeometry(1,1);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const colored=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9}),built=painted(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.92}));
@@ -35,6 +37,8 @@ const HALF={person:.3,gt:2.1,storm:2.1,bike:1.15,rickshaw:1.45,cng:1.3,car:1.8,b
 const HEAVY=new Set(['car','gt','storm','bus','leguna','ambulance']),LENGTH={gt:2.1,storm:2.1,bus:4.1,car:1.8,leguna:2.1,ambulance:2.3,moto:1.1};
 const SIGNAL_COLORS={green:'#39e07f',yellow:'#ffc93d',red:'#ff4a3d',off:'#26302f'};
 const GOODS=['#d5432f','#e7a52e','#2f9d72','#3678c2','#efe8d4','#7a4b8a','#e8427c','#5f9a3f','#c9762c'];
+/** Soft dark patches under houses and trees. */
+const grounded=b=>{const lift=b.type==='buildings'&&!b.site?.262:b.site?.372:.352;return b.cubes.filter(c=>c.w*c.d>18&&c.h>1.8&&c.y-c.h/2<.6&&!c.rx&&!c.rz).map(c=>({w:c.w+3.2,h:c.d+3.2,d:1,x:c.x,y:lift,z:c.z,rx:-Math.PI/2,rz:c.ry||0})).concat(b.trees.map(t=>{const s=t.kind==='banyan'?5:t.kind==='palm'?1.5:2.6;return {w:s*t.w+1,h:s*t.w+1,d:1,x:t.x,y:Math.max(lift,t.y+.16),z:t.z,rx:-Math.PI/2};}));};
 const wallColors=['#d7bea0','#b2c4b2','#c8a08b','#c6c2b1','#98b9bb','#c3ad93','#aab1bc','#dec8a6'];
 const LANE_ROOMS=['flat','tin','shop','flat','tin','salon'],DOOR={mid:3.86,old:4.32,posh:4.2,market:3.72,slum:4.62,industry:4.64},DOORS={flat:'#2f6b57',shop:'#c9762c',cafe:'#b5342f',salon:'#2f7fae',cyber:'#4a55b8',office:'#5b6f7a',garment:'#7a4f86',depot:'#8a6240',lobby:'#39505a',tin:'#3b6a86'},FRONT={mid:4.45,old:4.95,posh:4.85,market:6.15,slum:5.2,industry:5.3},TALL={car:1.7,gt:1.3,storm:1.3,bus:2.9,cng:1.9,rickshaw:1.9,leguna:2,ambulance:2.3,person:.5};
 function signMaterial(text,i){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle=['#22675d','#aa483a','#345f79','#99773b'][i%4];ctx.fillRect(0,0,512,128);ctx.strokeStyle='#f1d79b';ctx.lineWidth=3;ctx.strokeRect(7,7,498,114);ctx.fillStyle='#fff4ca';ctx.font='bold 44px "Nirmala UI", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,65,480);const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:texture,roughness:1,emissive:'#ffffff',emissiveMap:texture,emissiveIntensity:0});}
@@ -42,8 +46,8 @@ function bank(scene,geometry,capacity,material=colored,shadow=true){const m=new 
 function fill(mesh,items){if(items.length>mesh.instanceMatrix.count)throw Error('City instance capacity exceeded');mesh.count=items.length;for(let i=0;i<items.length;i++){const p=items[i];transform.position.set(p.x,p.y,p.z);transform.rotation.set(p.rx||0,p.ry||0,p.rz||0);transform.scale.set(p.w,p.h,p.d);transform.updateMatrix();mesh.setMatrixAt(i,transform.matrix);if(p.c)mesh.setColorAt(i,color(p.c));}mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;}
 const YAW=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),body=a=>({x:a.pose.x,z:a.pose.z,yaw:a.pose.yaw,hx:WIDTH[a.kind],hz:HALF[a.kind],mass:MASS[a.kind],vx:a.crash?a.crash.vx:a.velocity?.x||0,vz:a.crash?a.crash.vz:a.velocity?.z||0});
 /** Which tree grows here: flame trees and mangoes in parks, palms by the water and among the old houses. */
-function speciesAt(type,zone,x,z){const h=Math.abs(Math.sin(x*3.17+z*7.31)*9973.77)%1;return type==='pond'?h<.7?'palm':'krishna':type==='park'?h<.36?'krishna':h<.52?'palm':'mango':type==='field'?h<.5?'krishna':'mango':zone==='posh'?h<.4?'krishna':h<.65?'palm':'mango':zone==='old'?h<.4?'palm':'mango':h<.3?'krishna':h<.55?'palm':'mango';}
-export function makeBlock(i,j){
+function speciesAt(type,zone,x,z){const h=Math.abs(Math.sin(x*3.17+z*7.31)*9973.77)%1;return type==='pond'?h<.5?'palm':h<.75?'kadam':'krishna':type==='park'?h<.36?'krishna':h<.52?'palm':h<.68?'kadam':'mango':type==='field'?h<.5?'krishna':'mango':zone==='posh'?h<.4?'krishna':h<.65?'palm':'mango':zone==='old'?h<.4?'palm':'mango':h<.3?'krishna':h<.55?'palm':'mango';}
+export function makeBlock(i,j,plain=false){
  const rng=seededRandom((i+31)*8191+(j+17)*131),r=(a,b)=>a+rng()*(b-a),x0=ROAD_CENTERS[i],z0=ROAD_CENTERS[j],gx=GAPS[i],gz=GAPS[j],cx=midOf(i),cz=midOf(j),w=gx-ROAD_WIDTH,d=gz-ROAD_WIDTH;
  const block={i,j,type:districtType(i,j),zone:zoneAt(i,j),cubes:[],cylinders:[],leaves:[],trees:[],pieces:[],signs:[],obstacles:[],surfaces:[],glows:[],pools:[],doors:[],slots:[],animals:[],alley:null,bridges:0};
  let glowing=(i*31+j*17)%7;
@@ -78,7 +82,7 @@ export function makeBlock(i,j){
   const b=(w,h,d,lx,y,lz,c)=>{const p=put(lx,lz);add(w,h,d,p.x,y,p.z,c,yaw);};
   BUILD[zone]({rng,b,glow:(...args)=>{b(...args);block.glows.push(block.cubes.pop());},
    sign:(w,y,lz)=>block.signs.push({type:(i*3+j*7+n*5)%16,w,h:1.1,d:1,...put(0,lz),y,ry:yaw}),
-   piece:(kind,w,h,d,lx,y,lz,c,ry=0)=>block.pieces.push({kind,w,h,d,...put(lx,lz),y,ry:yaw+ry,c}),seed:i*31+j*17+n*7,
+   piece:(kind,w,h,d,lx,y,lz,c,ry=0,rx=0)=>block.pieces.push({kind,w,h,d,...put(lx,lz),y,...(rx?{rx,rz:yaw+ry}:{ry:yaw+ry}),c}),seed:i*31+j*17+n*7,
    cylinder:(rad,h,lx,y,lz,c)=>block.cylinders.push({w:rad,h,d:rad,...put(lx,lz),y,c}),
    leaf:(w,h,lx,y,lz,c='#5d8a55')=>block.leaves.push({w,h,d:w,...put(lx,lz),y,c}),
    obstacle:(w,d,out=0,lz=0)=>{const p=put(0,lz+out/2),depth=d+out;block.obstacles.push({...p,hx:(quarter?depth:w)/2+.05,hz:(quarter?w:depth)/2+.05});}});
@@ -125,7 +129,7 @@ export function makeBlock(i,j){
   }else if(block.type==='pond'){
    const pw=w-9,pd=d-9;add(pw,.11,pd,cx,.36,cz,'#4c9eae');
    for(const s of [-1,1]){add(pw+1,.22,.55,cx,.46,cz+s*(pd/2+.2),'#d1c4a2');add(.55,.22,pd+1,cx+s*(pw/2+.2),.46,cz,'#d1c4a2');}
-   for(let n=0;n<8;n++)add(r(1,3),.015,.065,cx+r(-.35,.35)*pw,.422,cz+r(-.4,.4)*pd,'#9bc9bc');
+   for(let n=0;n<8;n++){r(1,3);r(-.35,.35);r(-.4,.4);}
    for(const dx of [-w/2+3,w/2-3])for(const dz of [-d/2+4,d/2-4])tree(cx+dx,cz+dz,.8);
    block.obstacles.push({x:cx,z:cz,hx:pw/2+.3,hz:pd/2+.3,kind:'water'});
    add(3,.14,5,cx,.53,cz+pd/2+1,'#9f8a63');
@@ -174,6 +178,7 @@ export function makeBlock(i,j){
  for(const off of [-.45,.45])add(.025,.025,gz,x0+11.35+off,7.5,z0+gz/2+14,'#3f524d');
 
  if(block.type==='buildings')dressBlock(block,{x0,z0,w:gx,d:gz,zone:block.zone});
+ if(!plain)dressStreet(block);
  // Every solid knows its height, so aircraft can clear it or land on it.
  for(const o of block.obstacles){if(o.h!==undefined||['water','tree','seller','works','post','stairs'].includes(o.kind))continue;let h=0;for(const list of [block.cubes,block.glows,block.cylinders,block.leaves])for(const c of list)if(Math.abs(c.x-o.x)<=o.hx+.2&&Math.abs(c.z-o.z)<=o.hz+.2)h=Math.max(h,c.y+c.h*(list===block.leaves?1:.5));if(block.type==='buildings'&&!block.site&&o.hx*o.hz>9&&!block.cylinders.some(c=>c.h>8.5&&Math.abs(c.x-o.x)<=o.hx&&Math.abs(c.z-o.z)<=o.hz)){let deck=0;for(const c of block.cubes)if(c.w*c.d>24&&Math.abs(c.x-o.x)<=1.5&&Math.abs(c.z-o.z)<=1.5)deck=Math.max(deck,c.y+c.h/2);if(deck)h=deck;}o.h=h||3;}
  block.doors=block.doors.filter(d=>!pointBlocked(d.x,d.z,block.obstacles,.36));
@@ -194,7 +199,7 @@ export const outdoors=(kind,hour)=>hour===undefined?1:kind==='person'?between(ho
 const STOPPERS=new Set(['bus','rickshaw','cng']);
 export class CityWorld{
  constructor(scene,car,compact=false){this.scene=scene;this.lite=compact;this.chunks=new Map();this.key='';this.obstacles=[];this.actors=[];this.dynamic=[];this.surfaces=[];this.doors=[];this.slots=[];this.alleys=[];this.away=false;this.sirens=[];this.honks=0;this.rng=Math.random;this.time=0;this.stops=[];this.hour=undefined;this.eye=null;this.jam=1;this.night=0;this.wet=0;this.blockers=[];this.crowd=[];this.rain=0;this.events=[];this.stats={blocks:0,people:0,rickshaws:0,bikes:0};
-   this.banks=[];const store=(geometry,material,n,pick,o)=>{const b=new BlockBank(scene,geometry,material,n,pick,o);this.banks.push(b);return b.mesh;},fine=c=>Math.max(c.w,c.h,c.d)<1.9;this.cubes=store(cube,built,34000,b=>b.cubes.filter(c=>!fine(c)));this.details=store(cube,built,50000,b=>b.cubes.filter(fine),{near:compact?92:165});this.neonMaterial=new THREE.MeshBasicMaterial({color:'#ffffff'});this.neons=bank(scene,cube,3000,this.neonMaterial,false);this.bladeBanks=BLADES.map(t=>bank(scene,plane,90,bladeMaterial(t),false));
+   this.banks=[];const store=(geometry,material,n,pick,o)=>{const b=new BlockBank(scene,geometry,material,n,pick,o);this.banks.push(b);return b.mesh;},fine=c=>Math.max(c.w,c.h,c.d)<1.9;this.cubes=store(cube,built,34000,b=>b.cubes.filter(c=>!fine(c)&&!waterBox(c)));store(cube,watery('#4c93a4',.05),120,b=>b.cubes.filter(waterBox),{shadow:false});store(plane,contact,2600,grounded,{near:compact?95:190,shadow:false});this.details=store(cube,built,50000,b=>b.cubes.filter(fine),{near:compact?92:165});this.neonMaterial=new THREE.MeshBasicMaterial({color:'#ffffff'});this.neons=bank(scene,cube,3000,this.neonMaterial,false);this.bladeBanks=BLADES.map(t=>bank(scene,plane,90,bladeMaterial(t),false));
    this.halo=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({size:10,map:haze(),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,fog:false}));this.halo.frustumCulled=false;this.halo.visible=false;scene.add(this.halo);
    this.streaks=bank(scene,plane,260,new THREE.MeshBasicMaterial({color:'#ffffff',map:haze(),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}),false);this.streaks.visible=false;this.lights=[];this.cylinders=store(cylinder,colored,3600,b=>b.cylinders);this.leaves=store(leaf,colored,2600,b=>b.leaves);this.signBanks=shopNames.map((name,i)=>bank(scene,plane,300,signMaterial(name,i),false));
    this.glowMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#ffc873',emissiveIntensity:0,roughness:.6});this.banks.push(...treeBanks(scene,compact?64:112,420),...pieceBanks(scene,compact?66:118,9500,!compact));this.glows=store(cube,this.glowMaterial,9000,b=>b.glows,{shadow:false});
@@ -202,7 +207,7 @@ export class CityWorld{
    this.poolMaterial=light('#ffffff');this.pools=bank(scene,plane,520,this.poolMaterial,false);this.beamMaterial=light('#d9c58c');this.beams=bank(scene,plane,90,this.beamMaterial,false);
    this.floodMaterial=new THREE.MeshStandardMaterial({color:'#5d7a7c',transparent:true,opacity:0,roughness:.08,metalness:.35,depthWrite:false});this.floods=bank(scene,plane,60,this.floodMaterial,false);
    this.poles=bank(scene,cube,800);this.lamps=bank(scene,cube,800,new THREE.MeshBasicMaterial({color:'#ffffff'}),false);this.lampKeys=[];
-   this.roadMaterial=painted(new THREE.MeshStandardMaterial({color:'#5f6a64',roughness:1}),'road');
+   this.roadMaterial=painted(new THREE.MeshStandardMaterial({color:'#686a67',roughness:1}),'road');
    const roads=bank(scene,cube,85,this.roadMaterial,false),items=[];const mid=(WORLD_MIN+WORLD_MAX)/2;
    for(const v of ROAD_CENTERS){items.push({w:ROAD_WIDTH,h:.08,d:CITY_SPAN,x:v,y:.01,z:mid});items.push({w:CITY_SPAN,h:.09,d:ROAD_WIDTH,x:mid,y:.02,z:v});}fill(roads,items);
    const ground=new THREE.Mesh(new THREE.PlaneGeometry(CITY_SPAN+150,CITY_SPAN+150),new THREE.MeshStandardMaterial({color:'#9b9f81',roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(mid,-.08,mid);ground.receiveShadow=true;scene.add(ground);
@@ -212,7 +217,7 @@ export class CityWorld{
    fill(bank(scene,cube,walls.length),walls);
    const counts=compact?{person:34,rickshaw:12,bike:12,cng:4,car:8,gt:2,storm:1,bus:3,moto:4,leguna:2,ambulance:1}:{person:64,rickshaw:18,bike:18,cng:6,car:15,gt:5,storm:3,bus:5,moto:7,leguna:3,ambulance:1};
    const shirts=['#bd684f','#5d8e9b','#d0be81','#98749e','#579782','#d7d0bc'];
-   for(const [kind,count]of Object.entries(counts))for(let n=0;n<count;n++){const paint=kind==='person'||kind==='bike'?shirts[n%6]:kind==='rickshaw'?['#43957c','#528ca2','#a05d78'][n%3]:kind==='car'?['#d0bb8b','#819caa','#b4554d','#b4bab0'][n%4]:kind==='gt'?['#f36b35','#e8c14c','#c62f36','#2f7f68','#e9e6da'][n%5]:kind==='storm'?['#263a63','#22272c','#8a4f8f'][n%3]:kind==='bus'?['#b8443a','#2f6f92','#3f8a55'][n%3]:kind==='moto'?['#b5342f','#24527a','#2b2f33'][n%3]:kind==='leguna'?['#2d6f9e','#3f8a55','#b8703a'][n%3]:kind==='ambulance'?'#f1f3ee':'#327963';const model={person:personModel,bike:bicycleModel,rickshaw:rickshawModel,car:carModel,gt:supercarModel,storm:supercarModel,bus:busModel,cng:cngModel,moto:motoModel,leguna:legunaModel,ambulance:ambulanceModel}[kind](paint);if(kind==='person')load(model,n);const actor={...model,kind,paint,phase:this.rng()*6,plan:null,pose:null,crash:null,tier:(n+.5)/count};actor.group.rotation.order='YXZ';actor.rest=[];actor.group.traverse(o=>actor.rest.push({o,p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()}));this.spawn(actor,car,false);actor.group.visible=false;scene.add(actor.group);this.actors.push(actor);}
+   for(const [kind,count]of Object.entries(counts))for(let n=0;n<count;n++){const paint=kind==='person'||kind==='bike'?shirts[n%6]:kind==='rickshaw'?['#43957c','#528ca2','#a05d78'][n%3]:kind==='car'?['#d0bb8b','#819caa','#b4554d','#b4bab0'][n%4]:kind==='gt'?['#f36b35','#e8c14c','#c62f36','#2f7f68','#e9e6da'][n%5]:kind==='storm'?['#263a63','#22272c','#8a4f8f'][n%3]:kind==='bus'?['#b8443a','#2f6f92','#3f8a55'][n%3]:kind==='moto'?['#b5342f','#24527a','#2b2f33'][n%3]:kind==='leguna'?['#2d6f9e','#3f8a55','#b8703a'][n%3]:kind==='ambulance'?'#f1f3ee':'#327963';const model={person:personModel,bike:bicycleModel,rickshaw:rickshawModel,car:carModel,gt:supercarModel,storm:supercarModel,bus:busModel,cng:cngModel,moto:motoModel,leguna:legunaModel,ambulance:ambulanceModel}[kind](paint);if(kind==='person'){load(model,n);if(n%5<3)cloak(model,n);}const actor={...model,kind,paint,phase:this.rng()*6,plan:null,pose:null,crash:null,tier:(n+.5)/count};actor.group.rotation.order='YXZ';actor.rest=[];actor.group.traverse(o=>actor.rest.push({o,p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()}));this.spawn(actor,car,false);actor.group.visible=false;scene.add(actor.group);this.actors.push(actor);}
    // A small randomised group on the starting street makes the additions visible immediately.
    for(const [kind,along,sign]of [['person',6,-1],['person',24,1],['rickshaw',-12,-1],['bike',0,1],['car',-35,-1]]){const a=this.actors.find(a=>a.kind===kind&&!a.startPlaced);a.startPlaced=true;Object.assign(a.plan,{axis:'z',road:20,along:along+this.rng()*5,sign});if(kind==='car')a.plan.speed=4.5;a.pose=actorPose(a.plan);}
    // Every fourth walker has company.
@@ -236,6 +241,8 @@ export class CityWorld{
  spawn(actor,car,far){this.restore(actor);actor.chat=null;actor.asleep=false;actor.errand=null;actor.inside=false;actor.hold=0;actor.dwell=0;actor.served=null;actor.flee=null;actor.fight=null;actor.reel=null;actor.peace=null;actor.offset=null;actor.hp=3;actor.wait=0;actor.pass=0;actor.turn=null;actor.stuck=0;actor.yield=0;actor.shift=0;actor.goal=undefined;actor.v=undefined;actor.swing=0;actor.gawk=null;actor.idle=null;for(let n=0;n<30;n++){const plan=this.manner(makeActorPlan(actor.kind,car,this.rng,far)),stop=far&&n<8&&STOPPERS.has(actor.kind)&&this.stops.length&&this.rng()<.5&&this.stops[Math.floor(this.rng()*this.stops.length)];if(stop&&stop.kinds.includes(actor.kind))Object.assign(plan,{axis:'z',sign:1,road:stop.road,along:Math.max(WORLD_MIN+6,stop.along-70-this.rng()*50)});const pose=actorPose(plan);if(Math.hypot(pose.x-car.x,pose.z-car.z)<9)continue;const e=this.eye;if(far&&e&&n<22){const dx=pose.x-e.x,dz=pose.z-e.z,d=Math.hypot(dx,dz);if(d<150&&(dx*Math.sin(e.yaw)+dz*Math.cos(e.yaw))>d*.55)continue;}if(this.actors.some(a=>a!==actor&&a.pose&&Math.hypot(a.pose.x-pose.x,a.pose.z-pose.z)<(actor.kind==='person'?3:HALF[a.kind]+HALF[actor.kind]+2)))continue;actor.plan=plan;actor.pose=pose;return;}actor.plan=makeActorPlan(actor.kind,car,this.rng,true);actor.pose=actorPose(actor.plan);}
  updateDistrict(x,z){const key=blockIndex(x)+':'+blockIndex(z);if(key===this.key)return false;this.key=key;const visible=visibleBlocks(x,z),keep=new Set(visible.map(b=>b.key));for(const k of this.chunks.keys())if(!keep.has(k))this.chunks.delete(k);for(const b of visible)if(!this.chunks.has(b.key))this.chunks.set(b.key,makeBlock(b.i,b.j));const pools=[],floods=[],neons=[],blades=BLADES.map(()=>[]),signs=shopNames.map(()=>[]);this.obstacles.length=0;this.surfaces.length=0;this.doors.length=0;this.slots.length=0;this.alleys.length=0;this.stats.parks=0;this.stats.ponds=0;this.stats.fields=0;this.stats.bridges=0;for(const b of this.chunks.values()){pools.push(...b.pools);if(b.neons){neons.push(...b.neons);for(const q of b.blades)blades[q.type].push(q);}if(lowStreet(b.i,b.j))floods.push({w:ROAD_WIDTH,h:24,d:1,rx:-Math.PI/2,x:ROAD_CENTERS[b.i],y:.17,z:midOf(b.j)});for(const s of b.signs)signs[s.type].push(s);this.obstacles.push(...b.obstacles);this.surfaces.push(...b.surfaces);this.doors.push(...b.doors);this.slots.push(...b.slots);if(b.alley)this.alleys.push(b.alley);if(b.type==='park')this.stats.parks++;if(b.type==='pond')this.stats.ponds++;if(b.type==='field')this.stats.fields++;this.stats.bridges+=b.bridges;}this.look(true);this.signBanks.forEach((m,i)=>fill(m,signs[i]));fill(this.neons,neons.slice(0,3000));this.bladeBanks.forEach((m,i)=>fill(m,blades[i].slice(0,90)));this.poolList=pools;this.bladeList=blades.flat();this.relight();fill(this.floods,floods);this.placeSignals();this.stats.blocks=visible.length;return true;}
 
+ /** Leaves in winter, petals in spring. */
+ setSeason(s){for(const b of this.banks)if(b.kind==='litter')b.on=s.leaves>.3;else if(b.kind==='petals')b.on=s.petals>0;this.look(true);}
  /** Send the blocks that can be seen from where the player looks. */
  look(force=false){if(!force&&!moved(this.lookedFrom,this.eye))return;if(!force&&!this.eye)return;this.lookedFrom=this.eye?{...this.eye}:null;const list=inFront(this.chunks,this.eye);for(const b of this.banks)b.show(list);}
  /** Lay out the pools of light again, leaving out lamps that have been knocked down. */
@@ -339,7 +346,7 @@ export class CityWorld{
   this.streaks.count=n;this.streaks.instanceMatrix.needsUpdate=true;if(this.streaks.instanceColor)this.streaks.instanceColor.needsUpdate=true;
  }
  lightSignals(){this.lampKeys.forEach((k,i)=>this.lamps.setColorAt(i,color(SIGNAL_COLORS[signalState(k.axis,k.ix,k.iz,this.time)===k.c?k.c:'off'])));if(this.lamps.instanceColor)this.lamps.instanceColor.needsUpdate=true;}
- setEnvironment({night,wet,jam,rain=0,hour}){this.hour=hour;this.rain=rain;this.night=night;this.wet=wet;this.jam=jam;this.glowMaterial.emissiveIntensity=night*1.5;const on=.34+night*1.5;this.neonMaterial.color.setScalar(on);for(const m of this.bladeBanks)m.material.color.setScalar(.6+night*.75);for(const m of this.signBanks)m.material.emissiveIntensity=night*.62;this.halo.visible=night>.05;this.halo.material.opacity=night*(.5+wet*.2);this.poolMaterial.opacity=night*.62;this.beamMaterial.opacity=night*.42;this.floodMaterial.opacity=wet*.8;this.floods.visible=wet>.02;this.pools.visible=this.beams.visible=night>.02;this.roadMaterial.roughness=1-wet*.55;this.roadMaterial.color.set('#5f6a64').multiplyScalar(1-wet*.3);}
+ setEnvironment({night,wet,jam,rain=0,hour,mist=0}){this.hour=hour;this.rain=rain;this.night=night;this.wet=wet;this.jam=jam;this.glowMaterial.emissiveIntensity=night*1.5;const on=.34+night*1.5;this.neonMaterial.color.setScalar(on);for(const m of this.bladeBanks)m.material.color.setScalar(.6+night*.75);for(const m of this.signBanks)m.material.emissiveIntensity=night*.62;this.halo.visible=night>.05;this.halo.material.opacity=Math.min(1,night*(.5+wet*.2+mist*.35));this.halo.material.size=10+mist*7;this.poolMaterial.opacity=night*.62;this.beamMaterial.opacity=night*.42;this.floodMaterial.opacity=wet*.8;this.floods.visible=wet>.02;this.pools.visible=this.beams.visible=night>.02;this.roadMaterial.roughness=1-wet*.55;this.roadMaterial.color.set('#686a67').multiplyScalar(1-wet*.3);}
  /** Put a wandering or shoved actor back on its nearest lane, easing across the gap. */
  rejoin(a){const p=a.pose;if(a.turn){a.plan=a.turn.plan;a.turn=null;}if(a.kind==='person'){const best=['z','x'].flatMap(axis=>[1,-1].map(sign=>{const plan={...a.plan,axis,sign,along:axis==='z'?p.z:p.x,road:Math.max(1,Math.min(38,roadIndex(axis==='z'?p.x:p.z)))},at=actorPose(plan);return {plan,d:Math.hypot(at.x-p.x,at.z-p.z)};})).sort((m,n)=>m.d-n.d)[0];a.plan=best.plan;}else a.plan.along=a.plan.axis==='z'?p.z:p.x;
   this.restore(a);const lane=actorPose(a.plan);a.offset={x:p.x-lane.x,z:p.z-lane.z};a.swing=YAW(p.yaw,lane.yaw);a.v=0;a.gawk=null;a.idle=null;a.flee=null;a.fight=null;a.errand=null;a.chat=null;}
@@ -452,7 +459,7 @@ export class CityWorld{
   if(actor.swing){actor.swing*=Math.exp(-2.6*dt);if(Math.abs(actor.swing)<.01)actor.swing=0;actor.pose.yaw+=actor.swing;}
   actor.group.position.set(actor.pose.x,person?.22:0,actor.pose.z);actor.group.rotation.set(!person&&kind!=='bike'?clamp((v-actor.v)/(dt||1)*.0055,-.02,.045):0,actor.pose.yaw,0);
   actor.wheels?.forEach(w=>w.rotation.x+=travel*actor.plan.speed/.43);
-  if(person){if(actor.v>.05){stride(actor,actor.phase,.44);actor.face.rotation.set(0,0,0);}else{stand(actor);const k=actor.idle?.kind,t=this.time+actor.phase;actor.body.position.y=Math.sin(t*1.8)*.004;
+  if(person){if(actor.v>.05){stride(actor,actor.phase,.44);actor.face.rotation.set(0,0,0);}else{halt(actor,dt);const k=actor.idle?.kind,t=this.time+actor.phase;actor.body.position.y=Math.sin(t*1.8)*.004;
     if(k===0){actor.arms[0].rotation.x=-.75;actor.elbows[0].rotation.x=-1.45;actor.face.rotation.x=.3;}else{actor.face.rotation.set(0,Math.sin(t*.9)*.6,0);if(k===1){actor.arms[1].rotation.x=-.45+Math.sin(t*3)*.25;actor.elbows[1].rotation.x=-1.2+Math.sin(t*3.7)*.3;}}}this.carryOn(actor);}
   if(actor.rider&&kind!=='moto')actor.rider.legs.forEach((l,i)=>{const s=Math.sin(actor.phase+i*Math.PI);l.rotation.x=-1.12+s*.3;actor.rider.knees[i].rotation.x=1.1+s*.38;});
  }
@@ -481,7 +488,7 @@ export class CityWorld{
    actor.group.updateMatrixWorld(true);
    if(!(actor.crash?.fall&&actor.crash.age>1.5)&&!actor.inside)this.dynamic.push({x:pose.x,z:pose.z,hx:person?.24:Math.abs(Math.cos(pose.yaw))*WIDTH[kind]+Math.abs(Math.sin(pose.yaw))*len,hz:person?.24:Math.abs(Math.sin(pose.yaw))*WIDTH[kind]+Math.abs(Math.cos(pose.yaw))*len,kind,actor,velocity:actor.crash?{x:actor.crash.vx,z:actor.crash.vz}:(actor.velocity||{x:0,z:0})});
   }
-  for(const a of this.actors)a.seen=!a.asleep&&!a.inside&&inView(a.pose,this.eye,a.kind==='person'?125:158);{const [np,nv]=this.lite?[21,34]:[44,64];this.batches.draw(a=>a.seen,a=>!(a.crash&&a.crash.broken)&&isFar(a.pose,this.eye,a.kind==='person'?np:a.kind==='bus'?nv*1.25:nv));}
+  for(const a of this.actors)a.seen=!a.asleep&&!a.inside&&inView(a.pose,this.eye,a.kind==='person'?125:158);{const [np,nv]=this.lite?[21,34]:[44,64];this.batches.draw(a=>a.seen,a=>!(a.crash&&a.crash.broken)&&isFar(a.pose,this.eye,a.kind==='person'?np:a.kind==='bus'?nv*1.25:nv),this.time);}
   if(this.night>.02){const beams=[];for(const a of this.actors)if((HEAVY.has(a.kind)||a.kind==='cng'||a.kind==='moto')&&!a.crash){const d=HALF[a.kind]+3.6;beams.push({w:3.4,h:7,d:1,rx:-Math.PI/2,rz:0,x:a.pose.x+Math.sin(a.pose.yaw)*d,y:.15,z:a.pose.z+Math.cos(a.pose.yaw)*d,...(a.plan.axis==='x'?{w:7,h:3.4}:{})});}fill(this.beams,beams);}
   for(const [key,kind]of [['people','person'],['rickshaws','rickshaw'],['bikes','bike'],['cars','car'],['buses','bus'],['motos','moto'],['legunas','leguna']])this.stats[key]=this.actors.filter(a=>a.kind===kind).length;
  }
