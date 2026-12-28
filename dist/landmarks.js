@@ -1,6 +1,6 @@
 // The well-known places of the city. Pure: each fills one block with plain boxes, drums and domes.
-import {seededRandom} from './city-layout.js?v=dhaka-11';
-export const SITES={stadium:'জাতীয় ক্রীড়া মাঠ',fort:'পুরোনো কেল্লা',university:'নগর বিশ্ববিদ্যালয়',zoo:'চিড়িয়াখানা',mall:'আলোর মেলা মল',cinema:'রূপছায়া সিনেমা',station:'কমলা রেলস্টেশন',hospital:'হাসপাতাল',thana:'থানা',pump:'পেট্রোল পাম্প',parking:'পার্কিং'};
+import {seededRandom} from './city-layout.js?v=dhaka-12';
+export const SITES={stadium:'জাতীয় ক্রীড়া মাঠ',fort:'পুরোনো কেল্লা',university:'নগর বিশ্ববিদ্যালয়',zoo:'চিড়িয়াখানা',mall:'আলোর মেলা মল',cinema:'রূপছায়া সিনেমা',station:'কমলা রেলস্টেশন',hospital:'হাসপাতাল',thana:'থানা',pump:'পেট্রোল পাম্প',parking:'পার্কিং',assembly:'সংসদ এলাকা',shapla:'শাপলা চত্বর',campus:'টিএসসি চত্বর',lake:'হাতিরঝিল',karwan:'কারওয়ান বাজার',sadarghat:'সদরঘাট',mosque:'জামে মসজিদ',school:'নগর উচ্চ বিদ্যালয়'};
 const TAU=Math.PI*2;
 /** kit: a(w,h,d,dx,y,dz,color,turn) box; glow the same but lit at night; drum(r,h,...); dome(w,h,...); solid(dx,dz,hx,hz); door(dx,dz,yaw,room); slot(dx,dz,yaw); W,D: size inside the pavement. */
 export const SITE={
@@ -69,6 +69,61 @@ export const SITE={
  parking({a,glow,solid,drum,slot,W,D}){
   a(W-1,.06,D-1,0,.27,0,'#80857f');const rows=Math.floor((W-10)/13);for(let r=0;r<rows;r++){const x=-W/2+9+r*13+(W-10-rows*13)/2;for(let z=-D/2+4;z<=D/2-4;z+=3.4){a(5,.02,.12,x,.33,z,'#e9e6d2');if(z+3.4<=D/2-4)slot(x,z+1.7,r%2?Math.PI/2:-Math.PI/2);}}
   for(const s of [-1,1]){a(W-3,.9,.25,0,.7,s*(D/2-1.4),'#d8b13c');solid(0,s*(D/2-1.4),W/2-1.5,.15);}a(.25,.9,D-3,W/2-1.4,.7,0,'#d8b13c');solid(W/2-1.4,0,.15,D/2-1.5);a(2.2,2.6,2.2,-W/2+2.6,1.6,D/2-3.6,'#27518f');solid(-W/2+2.6,D/2-3.6,1.1,1.1);drum(.14,5,-W/2+2,2.7,-D/2+3,'#8d979a');glow(.2,1.6,1.6,-W/2+2,5.4,-D/2+3,'#5a9bff');
+ },
+ // Our own takes on well-known corners of Dhaka: the feel of the place, not a copy of its buildings.
+ assembly({a,glow,solid,drum,leafy,door,W,D}){
+  const grey='#b9b8b0',pale='#d3d1c6';a(W-2,.07,D-2,0,.28,0,'#7fa95b');a(W-12,.11,D-16,3,.33,0,'#4a93a6');a(16,.12,7,-W/2+13,.4,0,'#c98d6a');a(W-22,.6,34,5,.55,0,'#b5785a');
+  for(const s of [-1,1])solid(3,s*(17.2+(D/2-25.2)/2),W/2-6,(D/2-25.2)/2,'water');solid((W/2-3+22)/2,0,(W/2-3-22)/2,17,'water');
+  a(26,17,26,6,9,0,grey);a(27,1,27,6,17.9,0,pale);a(16,4,16,6,20,0,grey);a(17,.6,17,6,22.2,0,pale);for(const y of [4.6,8.8,13])a(26.4,.28,26.4,6,y,0,'#efeee6');
+  // Tall slots and square lights cut into the walls.
+  for(const s of [-1,1]){for(const k of [-8,0,8]){glow(3,9,.2,6+k,8.4,s*13.05,'#3c4d55');a(4,.4,.5,6+k,13.2,s*13.1,pale);glow(.2,9,3,6+s*13.05,8.4,k,'#3c4d55');}for(const x of [-1,1]){a(7,13,7,6+x*13,7,s*13,pale);a(7.4,.7,7.4,6+x*13,13.7,s*13,grey);for(const y of [4,9])glow(7.2,2.2,2.2,6+x*13,y,s*13,'#3c4d55');}}
+  solid(6,0,13,13);for(const x of [-1,1])for(const z of [-1,1])solid(6+x*13,z*13,3.5,3.5);a(5,.5,10,-8.5,4.4,0,pale);for(const z of [-4,4])a(.6,4,.6,-10.6,2.3,z,grey);a(.2,3.2,4,-7.1,2.2,0,'#26343a');door(-8.2,0,-Math.PI/2,'hall');
+  a(.16,14,.16,-W/2+7,7.2,-7,'#d8dbd6');a(.06,1.9,3.1,-W/2+7,13,-5.4,'#1f7a4c');glow(.08,1,1,-W/2+6.97,13,-5.6,'#e0433a');for(const z of [-D/2+5,D/2-5])for(let x=-W/2+6;x<W/2-4;x+=8)leafy(x,z,1);
+ },
+ shapla({a,glow,solid,drum,dome,leafy,W,D}){
+  a(W-2,.07,D-2,0,.28,0,'#cbbfa4');drum(9.5,.7,0,.6,0,'#e4dfd0');drum(8.8,.16,0,.9,0,'#4b9fb4');solid(0,0,9.2,9.2);solid(0,0,6.8,10);
+  // A water lily opening in the middle of the fountain.
+  drum(1.1,2.4,0,2,0,'#5c9150');for(const [n,r,h,c,tilt]of [[10,3.4,.5,'#f4f1ea',0],[8,2.5,1.2,'#f6cfdc',.4],[6,1.5,2.1,'#f0a3bd',.8]])for(let k=0;k<n;k++){const t=k/n*TAU+tilt;a(1.5,.28,2.8,Math.sin(t)*r*.62,3+h*.62,Math.cos(t)*r*.62,c,t);a(1,.26,1.4,Math.sin(t)*r*.98,3.35+h,Math.cos(t)*r*.98,c,t);}dome(1.3,1.5,0,4.6,0,'#f2c63d');for(let k=0;k<12;k++){const t=k/12*TAU;glow(.14,2.6,.14,Math.sin(t)*7.4,2.1,Math.cos(t)*7.4,'#bfe8f2');}
+  for(const x of [-1,1])for(const z of [-1,1]){leafy(x*(W/2-4),z*(D/2-4),.9);a(3,.45,.7,x*(W/2-10),.55,z*(D/2-3),'#8a6240');}for(let k=0;k<16;k++){const t=k/16*TAU;a(.5,.5,.5,Math.sin(t)*10.6,.6,Math.cos(t)*10.6,['#d5432f','#f2c63d','#e07ab0'][k%3],t);}
+  for(const z of [-1,1]){glow(.2,5.4,8,W/2-2.6,8,z*(D/2-9),'#2f8fd0');a(.3,6,.3,W/2-2.4,3.2,z*(D/2-9),'#5f6b6d');}
+ },
+ campus({a,glow,solid,drum,dome,leafy,door,W,D}){
+  const white='#ece7da',red='#a8513b';a(W-2,.07,D-2,0,.28,0,'#7fae58');a(5,.05,D-6,-W/2+8,.34,0,'#b98a68');a(W-10,.05,4,0,.34,0,'#b98a68');
+  a(14,5.4,D-16,W/2-10,3,0,white);a(15,.4,D-15,W/2-10,5.8,0,red);for(let z=-D/2+11;z<D/2-9;z+=3.4){drum(.24,5,W/2-18.4,2.7,z,white);(z>0?glow:a)(.12,2.4,2.2,W/2-17.05,2.8,z,'#4b6c74');}a(3,.3,D-15,W/2-18,5.4,0,red);solid(W/2-10,0,7,D/2-8);door(W/2-18,0,-Math.PI/2,'canteen');
+  dome(8,5,W/2-10,6,-D/2+13,'#dfe6e2');a(.9,8,.9,-W/2+8,4.3,0,'#5a5f60');a(2.6,.6,2.6,-W/2+8,.7,0,white);solid(-W/2+8,0,1.4,1.4);for(let k=0;k<5;k++){const t=k/5*TAU;a(.4,2.6,.4,-W/2+8+Math.sin(t)*1.1,8.6,Math.cos(t)*1.1,['#d5432f','#f2c63d','#2f7f68','#3678c2','#e07ab0'][k],t);}
+  for(const [x,z]of [[-14,16],[-14,-16],[-4,18],[-4,-18],[2,12],[2,-12]])if(Math.abs(z)<D/2-3)leafy(x,z,1.15);for(const [x,z]of [[-6,6],[-6,-7],[-13,8]])a(2.4,.45,.6,x,.55,z,'#8a6240');
+ },
+ lake({a,glow,solid,drum,leafy,W,D}){
+  a(W-2,.07,D-2,0,.28,0,'#86ad62');a(W-9,.11,D-13,0,.34,0,'#3f8fa8');for(const s of [-1,1]){a(W-6,.5,.6,0,.5,s*(D/2-6.2),'#d9d2c0');a(W-8,.05,3,0,.34,s*(D/2-3.6),'#c9a88a');}
+  // A long arched footbridge with lights under the rail.
+  const n=22,L=D-12;for(let k=0;k<n;k++){const u=(k+.5)/n,z=-L/2+u*L,y=.6+Math.sin(u*Math.PI)*3.4;a(4,.3,L/n+.25,0,y,z,'#d5d8d2');for(const s of [-1,1]){a(.1,1,.1,s*1.9,y+.6,z,'#e9ece8');a(.09,.09,L/n+.25,s*1.9,y+1.1,z,'#e9ece8');glow(.12,.12,L/n,s*2.02,y-.05,z,['#28d7ff','#ff3f7f','#ffd23d'][k%3]);}}
+  for(const s of [-1,1]){const w=W/2-6.7;solid(s*(2.1+w/2),0,w/2,D/2-6.5,'water');for(const q of [-1,1]){a(.5,9,.5,s*2.3,5,q*7,'#e4e7e2');glow(.2,7,.2,s*2.55,5.4,q*7,'#28d7ff');}}
+  a(7,.8,2.4,-W/4,.8,6,'#e8ebe6');a(6,1.3,2.1,-W/4,1.7,6,'#d6432f');a(6.6,.15,2.5,-W/4,2.5,6,'#f1ead6');for(let x=-W/2+5;x<W/2-3;x+=7)for(const s of [-1,1]){drum(.09,4.4,x,2.5,s*(D/2-5),'#6d7779');glow(.5,.3,.5,x,4.8,s*(D/2-5),'#fff0c4');}for(const s of [-1,1])for(let x=-W/2+8;x<W/2-6;x+=11)leafy(x,s*(D/2-2.4),.8);
+ },
+ karwan({a,glow,solid,drum,door,slot,W,D}){
+  a(W-1,.06,D-1,0,.27,0,'#8f8875');const goods=['#d5432f','#e39a2e','#5f9a3f','#7a4b8a','#e8dcb0','#c9d06a','#3f7f3a'];
+  for(const z of [-D/4-1,D/4+1]){const w=W-9,d=D/2-10;for(const s of [-1,1]){a(w,.2,d/2+.6,0,6.6,z+s*d/4,s<0?'#8f9aa0':'#7f8b91');}for(let x=-w/2+1;x<=w/2-1;x+=(w-2)/3)for(const s of [-1,0,1]){a(.3,6.4,.3,x,3.4,z+s*(d/2-.5),'#4f6a6e');solid(x,z+s*(d/2-.5),.2,.2);}for(let k=0;k<4;k++)glow(1.4,.1,.3,-w/2+3+k*(w-6)/3,6,z,'#fff0c4');
+   for(let r=0;r<3;r++)for(const x of [-w/4,w/4]){const zz=z+(r-1)*(d/3);a(w/2-2.4,.55,2,x,.6,zz,'#8a6844');for(let q=0;q<5;q++){a((w/2-3)/5-.12,.4+((q*7+r*3)%5)*.12,1.7,x-(w/2-3)/2+(q+.5)*(w/2-3)/5,1.1,zz,goods[(q+r*2+(x>0?3:0))%7]);}solid(x,zz,w/4-1.2,1);}}
+  for(let k=0;k<7;k++){a(.8,.7,.8,-W/2+4+k*1.1,.65,-1.6,'#a37d4d');a(.8,.7,.8,-W/2+4.5+k*1.1,1.35,-1.6,'#b98a52');}solid(-W/2+7.3,-1.6,4,.6);a(7,5,6,W/2-5,2.8,0,'#b9a184');a(7.4,.3,6.4,W/2-5,5.4,0,'#7d6a4c');a(.12,2.6,2.6,W/2-8.55,1.6,0,'#3a2b20');solid(W/2-5,0,3.5,3);door(W/2-9.6,0,-Math.PI/2,'depot');for(const z of [5,-5.5])slot(-W/2+5,z,-Math.PI/2);
+  a(.3,8,.3,-W/2+2,4.2,D/2-3,'#5f6b6d');glow(.25,2.2,6,-W/2+2,8.6,D/2-6,'#ff7a2f');
+ },
+ sadarghat({a,glow,solid,drum,door,leafy,W,D}){
+  a(W-1,.06,D-1,0,.27,0,'#b9b1a0');const w=16,x0=2;a(w,9,D-22,x0,4.8,0,'#d9c9a0');a(w+.8,.5,D-21,x0,9.4,0,'#a8433a');a(w-4,3,16,x0,11,0,'#d9c9a0');a(w-3,.4,17,x0,12.7,0,'#a8433a');for(let z=-D/2+15;z<D/2-13;z+=4)for(const y of [2.9,6.8])if(y>4||Math.abs(z)>3)(y>4?glow:a)(.12,2.2,2,x0-w/2-.05,y,z,'#4b6c74');for(let z=-D/2+13;z<=D/2-13;z+=6){drum(.32,8.6,x0-w/2-2.4,4.5,z,'#efe2c4');}a(3,.35,D-22,x0-w/2-1.6,8.9,0,'#efe2c4');glow(.2,1.6,12,x0-w/2-3.2,10.2,0,'#28d7ff');solid(x0,0,w/2,D/2-11);door(x0-w/2-1,0,-Math.PI/2,'terminal');
+  for(let k=0;k<9;k++){const z=-D/2+8+k*(D-16)/8;a(1,.8,.8,-W/2+3.4,.7,z,['#a8433a','#3f8a55','#e0a62b','#8a6240'][k%4]);a(.7,.5,.6,-W/2+3.6,1.3,z+.1,'#b98a52');}for(const z of [-D/2+4,D/2-4])leafy(W/2-4,z,.9);
+ },
+ // The courtyard and door are on the east, so that prayers face west, as they do in Dhaka.
+ mosque(k){
+  const {W,D}=k,a=(w,h,d,x,...r)=>k.a(w,h,d,-x,...r),glow=(w,h,d,x,...r)=>k.glow(w,h,d,-x,...r),solid=(x,...r)=>k.solid(-x,...r),drum=(w,h,x,...r)=>k.drum(w,h,-x,...r),dome=(w,h,x,...r)=>k.dome(w,h,-x,...r),leafy=(x,...r)=>k.leafy(-x,...r),door=(x,z,yaw,room)=>k.door(-x,z,-yaw,room);
+  const white='#f1efe4',green='#2f8f6a';a(W-2,.07,D-2,0,.28,0,'#d8d2c2');for(let x=-W/2+3;x<2;x+=2.4)a(.04,.02,D-8,x,.33,0,'#b9b2a0');const w=15,x0=W/2-10.5,d=Math.min(30,D-10);a(w,8,d,x0,4.3,0,white);a(w+.6,.5,d+.6,x0,8.5,0,green);
+  for(let k=-2;k<=2;k++){const z=k*d/5.4;a(.14,4.2,2.6,x0-w/2-.05,2.5,z,k?green:'#2b3b34');a(.14,1.9,1.9,x0-w/2-.06,4.9,z,k?green:'#2b3b34');(k?glow:a)(.16,2.6,1.5,x0-w/2-.1,2.6,z,'#8fb9a8');}
+  dome(8,7.4,x0,9.4,0,green);a(.16,2.2,.16,x0,14,0,'#d9b04a');for(const s of [-1,1]){dome(4.4,4,x0,9,s*(d/2-4),green);drum(1.1,21,x0-w/2+.4,10.7,s*(d/2+1.4),white);drum(1.7,.4,x0-w/2+.4,14.6,s*(d/2+1.4),green);drum(1.7,.4,x0-w/2+.4,18.6,s*(d/2+1.4),green);dome(2.2,3,x0-w/2+.4,21.6,s*(d/2+1.4),green);glow(.3,.3,.3,x0-w/2-1.2,19,s*(d/2+1.4),'#8dff9a');solid(x0-w/2+.4,s*(d/2+1.4),1.1,1.1);}
+  solid(x0,0,w/2,d/2);door(x0-w/2-1,0,-Math.PI/2,'prayer');drum(2.4,.5,-W/2+4,.55,-D/2+9,'#e4dfd0');drum(1.9,.1,-W/2+4,.82,-D/2+9,'#4c9eae');solid(-W/2+4,-D/2+9,1.8,1.8);for(const z of [-D/2+4,D/2-4])leafy(-W/2+5,z,.8);
+ },
+ school({a,glow,solid,leafy,door,W,D}){
+  const wall='#e8d08a',red='#b5533f';a(W-2,.07,D-2,0,.28,0,'#86ad62');a(W-22,.05,D-24,-6,.34,0,'#c9a878');
+  a(11,10,D-14,W/2-8,5.3,0,wall);a(11.8,.5,D-13,W/2-8,10.5,0,red);a(W-28,6.8,9,-2,3.7,-D/2+8,wall);a(W-27,.5,10,-2,7.3,-D/2+8,red);for(let f=0;f<3;f++)for(let z=-D/2+10;z<D/2-8;z+=3.6){if(f===0&&Math.abs(z)<2.4)continue;a(.12,1.7,2,W/2-13.55,2.4+f*3.2,z,'#4b6c74');}for(let f=0;f<2;f++){for(let x=-W/2+16;x<W/2-18;x+=3.6)a(2,1.7,.12,x,2.4+f*3.2,-D/2+12.55,'#4b6c74');}
+  solid(W/2-8,0,5.5,D/2-7);solid(-2,-D/2+8,(W-28)/2,4.5);door(W/2-14.5,0,-Math.PI/2,'classroom');a(.14,9,.14,-W/2+10,4.8,8,'#d8dbd6');a(.06,1.5,2.4,-W/2+10,8.4,9.3,'#1f7a4c');glow(.08,.8,.8,-W/2+9.97,8.4,9.1,'#e0433a');
+  for(const s of [-1,1]){a(.3,1.9,D/2-7,-W/2+2.4,1.2,s*(D/4+2.4),wall);solid(-W/2+2.4,s*(D/4+2.4),.2,D/4-3.4);a(.9,3.6,.9,-W/2+2.4,2,s*4,red);}a(.7,.8,8.8,-W/2+2.4,4,0,red);glow(.2,.6,6,-W/2+2,4,0,'#fff0c4');for(const [x,z]of [[-W/2+7,D/2-6],[-W/2+7,-D/2+17],[4,D/2-5],[-8,D/2-5]])leafy(x,z,1);
  }
 };
 export function drawSite(kind,kit){SITE[kind](kit);}

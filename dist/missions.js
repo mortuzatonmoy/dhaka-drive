@@ -1,9 +1,9 @@
 // Story, repeatable jobs and the step engine that runs both.
-import {OUTROADS,JETTIES,RUNWAY,BANK} from './outlands.js?v=dhaka-11';
-import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,GRID_SIZE,midOf,roadIndex,clamp} from './city-layout.js?v=dhaka-11';
-import {VEHICLES} from './rules.js?v=dhaka-11';
-import {STATIONS} from './metro.js?v=dhaka-11';
-import {survivalStars} from './modes.js?v=dhaka-11';
+import {OUTROADS,JETTIES,RUNWAY,BANK} from './outlands.js?v=dhaka-12';
+import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,GRID_SIZE,midOf,roadIndex,clamp} from './city-layout.js?v=dhaka-12';
+import {VEHICLES} from './rules.js?v=dhaka-12';
+import {STATIONS} from './metro.js?v=dhaka-12';
+import {survivalStars} from './modes.js?v=dhaka-12';
 /** A kerbside point halfway along a block; a and b count blocks from the city centre. */
 export const spot=(a,b)=>({x:ROAD_CENTERS[20+a]+7,z:midOf(20+b)});
 export const crossing=(a,b)=>({x:ROAD_CENTERS[20+a],z:ROAD_CENTERS[20+b]});

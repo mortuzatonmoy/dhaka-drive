@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {personModel,SKINS} from './human.js?v=dhaka-11';
+import {personModel,SKINS} from './human.js?v=dhaka-12';
 export {personModel};
 const materials=new Map(),cube=new THREE.BoxGeometry(1,1,1),headGeometry=new THREE.SphereGeometry(.16,8,6);
 export function mat(c){if(!materials.has(c))materials.set(c,new THREE.MeshStandardMaterial({color:c,roughness:.8}));return materials.get(c);}

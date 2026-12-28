@@ -1,5 +1,5 @@
 // Neighbourhoods and the buildings that give each its look. Pure: writes plain boxes in the city's own format.
-import {GRID_SIZE,seededRandom} from './city-layout.js?v=dhaka-11';
+import {GRID_SIZE,seededRandom} from './city-layout.js?v=dhaka-12';
 export const ZONES={
  mid:{name:'মাঝশহর',map:'#294749'},old:{name:'পুরান ঢাকা',map:'#7a4a35'},posh:{name:'অভিজাত এলাকা',map:'#5b7688'},market:{name:'বাজারপাড়া',map:'#8a6a26'},slum:{name:'বস্তি এলাকা',map:'#4a5560'},industry:{name:'শিল্প এলাকা',map:'#6b5f7a'}
 };
@@ -43,7 +43,7 @@ export const BUILD={
   for(const x of [-3.45,0,3.45])b(3.1,2.1,.1,x,1.3,d/2+.05,pick(['#48453a','#5b4a34','#3f4f4a'],rng));sign(w-.8,3.3,d/2+.3);
   const tarps=['#c8402f','#2c6fa8','#e0a62b','#2f8a5c'],goods=['#d5432f','#e7a52e','#6d9a3b','#7b4a86','#e8d7a0','#c96a2c'];
   for(let k=0;k<3;k++){const x=-3.45+k*3.45,c=pick(tarps,rng);for(let q=0;q<4;q++)b(.8,.07,2.1,x-1.2+q*.8,2.5,d/2+1.1,q%2?'#f1e6c4':c);for(const s of [-1.45,1.45])b(.06,2.4,.06,x+s,1.3,d/2+2.05,'#6d5a3c');
-   b(2.7,.7,1,x,.6,d/2+1.35,'#7d5f3c');for(let g=0;g<4;g++)b(.55,.28+rng()*.22,.8,x-.98+g*.65,1.1,d/2+1.35,pick(goods,rng));}
+   if(k!==1)b(2.7,.7,1,x,.6,d/2+1.35,'#7d5f3c');for(let g=0;g<4;g++)(k===1?()=>{}:b)(.55,.28+rng()*.22,.8,x-.98+g*.65,1.1,d/2+1.35,pick(goods,rng));}
   for(let k=0;k<3;k++)b(.7,.8,.6,-w/2+.6+k*.75,.65,-d/2-.6,'#b79f6d');
   obstacle(w,d,1.9);
  },

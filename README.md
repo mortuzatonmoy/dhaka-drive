@@ -44,7 +44,7 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 
 M big map · 1–5 weapon · T roof or inside while riding · In the air: Space up, Shift down, E jump, then Space for the parachute
 
-WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake / drift or run · Shift (or N) nitro or run · H horn · X or click punch · P phone · V any vehicle · T take by force · O photo · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have their own layout that keeps the road clear: map in the corner (tap for the whole city), steering on the left (a thumb can slide between the two arrows), pedals on the right, nitro level on its button, and actions only when there is something to do. Camera, sound, photo and return-to-road are in the pause menu. Turning the phone sideways gives the widest view.
+WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake / drift, or jump / climb on foot · Shift (or N) nitro or run · H horn · X or click punch · P phone · V any vehicle · T take by force · O photo · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have their own layout that keeps the road clear: map in the corner (tap for the whole city), steering on the left (a thumb can slide between the two arrows), pedals on the right, nitro level on its button, and actions only when there is something to do. Camera, sound, photo and return-to-road are in the pause menu. Turning the phone sideways gives the widest view.
 
 **Mouse look:** move the mouse, with nothing held down, to look all the way round, driving, walking or indoors. In a moving vehicle the view swings back behind it after a moment. On foot, W walks where the camera looks. The pointer is held by the game from the first key or click; Esc releases it and pauses.
 
@@ -67,6 +67,15 @@ WASD / arrows move · E or F get in / out, use a place · G garage while driving
 - Explore parks with benches and trees, bounded ponds, open football fields, Bengali storefronts and pedestrian overbridges. Stairs and bridge decks support walking; cars pass underneath.
 - Desktop population: 36 pedestrians, 18 rickshaws, 18 bicycles, 6 CNGs, 14 cars, 5 buses, 7 motorcycles, 3 legunas and an ambulance. Small/touch screens: 24, 12, 12, 4, 8, 3, 4, 2 and 1. Nearby animals and sellers come from small pools. At most 49 detailed blocks are streamed using pooled instanced meshes.
 
+## A living city
+
+- **Look:** far skyline, painted brick, plaster and tar, moving sun, clouds and stars, neon signs, puddles and reflections (`surface.js`, `skyline.js`, `sky.js`).
+- **Places:** our own takes on the parliament area, Shapla square, TSC, Hatirjheel, Karwan Bazar, Sadarghat, a mosque and a school.
+- **Sound:** traffic hum, voices, birds, crickets, water, hawkers and rickshaw bells by district and hour, all made in code.
+- **On foot:** walk to the door, open it and get in; pull a driver out; jump, climb, vault; swim in ponds, the river and the sea (`moves.js`).
+- **Daily life:** school and office hours, prayer times, quiet nights, people using shops, buses and rickshaws, drivers who get out to argue.
+- **Inside:** street-side houses have open doors, 21 kinds of room, an upstairs flat and a way to the roof (`interiors.js`).
+
 ## Run and verify
 
 Node.js 20+; no package installation is needed.
@@ -78,7 +87,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-125 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
+137 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. Blood is slight and stylised, and can be switched off in settings. People get up again. There is no multiplayer.
 

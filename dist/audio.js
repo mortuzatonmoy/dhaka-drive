@@ -1,5 +1,5 @@
 // Engine and horn are recordings; everything else comes from sfx.js.
-import {Effects} from './sfx.js?v=dhaka-11';
+import {Effects} from './sfx.js?v=dhaka-12';
 const asset=name=>new URL('./audio/'+name,import.meta.url).href;
 export const STATIONS=[];
 export class GameAudio {
@@ -43,6 +43,15 @@ export class GameAudio {
  tone(f,duration,volume,type){this.play('tone',f,duration,volume,type);}
  crash(force=5){this.play('crash',force);} punch(hit){this.play('punch',hit);} thunder(){this.play('thunder');}
  cash(){this.play('cash');} good(){this.play('good');} bad(){this.play('bad');} ring(){this.play('ring');} bell(){this.play('bell');} find(){this.play('find');} munch(){this.play('munch');}
+ /** The air of the place: traffic hum, voices, water, night insects, and now and then a bird, a bell or a hawker. */
+ ambience(dt,{city=0,crowd=0,water=0,night=0,green=0,lanes=0,rain=0,muffled=false,paused=false}={}){
+  if(!this.fx||this.held)return;const f=this.fx,go=paused?0:muffled?.35:1,t=this.ctx.currentTime,sway=.75+.25*Math.sin(t*.7)*Math.sin(t*1.9);
+  f.level(f.loops.hum,go*city*.34,.6);f.level(f.loops.murmur,go*Math.min(1,crowd)*.16*sway,.3);f.level(f.loops.lap,go*water*.14*(.6+.4*Math.sin(t*1.3)),.3);f.level(f.crickets,paused||muffled?0:night*(1-rain)*(.004+green*.011),.8);
+  if(paused||muffled||rain>.4)return;const at=(rate)=>Math.random()<rate*dt;
+  if(night<.4&&at(.05+green*.4))this.play('bird');if(night<.5&&at(.05*city))this.play('caw');if(at(crowd*.09))this.play('hawker');if(at(lanes*.16))this.play('bell');if(at(crowd*.14))this.play('clatter');
+ }
+ jump(){this.play('jump');} splash(v){this.play('splash',v);}
+ door(){this.play('hiss_door');}
  distantHorn(){if(!this.fx||!this.on||this.held||!this.buffers.horn)return;const s=this.ctx.createBufferSource(),soft=this.fx.filter('lowpass',700,.5),g=this.ctx.createGain();s.buffer=this.buffers.horn;s.playbackRate.value=.8+Math.random()*.5;g.gain.value=.05+Math.random()*.05;s.connect(soft);soft.connect(g);g.connect(this.master);s.onended=()=>g.disconnect();s.start();}
  nextStation(){this.station=0;return null;}
 }

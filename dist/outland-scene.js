@@ -1,15 +1,16 @@
 // Draws everything outside the ordinary streets: village, hills, bridge, airport, launches, trains, rooms and parked cars.
 import * as THREE from './vendor/three.module.js';
-import {zoneAt} from './districts.js?v=dhaka-11';
-import {WORLD_MIN,WORLD_MAX,CITY_SPAN,GRID_SIZE,GAPS,districtType,seededRandom,midOf} from './city-layout.js?v=dhaka-11';
-import {BANK,RIVER,WEST,AIR,RUNWAY,TAXI,BEACH,SHORE,SEA,PIER,JETTIES,ROOM,OUTROADS,TERRAIN,LAND,groundHeight,planeAt} from './outlands.js?v=dhaka-11';
-import {railAt,gateClosed,gateArms,crossingNear,RAIL_X} from './railway.js?v=dhaka-11';
-import {makeBlock} from './city-world.js?v=dhaka-11';
-import {launchAt} from './rides.js?v=dhaka-11';
-import {makeRoom} from './interiors.js?v=dhaka-11';
-import {VEHICLES,PAINTS} from './rules.js?v=dhaka-11';
-import {box,bake,railTrain,airliner,launchModel,zooAnimal,porterModel,personModel,cowModel,vehicleModel} from './models.js?v=dhaka-11';
-import {carObstacle} from './physics.js?v=dhaka-11';
+import {zoneAt} from './districts.js?v=dhaka-12';
+import {WORLD_MIN,WORLD_MAX,CITY_SPAN,GRID_SIZE,GAPS,districtType,seededRandom,midOf} from './city-layout.js?v=dhaka-12';
+import {BANK,RIVER,WEST,AIR,RUNWAY,TAXI,BEACH,SHORE,SEA,PIER,JETTIES,ROOM,OUTROADS,TERRAIN,LAND,groundHeight,planeAt} from './outlands.js?v=dhaka-12';
+import {railAt,gateClosed,gateArms,crossingNear,RAIL_X} from './railway.js?v=dhaka-12';
+import {makeBlock} from './city-world.js?v=dhaka-12';
+import {launchAt} from './rides.js?v=dhaka-12';
+import {stand,stride} from './human.js?v=dhaka-12';
+import {makeRoom} from './interiors.js?v=dhaka-12';
+import {VEHICLES,PAINTS} from './rules.js?v=dhaka-12';
+import {box,bake,railTrain,airliner,launchModel,zooAnimal,porterModel,personModel,cowModel,vehicleModel} from './models.js?v=dhaka-12';
+import {carObstacle} from './physics.js?v=dhaka-12';
 const cube=new THREE.BoxGeometry(1,1,1),drum=new THREE.CylinderGeometry(1,1,1,10),leaf=new THREE.IcosahedronGeometry(1,1),plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9}),pose=new THREE.Object3D(),tint=new Map(),paint=c=>{if(!tint.has(c))tint.set(c,new THREE.Color(c));return tint.get(c);};
 pose.rotation.order='YXZ';
 function still(group,geometry,items,material=plain,shadow=true){if(!items.length)return null;const m=new THREE.InstancedMesh(geometry,material,items.length);items.forEach((p,n)=>{pose.position.set(p.x,p.y,p.z);pose.rotation.set(p.rx||0,p.ry||0,p.rz||0);pose.scale.set(p.w,p.h,p.d);pose.updateMatrix();m.setMatrixAt(n,pose.matrix);m.setColorAt(n,paint(p.c));});m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;group.add(m);return m;}
@@ -129,8 +130,13 @@ export class ParkedCars{
 /** The one room that is open at the moment, built far away from the city. */
 export class RoomScene{
  constructor(scene){this.scene=scene;this.room=null;this.group=null;this.light=new THREE.PointLight('#fff0d8',0,60,1.1);scene.add(this.light);}
- open(kind,seed){this.close();const room=makeRoom(kind,seed),g=new THREE.Group();for(const p of room.boxes)box(g,p.w,p.h,p.d,p.x,p.y,p.z,p.c);for(const p of room.people){const m=personModel(p.c,p.seated);m.group.position.set(p.x,p.seated?-.05:0,p.z);m.group.rotation.y=p.yaw;g.add(m.group);}bake(g);for(const p of room.glows){const m=new THREE.Mesh(cube,new THREE.MeshBasicMaterial({color:p.c}));m.scale.set(p.w,p.h,p.d);m.position.set(p.x,p.y,p.z);g.add(m);}
+ open(kind,seed,stairs){this.close();const room=makeRoom(kind,seed,stairs),g=new THREE.Group();for(const p of room.boxes)box(g,p.w,p.h,p.d,p.x,p.y,p.z,p.c);this.cast=[];for(const p of room.people){if(p.act)continue;const m=personModel(p.c,p.seated);m.group.position.set(p.x,p.low??(p.seated?-.05:0),p.z);m.group.rotation.y=p.yaw;g.add(m.group);}bake(g);for(const p of room.people)if(p.act){const m=personModel(p.c,p.seated);m.group.position.set(p.x,p.seated?-.05:0,p.z);m.group.rotation.y=p.yaw;if(p.load){const s=new THREE.Mesh(cube,new THREE.MeshStandardMaterial({color:'#c9b083',roughness:1}));s.scale.set(.75,.32,.45);s.position.set(0,1.84,0);m.body.add(s);}g.add(m.group);this.cast.push({p,m,t:p.x*3+p.z,back:false});}for(const p of room.glows){const m=new THREE.Mesh(cube,new THREE.MeshBasicMaterial({color:p.c}));m.scale.set(p.w,p.h,p.d);m.position.set(p.x,p.y,p.z);g.add(m);}
   g.position.set(ROOM.x,0,ROOM.z);this.scene.add(g);this.group=g;this.room=room;this.light.position.set(ROOM.x,5.5,ROOM.z);this.light.intensity=26;return room;}
+ /** Staff keep working: hands on a machine, serving at a counter, or walking to and fro. */
+ update(dt,eye){for(const a of this.cast){const {p,m}=a;a.t+=dt;const t=a.t,[L,R]=m.arms,[l,r]=m.elbows;
+  if(p.act==='type'){L.rotation.x=-.85+Math.sin(t*7)*.09;R.rotation.x=-.85+Math.cos(t*6.1)*.09;l.rotation.x=r.rotation.x=-.75;m.face.rotation.x=.22+Math.sin(t*.7)*.08;}
+  else if(p.act==='serve'){const busy=Math.sin(t*.5)>-.2;L.rotation.x=busy?-1+Math.sin(t*2.6)*.35:-.1;l.rotation.x=busy?-.7:-.15;R.rotation.x=busy?-.9+Math.cos(t*2.3)*.3:-.1;r.rotation.x=busy?-.6:-.15;const w=Math.atan2(eye.x-ROOM.x-p.x,eye.z-ROOM.z-p.z)-p.yaw;m.face.rotation.y=Math.max(-.9,Math.min(.9,Math.atan2(Math.sin(w),Math.cos(w))));}
+  else{const to=a.back?p:p.to,q=m.group.position,dx=to.x-q.x,dz=to.z-q.z,d=Math.hypot(dx,dz);if(a.rest>0){a.rest-=dt;stand(m);}else if(d<.1){a.back=!a.back;a.rest=1.5;}else if(Math.hypot(eye.x-ROOM.x-q.x-dx/d*.6,eye.z-ROOM.z-q.z-dz/d*.6)<.75)stand(m);else{q.x+=dx/d*dt*1.05;q.z+=dz/d*dt*1.05;m.group.rotation.y=Math.atan2(dx,dz);stride(m,t*5.4,.4);}if(p.load){L.rotation.x=R.rotation.x=-2.8;l.rotation.x=r.rotation.x=-.4;}}}}
  obstacles(){return this.room.solids.map(o=>({...o,x:o.x+ROOM.x,z:o.z+ROOM.z}));}
  close(){if(!this.group)return;this.group.traverse(o=>{if(o.userData.baked)o.geometry.dispose();});this.group.removeFromParent();this.group=this.room=null;this.light.intensity=0;}
 }
