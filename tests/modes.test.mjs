@@ -58,6 +58,6 @@ test('new vehicles behave: riders fall off motorcycles, and lent jobs ask for th
  for(const [type,kind]of [['leguna','leguna'],['patient','ambulance']]){assert.equal(JOBS[type].lend,kind);const job=makeJob(type,{x:0,z:0},seededRandom(3)),ctx={x:0,z:0,speed:0,kind,stars:0},r=run(job,ctx);let done=false;for(let n=0;n<4&&!done;n++){Object.assign(ctx,r.target);done=r.update(ctx,.1).some(e=>e.type==='done');}assert(done&&job.reward>=450);}
 });
 test('the second chapter parks its vehicles in reach and the frame watch only reacts to slow play',()=>{
- assert.equal(STORY.length,14);assert.equal(new Set(STORY.map(m=>m.id)).size,14);for(const m of STORY)for(const s of m.steps)if(s.type==='get'&&s.x!==undefined)assert(!pointBlocked(s.x,s.z,makeBlock(blockIndex(s.x),blockIndex(s.z)).obstacles,2.4),m.id);
+ assert.equal(STORY.length,20);assert.equal(new Set(STORY.map(m=>m.id)).size,20);for(const m of STORY)for(const s of m.steps)if(s.type==='get'&&s.x!==undefined&&Math.abs(s.x)<1240)assert(!pointBlocked(s.x,s.z,makeBlock(blockIndex(s.x),blockIndex(s.z)).obstacles,2.4),m.id);
  const quick=new Pace(),slow=new Pace();let a=0,b=0;for(let n=0;n<600;n++){if(quick.frame(1/60))a++;if(slow.frame(1/20))b++;}assert.equal(a,0);assert(b>=1);assert(!slow.frame(5));
 });

@@ -1,15 +1,15 @@
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,GAPS,HOUSES,isCircle,roadworkAt,specialAt,LOT,midOf,roadIndex,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=dhaka-6';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-6';
-import {drawSite,alleyOf,ALLEY_HALF} from './landmarks.js?v=dhaka-6';
-import {houseRoom} from './interiors.js?v=dhaka-6';
-import {RAIL_BLOCK,RAIL_X,mustWait} from './railway.js?v=dhaka-6';
-import {JETTIES} from './outlands.js?v=dhaka-6';
-import {sellerAt,sellerObstacle} from './streetlife.js?v=dhaka-6';
-import {zoneAt,BUILD} from './districts.js?v=dhaka-6';
-import {metroParts} from './metro.js?v=dhaka-6';
-import {signalState,mustStop,lowStreet} from './rules.js?v=dhaka-6';
-import {personModel,bicycleModel,rickshawModel,cngModel,carModel,busModel,motoModel,legunaModel,ambulanceModel} from './models.js?v=dhaka-6';
+import {ROAD_CENTERS,GAPS,HOUSES,roadAhead,isCircle,roadworkAt,specialAt,LOT,midOf,roadIndex,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=dhaka-7';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-7';
+import {drawSite,alleyOf,ALLEY_HALF} from './landmarks.js?v=dhaka-7';
+import {houseRoom} from './interiors.js?v=dhaka-7';
+import {RAIL_BLOCK,RAIL_X,mustWait} from './railway.js?v=dhaka-7';
+import {JETTIES} from './outlands.js?v=dhaka-7';
+import {sellerAt,sellerObstacle} from './streetlife.js?v=dhaka-7';
+import {zoneAt,BUILD} from './districts.js?v=dhaka-7';
+import {metroParts} from './metro.js?v=dhaka-7';
+import {signalState,mustStop,lowStreet} from './rules.js?v=dhaka-7';
+import {personModel,bicycleModel,rickshawModel,cngModel,carModel,busModel,motoModel,legunaModel,ambulanceModel} from './models.js?v=dhaka-7';
 const cube=new THREE.BoxGeometry(1,1,1),cylinder=new THREE.CylinderGeometry(1,1,1,8),leaf=new THREE.IcosahedronGeometry(1,1),plane=new THREE.PlaneGeometry(1,1);
 const colored=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9});
 const transform=new THREE.Object3D(),colorCache=new Map();
@@ -145,11 +145,13 @@ export function makeBlock(i,j){
   block.glows.push({w:.7,h:.12,d:.3,x:x0+10.4,y:7.62,z:z0+k,c:'#d9d2b4'});block.pools.push({w:13,h:13,d:1,rx:-Math.PI/2,x:x0+8.5,y:.13,z:z0+k});}
  for(const off of [-.45,.45])add(.025,.025,gz,x0+11.35+off,7.5,z0+gz/2+14,'#3f524d');
 
+ // Every solid knows its height, so aircraft can clear it or land on it.
+ for(const o of block.obstacles){if(o.h!==undefined||['water','tree','seller','works','post','stairs'].includes(o.kind))continue;let h=0;for(const list of [block.cubes,block.glows,block.cylinders,block.leaves])for(const c of list)if(Math.abs(c.x-o.x)<=o.hx+.2&&Math.abs(c.z-o.z)<=o.hz+.2)h=Math.max(h,c.y+c.h*(list===block.leaves?1:.5));o.h=h||3;}
  block.doors=block.doors.filter(d=>!pointBlocked(d.x,d.z,block.obstacles,.36));
  return block;
 }
 export class CityWorld{
- constructor(scene,car,compact=false){this.scene=scene;this.chunks=new Map();this.key='';this.obstacles=[];this.actors=[];this.dynamic=[];this.surfaces=[];this.doors=[];this.slots=[];this.alleys=[];this.away=false;this.rng=Math.random;this.time=0;this.jam=1;this.night=0;this.wet=0;this.blockers=[];this.events=[];this.stats={blocks:0,people:0,rickshaws:0,bikes:0};
+ constructor(scene,car,compact=false){this.scene=scene;this.chunks=new Map();this.key='';this.obstacles=[];this.actors=[];this.dynamic=[];this.surfaces=[];this.doors=[];this.slots=[];this.alleys=[];this.away=false;this.sirens=[];this.honks=0;this.rng=Math.random;this.time=0;this.jam=1;this.night=0;this.wet=0;this.blockers=[];this.events=[];this.stats={blocks:0,people:0,rickshaws:0,bikes:0};
    this.cubes=bank(scene,cube,48000);this.cylinders=bank(scene,cylinder,3600);this.leaves=bank(scene,leaf,2600);this.signBanks=shopNames.map((name,i)=>bank(scene,plane,300,signMaterial(name,i),false));
    this.glowMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#ffc873',emissiveIntensity:0,roughness:.6});this.glows=bank(scene,cube,9000,this.glowMaterial,false);
    const light=(c)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),disc=new THREE.CircleGeometry(.5,20);
@@ -174,11 +176,11 @@ export class CityWorld{
    this.updateDistrict(car.x,car.z);this.update(0,car);
  }
  restore(actor){actor.crash=null;for(const state of actor.rest||[]){state.o.position.copy(state.p);state.o.quaternion.copy(state.q);state.o.scale.copy(state.s);}}
- spawn(actor,car,far){this.restore(actor);actor.flee=null;actor.fight=null;actor.offset=null;actor.hp=3;actor.wait=0;actor.pass=0;for(let n=0;n<30;n++){const plan=makeActorPlan(actor.kind,car,this.rng,far),pose=actorPose(plan);if(Math.hypot(pose.x-car.x,pose.z-car.z)<9)continue;if(this.actors.some(a=>a!==actor&&a.pose&&Math.hypot(a.pose.x-pose.x,a.pose.z-pose.z)<3))continue;actor.plan=plan;actor.pose=pose;return;}actor.plan=makeActorPlan(actor.kind,car,this.rng,true);actor.pose=actorPose(actor.plan);}
+ spawn(actor,car,far){this.restore(actor);actor.flee=null;actor.fight=null;actor.offset=null;actor.hp=3;actor.wait=0;actor.pass=0;actor.turn=null;actor.stuck=0;actor.yield=0;actor.shift=0;actor.goal=undefined;for(let n=0;n<30;n++){const plan=makeActorPlan(actor.kind,car,this.rng,far),pose=actorPose(plan);if(Math.hypot(pose.x-car.x,pose.z-car.z)<9)continue;if(this.actors.some(a=>a!==actor&&a.pose&&Math.hypot(a.pose.x-pose.x,a.pose.z-pose.z)<3))continue;actor.plan=plan;actor.pose=pose;return;}actor.plan=makeActorPlan(actor.kind,car,this.rng,true);actor.pose=actorPose(actor.plan);}
  updateDistrict(x,z){const key=blockIndex(x)+':'+blockIndex(z);if(key===this.key)return false;this.key=key;const visible=visibleBlocks(x,z),keep=new Set(visible.map(b=>b.key));for(const k of this.chunks.keys())if(!keep.has(k))this.chunks.delete(k);for(const b of visible)if(!this.chunks.has(b.key))this.chunks.set(b.key,makeBlock(b.i,b.j));const cubes=[],cylinders=[],leaves=[],glows=[],pools=[],floods=[],signs=shopNames.map(()=>[]);this.obstacles.length=0;this.surfaces.length=0;this.doors.length=0;this.slots.length=0;this.alleys.length=0;this.stats.parks=0;this.stats.ponds=0;this.stats.fields=0;this.stats.bridges=0;for(const b of this.chunks.values()){cubes.push(...b.cubes);cylinders.push(...b.cylinders);leaves.push(...b.leaves);glows.push(...b.glows);pools.push(...b.pools);if(lowStreet(b.i,b.j))floods.push({w:ROAD_WIDTH,h:24,d:1,rx:-Math.PI/2,x:ROAD_CENTERS[b.i],y:.17,z:midOf(b.j)});for(const s of b.signs)signs[s.type].push(s);this.obstacles.push(...b.obstacles);this.surfaces.push(...b.surfaces);this.doors.push(...b.doors);this.slots.push(...b.slots);if(b.alley)this.alleys.push(b.alley);if(b.type==='park')this.stats.parks++;if(b.type==='pond')this.stats.ponds++;if(b.type==='field')this.stats.fields++;this.stats.bridges+=b.bridges;}fill(this.cubes,cubes);fill(this.cylinders,cylinders);fill(this.leaves,leaves);this.signBanks.forEach((m,i)=>fill(m,signs[i]));fill(this.glows,glows);fill(this.pools,pools);fill(this.floods,floods);this.placeSignals();this.stats.blocks=visible.length;return true;}
 
  surfaceHeight(x,z,current=0){let y=.22;for(const s of this.surfaces)if(Math.abs(x-s.x)<=s.hx&&Math.abs(z-s.z)<=s.hz&&s.y<=current+.4)y=Math.max(y,s.y);return y;}
- impact(contact){const a=contact.obstacle.actor;if(!a||contact.speed<.3||(a.crash&&a.crash.age<.65))return null;
+ impact(contact){const a=contact.obstacle.actor;if(!a||contact.speed<.3||(a.crash&&a.crash.age<.65))return null;if(a.turn){a.plan=a.turn.plan;a.turn=null;}
   const previous=a.crash,normal=contact.normal,amount=contact.impulse/contact.mass;
   a.crash={age:0,vx:(previous?.vx||Math.sin(a.pose.yaw)*a.plan.speed)-normal.x*amount,vz:(previous?.vz||Math.cos(a.pose.yaw)*a.plan.speed)-normal.z*amount,force:contact.speed,fall:Boolean(contact.fallen||previous?.fall),flip:previous?.flip||false,broken:Boolean(contact.broken||previous?.broken),side:normal.x*Math.cos(a.pose.yaw)-normal.z*Math.sin(a.pose.yaw)>0?-1:1};
   a.group.updateMatrixWorld(true);const flight=node=>({p:node.getWorldPosition(new THREE.Vector3()),vx:-normal.x*Math.min(amount*.6,7),vz:-normal.z*Math.min(amount*.6,7),vy:Math.min(6.5,contact.speed*.36)});if(a.rider&&a.crash.fall)a.crash.riderFlight=flight(a.rider.group);if(a.crash.broken)a.crash.wheelFlights=a.wheels.map(flight);
@@ -225,7 +227,7 @@ export class CityWorld{
  lightSignals(){this.lampKeys.forEach((k,i)=>this.lamps.setColorAt(i,color(SIGNAL_COLORS[signalState(k.axis,k.ix,k.iz,this.time)===k.c?k.c:'off'])));if(this.lamps.instanceColor)this.lamps.instanceColor.needsUpdate=true;}
  setEnvironment({night,wet,jam}){this.night=night;this.wet=wet;this.jam=jam;this.glowMaterial.emissiveIntensity=night*1.5;this.poolMaterial.opacity=night*.5;this.beamMaterial.opacity=night*.42;this.floodMaterial.opacity=wet*.8;this.floods.visible=wet>.02;this.pools.visible=this.beams.visible=night>.02;this.roadMaterial.roughness=1-wet*.55;this.roadMaterial.color.set('#5f6a64').multiplyScalar(1-wet*.3);}
  /** Put a wandering or shoved actor back on its nearest lane, easing across the gap. */
- rejoin(a){const p=a.pose;if(a.kind==='person'){const best=['z','x'].flatMap(axis=>[1,-1].map(sign=>{const plan={...a.plan,axis,sign,along:axis==='z'?p.z:p.x,road:Math.max(1,Math.min(38,roadIndex(axis==='z'?p.x:p.z)))},at=actorPose(plan);return {plan,d:Math.hypot(at.x-p.x,at.z-p.z)};})).sort((m,n)=>m.d-n.d)[0];a.plan=best.plan;}else a.plan.along=a.plan.axis==='z'?p.z:p.x;
+ rejoin(a){const p=a.pose;if(a.turn){a.plan=a.turn.plan;a.turn=null;}if(a.kind==='person'){const best=['z','x'].flatMap(axis=>[1,-1].map(sign=>{const plan={...a.plan,axis,sign,along:axis==='z'?p.z:p.x,road:Math.max(1,Math.min(38,roadIndex(axis==='z'?p.x:p.z)))},at=actorPose(plan);return {plan,d:Math.hypot(at.x-p.x,at.z-p.z)};})).sort((m,n)=>m.d-n.d)[0];a.plan=best.plan;}else a.plan.along=a.plan.axis==='z'?p.z:p.x;
   this.restore(a);const lane=actorPose(a.plan);a.offset={x:p.x-lane.x,z:p.z-lane.z};a.flee=null;a.fight=null;}
  panic(x,z,radius,time=6){let n=0;for(const a of this.actors)if(a.kind==='person'&&!a.crash&&!a.fight&&Math.hypot(a.pose.x-x,a.pose.z-z)<radius){a.flee={until:this.time+time+this.rng()*2,x,z};a.offset=null;n++;}return n;}
  nearestVehicle(x,z,radius){let best=null,d=radius;for(const a of this.actors){if(a.kind==='person'||a.crash?.broken||a.crash?.fall||a.crash?.flip)continue;const r=Math.max(0,Math.hypot(a.pose.x-x,a.pose.z-z)-Math.max(0,HALF[a.kind]-1.8));if(r<d){d=r;best=a;}}return best;}
@@ -237,10 +239,15 @@ export class CityWorld{
   this.spawn(a,focus,true);return {...taken,driver};
  }
  /** One punch at whoever stands in front. */
- punch(x,z,yaw){
-  let target=null,best=1.9;for(const a of this.actors){if(a.kind!=='person'||a.crash)continue;const dx=a.pose.x-x,dz=a.pose.z-z,d=Math.hypot(dx,dz);if(d<best&&(dx*Math.sin(yaw)+dz*Math.cos(yaw))/(d||1)>.25){best=d;target=a;}}
-  if(!target)return null;target.hp--;target.offset=null;
-  if(target.hp<=0){const n={x:-Math.sin(yaw),z:-Math.cos(yaw)};target.fight=null;target.flee=null;this.impact({obstacle:{actor:target},normal:n,speed:2.5,impulse:75*2.2,mass:75,fallen:true});}
+ punch(x,z,yaw,{reach=1.9,power=1}={}){
+  let target=null,best=reach;for(const a of this.actors){if(a.kind!=='person'||a.crash)continue;const dx=a.pose.x-x,dz=a.pose.z-z,d=Math.hypot(dx,dz);if(d<best&&(dx*Math.sin(yaw)+dz*Math.cos(yaw))/(d||1)>.25){best=d;target=a;}}
+  if(!target)return null;return this.strike(target,x,z,yaw,power);
+ }
+ /** Hurt someone from any distance; at zero they fall over, and get up again later. */
+ strike(target,x,z,yaw,power=1){
+  if(target.kind!=='person'){const n={x:-Math.sin(yaw),z:-Math.cos(yaw)};target.flat=true;target.yield=0;target.plan.speed=Math.min(target.plan.speed,1.2);return {actor:target,normal:n,vehicle:true,down:false};}
+  if(target.crash)return null;target.hp-=power;target.offset=null;
+  if(target.hp<=0){const n={x:-Math.sin(yaw),z:-Math.cos(yaw)};target.fight=null;target.flee=null;this.impact({obstacle:{actor:target},normal:n,speed:2.5+power,impulse:75*(1.6+power*1.1),mass:75,fallen:true});}
   else if(target.fight||this.rng()<.4){target.flee=null;target.fight={until:this.time+14,next:this.time+.7};}
   else target.flee={until:this.time+8,x,z};
   this.panic(x,z,14,5);return {actor:target,down:target.hp<=0};
@@ -255,19 +262,42 @@ export class CityWorld{
   a.legs.forEach((l,i)=>l.rotation.x=Math.sin(a.phase+i*Math.PI)*(speed?.75:0));a.arms.forEach((arm,i)=>arm.rotation.x=f?(i===0&&this.time-(f.swing??-9)<.25?-1.6:-.9):-2.6+Math.sin(a.phase+i*Math.PI)*.3);
   a.velocity={x:sx/(dt||1),z:sz/(dt||1)};
  }
+ /** Near a junction some drivers turn off, along a curve into the matching lane of the other street. */
+ maybeTurn(a){
+  const plan=a.plan,k=roadAhead(plan.along,plan.sign);if(k<1||k>38||a.decided===k)return;const gap=Math.abs(ROAD_CENTERS[k]-plan.along);if(gap>10.6||gap<8)return;a.decided=k;
+  if(this.rng()>.3||(plan.axis==='z'?isCircle(plan.road,k):isCircle(k,plan.road)))return;
+  const sign=this.rng()<.5?1:-1,axis=plan.axis==='z'?'x':'z',lane=a.home??plan.lane,next={...plan,axis,road:k,sign,lane,along:ROAD_CENTERS[plan.road]+sign*10.5},end=actorPose(next),from={x:a.pose.x,z:a.pose.z},bend=plan.axis==='z'?{x:from.x,z:end.z}:{x:end.x,z:from.z};
+  if(Math.hypot(end.x-from.x,end.z-from.z)<3||this.actors.some(o=>o!==a&&(Math.hypot(o.pose.x-end.x,o.pose.z-end.z)<6||Math.hypot(o.pose.x-bend.x,o.pose.z-bend.z)<3.2)))return;
+  a.turn={from,bend,end,plan:next,u:0,length:(Math.hypot(bend.x-from.x,bend.z-from.z)+Math.hypot(end.x-bend.x,end.z-bend.z))*.86};a.goal=undefined;this.stats.turns=(this.stats.turns||0)+1;
+ }
+ /** Is there room beside a vehicle to change to another lane? */
+ laneFree(a,lane){const p=a.plan,mine=Math.abs(lane-p.lane)<.1;if(mine)return true;const c=ROAD_CENTERS[p.road],line=c+(p.axis==='z'?p.sign:-p.sign)*lane,half=HALF[a.kind];for(const o of this.actors.concat(this.blockers)){if(o===a)continue;const q=o.pose||o,across=p.axis==='z'?q.x:q.z,ahead=((p.axis==='z'?q.z:q.x)-p.along)*p.sign;if(Math.abs(across-line)<1.9&&ahead>-half-5&&ahead<half+9)return false;}return true;}
  followLane(actor,dt,focus,car){
   const p=actor.pose,kind=actor.kind,half=HALF[kind],person=kind==='person',sin=Math.sin(p.yaw),cos=Math.cos(p.yaw);
   const near=(o,front,side)=>{const dx=o.x-p.x,dz=o.z-p.z,ahead=dx*sin+dz*cos;return ahead>-2&&ahead<front&&Math.abs(dx*cos-dz*sin)<side;};
-  let held=focus!==car&&(Math.hypot(focus.x-p.x,focus.z-p.z)<3.5||(!person&&near(focus,half+6,2)));held=held||near(car,person?2:half+4.2+Math.max(0,(car.hz||2.15)-2.15),2);
+  const up=(focus.high||0)>4,over=up&&focus===car;let held=!up&&focus!==car&&(Math.hypot(focus.x-p.x,focus.z-p.z)<3.5||(!person&&near(focus,half+6,2)));held=held||!over&&near(car,person?2:half+4.2+Math.max(0,(car.hz||2.15)-2.15),2);
   const vx=Math.sin(car.yaw)*car.speed,vz=Math.cos(car.yaw)*car.speed;
-  if(Math.hypot(car.x+vx*.5-p.x,car.z+vz*.5-p.z)<3.6&&Math.abs(car.speed)>1)held=true;
+  if(!over&&Math.hypot(car.x+vx*.5-p.x,car.z+vz*.5-p.z)<3.6&&Math.abs(car.speed)>1)held=true;
   if(!held)for(const b of this.blockers)if(near(b,person?2:half+5,1.9)){held=true;break;}
-  const signal=mustStop(actor.plan,half,this.time)||mustWait(actor.plan,half,this.time);let queued=false;
+  const bends=!person&&kind!=='bike',turning=actor.turn,signal=!turning&&(mustStop(actor.plan,half,this.time)||mustWait(actor.plan,half,this.time));let queued=false;
+  if(bends&&actor.home===undefined||bends&&actor.homeKind!==actor.plan){actor.home=actor.plan.home??=actor.plan.lane;actor.homeKind=actor.plan;}
+  // Make way for sirens coming up from behind.
+  if(bends&&!turning)for(const q of this.sirens){const dx=q.x-p.x,dz=q.z-p.z,back=dx*sin+dz*cos;if(back<0&&back>-34&&Math.abs(dx*cos-dz*sin)<7){actor.yield=this.time+1.8;break;}}
+  const giving=actor.yield>this.time,small=['car','cng','leguna','ambulance'].includes(kind);
   if(!held&&!signal&&this.time>(actor.pass||0))for(const other of this.actors){if(other===actor)continue;const ox=other.pose.x-p.x,oz=other.pose.z-p.z,d=ox*sin+oz*cos;if(d>0&&d<(person?3.2:Math.max(HEAVY.has(kind)?5.5:3.2,half+HALF[other.kind]+1.1))&&Math.abs(ox*cos-oz*sin)<1.2){queued=true;break;}}
+  // Waiting behind something that will not move: sound the horn, then go round it if the next lane is free.
+  actor.stuck=(held||queued)&&!signal?(actor.stuck||0)+dt:0;
+  if(bends&&actor.stuck>2.6&&this.time>(actor.honked||0)){actor.honked=this.time+5+this.rng()*8;this.events.push({type:'honk',x:p.x,z:p.z,kind});this.honks++;}
+  if(bends&&!turning){const far=Math.min(...ROAD_CENTERS.map(r=>Math.abs(r-actor.plan.along)))>half+15;
+   if(giving&&actor.home<5.6)actor.goal=Math.max(actor.home,4.35);
+   else if(small&&actor.stuck>1.7&&far&&actor.goal===undefined){const other=actor.home<5.5?7.8:2.9;if(this.laneFree(actor,other)){actor.goal=other;actor.shift=this.time+7;this.stats.overtakes=(this.stats.overtakes||0)+1;}}
+   else if(actor.goal!==undefined&&!giving&&this.time>actor.shift&&this.laneFree(actor,actor.home))actor.goal=actor.home;
+   if(actor.goal!==undefined){const gap=actor.goal-actor.plan.lane;if(Math.abs(gap)<.05){actor.plan.lane=actor.goal;if(actor.goal===actor.home)actor.goal=undefined;}else{actor.plan.lane+=Math.sign(gap)*Math.min(Math.abs(gap),dt*2.1);if(Math.abs(gap)>.8&&!giving){held=queued=false;actor.easing=true;}}}}
+  const easing=actor.easing;actor.easing=false;
   // Crossing traffic can block itself in a ring; after a while one of them edges through.
   actor.wait=queued?(actor.wait||0)+dt:0;if(actor.wait>7){actor.pass=this.time+1.6;actor.wait=0;}
-  const blocked=held||signal||queued,speed=actor.plan.speed*(person?1:this.jam),travel=blocked?0:dt*speed/actor.plan.speed||0;
-  actor.velocity={x:blocked?0:sin*speed,z:blocked?0:cos*speed};actor.pose=advanceActor(actor.plan,travel);actor.phase+=travel*actor.plan.speed*2.5;
+  const blocked=held||signal||queued,speed=actor.plan.speed*(person?1:this.jam)*(turning?.72:easing?.45:giving?.5:1),travel=blocked?0:dt*speed/actor.plan.speed||0;
+  actor.velocity={x:blocked?0:sin*speed,z:blocked?0:cos*speed};if(turning){const t=actor.turn;t.u=Math.min(1,t.u+travel*actor.plan.speed/t.length);const u=t.u,v=1-u,dx=2*v*(t.bend.x-t.from.x)+2*u*(t.end.x-t.bend.x),dz=2*v*(t.bend.z-t.from.z)+2*u*(t.end.z-t.bend.z);actor.pose={x:v*v*t.from.x+2*v*u*t.bend.x+u*u*t.end.x,z:v*v*t.from.z+2*v*u*t.bend.z+u*u*t.end.z,yaw:Math.atan2(dx,dz)};if(u>=1){actor.plan=t.plan;actor.turn=null;actor.decided=undefined;}}else{if(bends&&!blocked)this.maybeTurn(actor);actor.pose=advanceActor(actor.plan,travel);}actor.phase+=travel*actor.plan.speed*2.5;
   if(actor.offset){const o=actor.offset,d=Math.hypot(o.x,o.z),step=dt*(person?1.6:2.2);if(d<=step)actor.offset=null;else{o.x-=o.x/d*step;o.z-=o.z/d*step;actor.pose.x+=o.x;actor.pose.z+=o.z;}}
   actor.group.position.set(actor.pose.x,person?.22:0,actor.pose.z);actor.group.rotation.set(0,actor.pose.yaw,0);
   actor.wheels?.forEach(w=>w.rotation.x+=travel*actor.plan.speed/.43);

@@ -1,12 +1,12 @@
 // Opponents for street races. They follow the race line in the gaps between traffic lanes.
-import {clamp,skirt} from './city-layout.js?v=dhaka-6';
-import {VEHICLES} from './rules.js?v=dhaka-6';
-import {vehicleModel} from './models.js?v=dhaka-6';
+import {clamp,skirt} from './city-layout.js?v=dhaka-7';
+import {VEHICLES} from './rules.js?v=dhaka-7';
+import {vehicleModel} from './models.js?v=dhaka-7';
 const CORNER=9,GAPS=[0,5.2,-5.2],SKILL=[.95,.87,.77];
 export const RIVAL_NAMES=['টাইগার রনি','বুলেট মিতু','তুফান শাকিল'];
 const COLORS=['#e8c14c','#8a4f8f','#2f7f68'];
 /** Everyone races in the same class as the player. */
-export const rivalKind=(kind,n)=>['gt','storm','police','rab'].includes(kind)||!VEHICLES[kind]?(n%2?'storm':'gt'):kind;
+export const rivalKind=(kind,n)=>['gt','storm','police','rab'].includes(kind)||!VEHICLES[kind]||VEHICLES[kind].air?(n%2?'storm':'gt'):kind;
 export function raceLine(start,points){
  const p=[start,...points].map(q=>({x:q.x,z:q.z})),cum=[0],dir=[];
  for(let k=1;k<p.length;k++){const dx=p[k].x-p[k-1].x,dz=p[k].z-p[k-1].z,d=Math.hypot(dx,dz);cum.push(cum[k-1]+d);dir.push(d?{x:dx/d,z:dz/d}:dir.at(-1)||{x:0,z:1});}

@@ -1,13 +1,15 @@
 // Draws everything outside the ordinary streets: village, hills, bridge, airport, launches, trains, rooms and parked cars.
 import * as THREE from './vendor/three.module.js';
-import {WORLD_MIN,WORLD_MAX,midOf} from './city-layout.js?v=dhaka-6';
-import {BANK,RIVER,WEST,AIR,RUNWAY,TAXI,JETTIES,ROOM,OUTROADS,TERRAIN,LAND,groundHeight,planeAt} from './outlands.js?v=dhaka-6';
-import {railAt,gateClosed,gateArms,crossingNear,RAIL_X} from './railway.js?v=dhaka-6';
-import {makeBlock} from './city-world.js?v=dhaka-6';
-import {makeRoom} from './interiors.js?v=dhaka-6';
-import {VEHICLES,PAINTS} from './rules.js?v=dhaka-6';
-import {box,bake,railTrain,airliner,launchModel,zooAnimal,porterModel,personModel,cowModel,vehicleModel} from './models.js?v=dhaka-6';
-import {carObstacle} from './physics.js?v=dhaka-6';
+import {zoneAt} from './districts.js?v=dhaka-7';
+import {WORLD_MIN,WORLD_MAX,CITY_SPAN,GRID_SIZE,GAPS,districtType,seededRandom,midOf} from './city-layout.js?v=dhaka-7';
+import {BANK,RIVER,WEST,AIR,RUNWAY,TAXI,BEACH,SHORE,SEA,PIER,JETTIES,ROOM,OUTROADS,TERRAIN,LAND,groundHeight,planeAt} from './outlands.js?v=dhaka-7';
+import {railAt,gateClosed,gateArms,crossingNear,RAIL_X} from './railway.js?v=dhaka-7';
+import {makeBlock} from './city-world.js?v=dhaka-7';
+import {launchAt} from './rides.js?v=dhaka-7';
+import {makeRoom} from './interiors.js?v=dhaka-7';
+import {VEHICLES,PAINTS} from './rules.js?v=dhaka-7';
+import {box,bake,railTrain,airliner,launchModel,zooAnimal,porterModel,personModel,cowModel,vehicleModel} from './models.js?v=dhaka-7';
+import {carObstacle} from './physics.js?v=dhaka-7';
 const cube=new THREE.BoxGeometry(1,1,1),drum=new THREE.CylinderGeometry(1,1,1,10),leaf=new THREE.IcosahedronGeometry(1,1),plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9}),pose=new THREE.Object3D(),tint=new Map(),paint=c=>{if(!tint.has(c))tint.set(c,new THREE.Color(c));return tint.get(c);};
 pose.rotation.order='YXZ';
 function still(group,geometry,items,material=plain,shadow=true){if(!items.length)return null;const m=new THREE.InstancedMesh(geometry,material,items.length);items.forEach((p,n)=>{pose.position.set(p.x,p.y,p.z);pose.rotation.set(p.rx||0,p.ry||0,p.rz||0);pose.scale.set(p.w,p.h,p.d);pose.updateMatrix();m.setMatrixAt(n,pose.matrix);m.setColorAt(n,paint(p.c));});m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;group.add(m);return m;}
@@ -35,9 +37,39 @@ function buildWest(group){
  [[130,-60],[200,-240],[330,-190],[290,-290],[170,-330],[430,-80]].forEach(([u,z],n)=>{const m=cowModel(['#efe9dc','#8a5a3a','#3b3532','#c9a27c'][n%4]);m.head.rotation.x=.9;m.group.position.set(BANK-u,groundHeight(BANK-u,z),z);m.group.rotation.y=n*1.9;group.add(m.group);});
  [[124,-20],[141,-40],[205,-262],[318,-292],[383,-200],[338,-90],[236,-32],[160,-352]].forEach(([u,z],n)=>{const m=personModel(['#c0597d','#5d8e9b','#d0be81','#579782'][n%4]);bake(m.group);m.group.position.set(BANK-u+4,.05,z);m.group.rotation.y=n*2.3;group.add(m.group);});
 }
+function buildBeach(group){
+ const boxes=[],drums=[],leaves=[],b=(w,h,d,x,y,z,c,ry=0,rx=0,rz=0)=>boxes.push({w,h,d,x,y,z,c,ry,rx,rz}),x0=BEACH.x0-260,x1=BANK-6,cx=(x0+x1)/2;
+ // Sand that dips under the sea.
+ const zs=[-404,-430,-470,-500,-530,SHORE+6,SHORE-6,SHORE-20,SHORE-44,SHORE-90,SHORE-160],pos=[],col=[],index=[],c=new THREE.Color(),dry=new THREE.Color('#e6d3a0'),grass=new THREE.Color('#9fae68'),damp=new THREE.Color('#b99f70'),n=36;
+ zs.forEach((z,j)=>{for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=z<SHORE-20?-1.2-(SHORE-20-z)*.03:(z<SHORE+6?-(SHORE+6-z)*.017:0)-(z>-411?.03:0);pos.push(x,y,z);c.copy(z>-440?grass:z>SHORE?dry:damp);const s=.95+((i*31+j*17)%11)/11*.1;col.push(c.r*s,c.g*s,c.b*s);if(i<n&&j){const k=j*(n+1)+i,q=k-n-1;index.push(k,q,k+1,k+1,q,q+1);}}});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(index);g.computeVertexNormals();const sand=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));sand.receiveShadow=true;group.add(sand);
+ for(const r of OUTROADS.slice(6))ribbon(group,r.line,r.width,'#6a706a',.06);
+ for(const h of LAND.beach.hotels){const floors=Math.floor(h.h/3.4);b(h.w,h.h,14,h.x,h.h/2,h.z,h.c);b(h.w+1,.6,15,h.x,h.h+.2,h.z,'#2f7f9c');for(let f=0;f<floors;f++)for(const s of [-1,1]){b(h.w-2,.18,1.2,h.x,f*3.4+3.3,h.z+s*7.4,'#f4ead0');for(let k=0;k<h.w/4-1;k++)b(2.4,1.9,.1,h.x-h.w/2+3+k*4,f*3.4+(f?1.7:2.1),h.z+s*7.03,k%3?'#3f7f8f':'#8a6f48');}b(4,2.8,.3,h.x,1.4,h.z-7.1,'#4a3a2c');b(7,.25,3,h.x,3.1,h.z-8.4,'#d6432f');b(14,2,.3,h.x,h.h+1.6,h.z-6.6,'#d6432f');}
+ const tones=['#d6432f','#2f9fb3','#f4c64e','#e95f8c','#6bbf6a'];
+ LAND.beach.umbrellas.forEach(u=>{const y=groundHeight(u.x,u.z);drums.push({w:.05,h:2.5,d:.05,x:u.x,y:y+1.25,z:u.z,c:'#f4efe0'});for(let k=0;k<8;k++){const a=k*Math.PI/4;b(1.02,.05,1.35,u.x+Math.sin(a)*.72,y+2.35,u.z+Math.cos(a)*.72,k%2?'#fff6e2':tones[u.tint],a,.32);}b(.9,.05,1.9,u.x+.7,y+.12,u.z,tones[(u.tint+2)%5]);b(.8,.32,.8,u.x-.9,y+.18,u.z,'#c79f64');});
+ for(const s of LAND.beach.stalls){b(4,1,2.4,s.x,.5,s.z,'#c79f64');for(const q of [-1,1])for(const e of [-1,1])b(.12,2.6,.12,s.x+q*2,1.3,s.z+e*1.3,'#8a5a36');for(let k=0;k<6;k++)b(.8,.1,3.4,s.x-2+k*.8,2.75,s.z,k%2?'#fff1ce':'#d6432f',0,-.08);for(let k=0;k<7;k++)leaves.push({w:.17,h:.2,d:.17,x:s.x-1.5+k*.5,y:1.18,z:s.z-.6,c:'#5f9a3f'});}
+ for(let k=0;k<9;k++){const x=BANK-90-k*47;b(.5,.12,2.3,x,.55,-527,tones[k%5],0,1.2);}
+ // Fishing boats drawn up on the sand, and the long pier.
+ for(let k=0;k<4;k++){const x=BANK-150-k*96,z=-560;b(1.5,.6,5,x,.35,z,['#2f6f92','#d6432f','#3f8a55','#f4c64e'][k],.4*k);b(1.1,.5,1.6,x+Math.sin(.4*k)*3,.6,z+Math.cos(.4*k)*3,'#8a4a32',.4*k);}
+ const len=PIER.x1-PIER.x0,mx=(PIER.x0+PIER.x1)/2;b(len,.2,10,mx,.06,PIER.z,'#a67c50');for(let k=0;k<len/2;k++)b(.06,.02,10,PIER.x0+k*2,.17,PIER.z,'#6f5238');for(let k=0;k<=len/5;k++)for(const s of [-1,1]){drums.push({w:.2,h:3,d:.2,x:PIER.x0+k*5,y:-.4,z:PIER.z+s*4.8,c:'#5f4c36'});if(k<len/5)b(5,.08,.08,PIER.x0+k*5+2.5,1.05,PIER.z+s*4.8,'#f4efe0');}b(.2,4.4,.2,PIER.x1-8,2.2,PIER.z+3.6,'#d6432f');b(6,.24,8,PIER.x1-7,4.4,PIER.z,'#2f9fb3');b(.2,4.4,.2,PIER.x1-8,2.2,PIER.z-3.6,'#d6432f');
+ still(group,cube,boxes);still(group,drum,drums);still(group,leaf,leaves);
+}
+/** Wide flat colours under everything, so the world has no edge when seen from the air. */
+function buildBackdrop(group){
+ const sheet=(w,d,x,z,y,c,o={})=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({color:c,roughness:1,...o}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);group.add(m);return m;},mid=(WORLD_MIN+WORLD_MAX)/2;
+ sheet(9000,9000,mid,mid,-3.2,'#8aa267');const sea=sheet(5200,3000,WORLD_MIN-2601,SHORE-1500,SEA,'#3f93a8',{roughness:.22,metalness:.1});sheet(RIVER+30,1400,(WORLD_MIN+BANK)/2-12,SHORE-700,SEA-.05,'#4b8f9c',{roughness:.25});sheet(RIVER+2,4200,(WORLD_MIN+BANK)/2-.5,1530,-.2,'#4b8f9c',{roughness:.25});sheet(CITY_SPAN+80,360,mid,WORLD_MIN-190,-.3,'#93a071');sheet(CITY_SPAN+80,360,mid,WORLD_MAX+190,-.3,'#93a071');return sea;
+}
+/** A cheap stand-in for city blocks too far away to load, seen only from high up. */
+class FarCity{
+ constructor(scene){const rng=seededRandom(44),list=[];this.blocks=[];for(let i=0;i<GRID_SIZE-1;i++)for(let j=0;j<GRID_SIZE-1;j++){const from=list.length,x=midOf(i),z=midOf(j),w=GAPS[i]-24,d=GAPS[j]-24,t=districtType(i,j),zone=zoneAt(i,j);list.push({w,h:.24,d,x,y:.12,z,c:t==='pond'?'#4d929d':t==='park'?'#6d9558':t==='field'?'#86a35c':'#b0a68d'});
+   if(t==='buildings'||t==='special')for(let a=0;a<2;a++)for(let b=0;b<2;b++){const h=t==='special'?6+rng()*5:zone==='posh'?14+rng()*16:zone==='slum'?3+rng()*2:zone==='industry'?6+rng()*4:7+rng()*11;list.push({w:w/2-3,h,d:d/2-3,x:x+(a-.5)*w/2,y:h/2,z:z+(b-.5)*d/2,c:['#c9925a','#b7c0bd','#d8cba6','#a7705a','#8fa0a6','#c9b48a'][Math.floor(rng()*6)]});}
+   this.blocks.push({key:i+':'+j,from,to:list.length});}
+  this.group=new THREE.Group();this.mesh=still(this.group,cube,list,plain,false);this.save=this.mesh.instanceMatrix.array.slice();this.group.visible=false;scene.add(this.group);this.key='';}
+ update(show,city){this.group.visible=show;if(!show||city.key===this.key)return;this.key=city.key;const a=this.mesh.instanceMatrix.array;a.set(this.save);for(const b of this.blocks)if(city.chunks.has(b.key))a.fill(0,b.from*16,b.to*16);this.mesh.instanceMatrix.needsUpdate=true;}
+}
 function buildEast(group){
  const boxes=[],drums=[],glows=[],b=(w,h,d,x,y,z,c,ry=0,rx=0)=>boxes.push({w,h,d,x,y,z,c,ry,rx}),E=WORLD_MAX,cx=(AIR.x0+AIR.x1)/2;
- b(AIR.x1-AIR.x0+60,.1,AIR.z1-AIR.z0+60,cx,-.04,0,'#87a062');for(const r of OUTROADS.slice(4))ribbon(group,r.line,r.width,'#59625e',.09);
+ b(AIR.x1-AIR.x0+60,.1,AIR.z1-AIR.z0+60,cx,-.04,0,'#87a062');for(const r of OUTROADS.slice(4,6))ribbon(group,r.line,r.width,'#59625e',.09);
  b(RUNWAY.width,.05,RUNWAY.z1-RUNWAY.z0,RUNWAY.x,.04,0,'#474e4e');b(18,.05,900,TAXI,.04,0,'#5d6462');for(const z of [-400,0,400])b(70,.05,16,TAXI+35,.045,z,'#5d6462');b(80,.05,400,E+130,.035,-20,'#8f948f');
  for(let z=RUNWAY.z0+60;z<RUNWAY.z1-50;z+=26)b(.9,.03,13,RUNWAY.x,.08,z,'#f3f1e6');for(const s of [-1,1]){b(.6,.03,RUNWAY.z1-RUNWAY.z0-10,RUNWAY.x+s*20.5,.08,0,'#f3f1e6');for(let k=0;k<8;k++)b(1.8,.03,22,RUNWAY.x-15.5+k*4.4,.08,s*(RUNWAY.z1-18),'#f3f1e6');for(let z=RUNWAY.z0;z<=RUNWAY.z1;z+=40)glows.push({w:.4,h:.5,d:.4,x:RUNWAY.x+s*23.5,y:.25,z,c:'#ffe9a8'});}
  for(let z=-440;z<440;z+=14)b(.35,.03,8,TAXI,.08,z,'#f0c45c');
@@ -57,9 +89,10 @@ function buildGhat(group){
 }
 export class OutScene{
  constructor(scene,compact=false){
-  this.scene=scene;this.time=0;this.zone={west:new THREE.Group(),east:new THREE.Group(),ghat:new THREE.Group()};for(const g of Object.values(this.zone)){g.visible=false;scene.add(g);}
-  buildWest(this.zone.west);this.glow=buildEast(this.zone.east);buildGhat(this.zone.ghat);
-  this.launches=['#e7e2d2','#dfe6e6','#ecdcc0'].map((c,n)=>{const m=launchModel(c);m.position.set(WORLD_MIN-28,-.6,JETTIES[n%2]+(n%2?11:-11));m.rotation.y=-Math.PI/2;this.zone.ghat.add(m);return m;});
+  this.scene=scene;this.time=0;this.zone={west:new THREE.Group(),east:new THREE.Group(),ghat:new THREE.Group(),beach:new THREE.Group(),far:new THREE.Group()};for(const g of Object.values(this.zone)){g.visible=false;scene.add(g);}
+  buildWest(this.zone.west);this.glow=buildEast(this.zone.east);buildGhat(this.zone.ghat);buildBeach(this.zone.beach);this.sea=buildBackdrop(this.zone.far);this.zone.far.visible=true;this.far=null;
+  this.launches=['#e7e2d2','#dfe6e6','#ecdcc0'].map((c,n)=>{const m=launchModel(c);if(n===1){m.position.set(WORLD_MIN-28,-.6,JETTIES[1]+11);m.rotation.y=-Math.PI/2;this.zone.ghat.add(m);}else if(n===2){m.position.set(BANK-420,-.6,-800);m.rotation.y=.7;this.zone.beach.add(m);}else scene.add(m);return m;});this.ferry=this.launches[0];
+  for(const s of LAND.slots)if(s.kind==='heli'){const w=new THREE.Mesh(new THREE.CircleGeometry(5.4,28),new THREE.MeshStandardMaterial({color:'#6b7472',roughness:1}));w.rotation.x=-Math.PI/2;w.position.set(s.x,groundHeight(s.x,s.z)+.1,s.z);const h=[];for(const q of [-1,1])h.push({w:.5,h:.03,d:4,x:s.x+q*1.3,y:groundHeight(s.x,s.z)+.13,z:s.z,c:'#fff6e2'});h.push({w:2.6,h:.03,d:.5,x:s.x,y:groundHeight(s.x,s.z)+.13,z:s.z,c:'#fff6e2'});const g=this.zone[s.x>0?'east':'beach'];g.add(w);still(g,cube,h);}
   this.porters=Array.from({length:compact?5:9},(_,n)=>{const m=porterModel(['#bd684f','#5d8e9b','#d0be81','#7fa36b'][n%4]);this.zone.ghat.add(m.group);return m;});
   this.trains=[0,1].map(()=>{const g=railTrain();g.visible=false;scene.add(g);return g;});this.jet=airliner('#1f8a5b');this.zone.east.add(this.jet);
   this.arms=Array.from({length:10},()=>{const p=new THREE.Group();for(let k=0;k<5;k++)box(p,.14,.16,1.94,0,0,1+k*1.94,k%2?'#f4efe0':'#d6432f');bake(p);p.visible=false;scene.add(p);return {p,down:0};});this.closed=new Set();
@@ -67,13 +100,15 @@ export class OutScene{
  }
  /** Gate arms that are solid right now. */
  gates(){return [...this.closed].flatMap(gateArms);}
- update(dt,p,time,night=0){
-  this.time+=dt;const {west,east,ghat}=this.zone;west.visible=p.x<WORLD_MIN+110;east.visible=p.x>WORLD_MAX-150&&p.x<WORLD_MAX+900;ghat.visible=p.x<WORLD_MIN+150&&p.x>BANK-90&&p.z<JETTIES[1]+190&&p.z>JETTIES[0]-190;this.glow.emissiveIntensity=night*1.5;
-  let loud=0;this.trains.forEach((g,n)=>{const t=railAt(time,n),d=Math.hypot(RAIL_X-p.x,t.z-p.z);g.visible=t.visible&&d<240;g.position.set(RAIL_X,.35+(t.speed?Math.sin(this.time*21)*.015:0),t.z);if(t.speed)loud=Math.max(loud,1-d/95);});
+ update(dt,p,time,night=0,high=0,city=null){
+  this.time+=dt;const {west,east,ghat,beach}=this.zone,see=Math.min(700,high*7);west.visible=p.x<WORLD_MIN+110+see&&p.z>-790-see;east.visible=p.x>WORLD_MAX-150-see&&p.x<WORLD_MAX+900;ghat.visible=p.x<WORLD_MIN+150+see&&p.x>BANK-90-see&&p.z<JETTIES[1]+190+see&&p.z>JETTIES[0]-190-see;beach.visible=p.x<WORLD_MIN+90+see&&p.z<-250+see;
+  if(high>6&&city&&!this.far)this.far=new FarCity(this.scene);if(city)this.far?.update(high>6,city);
+  const f=launchAt(time);this.ferry.visible=Math.hypot(f.x-p.x,f.z-p.z)<260+see;this.ferry.position.set(f.x,-.6+Math.sin(time*.8)*.06,f.z);this.ferry.rotation.y=f.yaw;this.glow.emissiveIntensity=night*1.5;
+  let loud=0;this.trains.forEach((g,n)=>{const t=railAt(time,n),d=Math.hypot(RAIL_X-p.x,t.z-p.z);g.visible=t.visible&&d<240+see;g.position.set(RAIL_X,.35+(t.speed?Math.sin(this.time*21)*.015:0),t.z);if(t.speed)loud=Math.max(loud,1-d/95);});
   const roads=crossingNear(p.x,p.z);this.closed.clear();for(const k of roads)if(gateClosed(k,time))this.closed.add(k);
   this.arms.forEach((a,n)=>{const k=roads[n>>1],arm=k===undefined?null:gateArms(k)[n%2];a.p.visible=Boolean(arm);if(!arm)return;const want=this.closed.has(k)?1:0;a.down+=Math.max(-dt*.9,Math.min(dt*.9,want-a.down));const s=n%2?1:-1;a.p.position.set(arm.x,1.15,arm.z+s*4.9);a.p.rotation.set((1-a.down)*-1.35*1,s>0?Math.PI:0,0);});
   const j=planeAt(this.time);this.jet.visible=j.visible;this.jet.position.set(j.x,j.y,j.z);this.jet.rotation.set(j.pitch,j.yaw,0);if(east.visible&&j.visible)loud=Math.max(loud,1.1-Math.hypot(j.x-p.x,j.y,j.z-p.z)/210);
-  if(ghat.visible){this.porters.forEach((m,n)=>{const len=36,u=(this.time*(1.1+n%3*.15)+n*9)%(len*2),out=u<len,x=out?u:len*2-u;m.group.position.set(WORLD_MIN+1-x,.22,JETTIES[n%2]+((n%3)-1)*1.7);m.group.rotation.y=out?-Math.PI/2:Math.PI/2;m.legs.forEach((l,i)=>l.rotation.x=Math.sin(this.time*7+n+i*Math.PI)*.45);});this.launches.forEach((g,n)=>{g.position.y=-.6+Math.sin(this.time*.8+n)*.08;if(n===2){const u=(this.time*3.4)%560;g.position.set(WORLD_MIN-62,g.position.y,JETTIES[0]-240+u);g.rotation.y=0;}});}
+  if(ghat.visible){this.porters.forEach((m,n)=>{const len=36,u=(this.time*(1.1+n%3*.15)+n*9)%(len*2),out=u<len,x=out?u:len*2-u;m.group.position.set(WORLD_MIN+1-x,.22,JETTIES[n%2]+((n%3)-1)*1.7);m.group.rotation.y=out?-Math.PI/2:Math.PI/2;m.legs.forEach((l,i)=>l.rotation.x=Math.sin(this.time*7+n+i*Math.PI)*.45);});this.launches[1].position.y=-.6+Math.sin(this.time*.8)*.08;}
   this.zoo.visible=Math.hypot(midOf(14)-p.x,midOf(21)-p.z)<150;if(this.zoo.visible)this.zoo.children.forEach((m,n)=>m.rotation.y=m.userData.yaw+Math.sin(this.time*.35+n*2)*.5);
   return Math.max(0,loud);
  }
@@ -83,8 +118,8 @@ export class ParkedCars{
  constructor(scene,compact=false){this.scene=scene;this.max=compact?7:14;this.list=[];this.taken=new Set();this.wait=0;}
  update(dt,p,slots){
   this.wait-=dt;for(const v of [...this.list])if(Math.hypot(v.x-p.x,v.z-p.z)>125)this.drop(v);
-  if(this.wait>0||this.list.length>=this.max)return;this.wait=.12;const s=slots.filter(s=>!this.taken.has(s.seed)&&(s.seed*7)%10<8&&!this.list.some(v=>v.seed===s.seed)&&Math.hypot(s.x-p.x,s.z-p.z)<110).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(!s)return;
-  const kind=['car','car','moto','cng','car','leguna','gt','car','storm','rickshaw'][(s.seed*13)%10],color=PAINTS[(s.seed*5)%PAINTS.length],spec=VEHICLES[kind],model=vehicleModel(kind,color);if(model.driver)model.driver.group.visible=false;model.group.position.set(s.x,.3,s.z);model.group.rotation.y=s.yaw;this.scene.add(model.group);this.list.push({...s,kind,color,hx:spec.hx,hz:spec.hz,model});
+  if(this.wait>0||this.list.length>=this.max)return;this.wait=.12;const s=slots.filter(s=>!this.taken.has(s.seed)&&(s.kind||(s.seed*7)%10<8)&&!this.list.some(v=>v.seed===s.seed)&&Math.hypot(s.x-p.x,s.z-p.z)<110).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(!s)return;
+  const kind=s.kind||['car','car','moto','cng','car','leguna','gt','car','storm','rickshaw'][(s.seed*13)%10],color=s.kind?VEHICLES[s.kind].color:PAINTS[(s.seed*5)%PAINTS.length],spec=VEHICLES[kind],model=vehicleModel(kind,color);if(model.driver)model.driver.group.visible=false;model.group.position.set(s.x,s.kind?.12:.3,s.z);model.group.rotation.y=s.yaw;this.scene.add(model.group);this.list.push({...s,kind,color,hx:spec.hx,hz:spec.hz,model});
  }
  drop(v){v.model.dispose();this.list.splice(this.list.indexOf(v),1);}
  take(v){this.taken.add(v.seed);this.drop(v);return {kind:v.kind,color:v.color,x:v.x,z:v.z,yaw:v.yaw};}

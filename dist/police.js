@@ -1,8 +1,8 @@
 // Police cars chase along the street grid; an officer continues on foot when the player does.
-import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-6';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-6';
-import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-6';
-import {vehicleModel,personModel,bake} from './models.js?v=dhaka-6';
+import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-7';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-7';
+import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-7';
+import {vehicleModel,personModel,bake} from './models.js?v=dhaka-7';
 const onRoad=v=>{const i=roadIndex(v);return Math.abs(v-ROAD_CENTERS[i])<13?i:-1;};
 /** Where should a car at p steer next to reach t without cutting through a block? */
 /** Between the city and the land outside, everyone goes through the same two gates on the middle street. */
@@ -83,7 +83,7 @@ export class PoliceForce{
  nearest(t){let d=Infinity;for(const u of this.units)d=Math.min(d,Math.hypot((u.foot||u).x-t.x,(u.foot||u).z-t.z));return d;}
  /** The player's vehicle struck a police car. */
  shove(u,normal,amount){if(amount>7.5&&!(u.air&&!u.air.landed)){u.air=toss(Math.min(5.6,amount*.42),(normal.x*Math.cos(u.yaw)-normal.z*Math.sin(u.yaw)>0?-1:1)*(amount>10?Math.PI*2:0),.3);}u.kx-=normal.x*amount;u.kz-=normal.z*amount;if(amount<1)return;u.stun=Math.max(u.stun,Math.min(2.4,.5+amount*.12));u.speed*=.3;}
- punch(x,z,yaw){for(const u of this.units){const f=u.foot;if(f&&Math.hypot(f.x-x,f.z-z)<1.9){f.stun=2.6;return u;}}return null;}
+ punch(x,z,yaw,reach=1.9){for(const u of this.units){const f=u.foot;if(f&&Math.hypot(f.x-x,f.z-z)<reach){f.stun=2.6;return u;}}return null;}
  /** t: {x,z,speed,onFoot}. Returns what happened this frame. */
  update(dt,t,stars,obstacles){
   const out={seen:false,busted:false,ram:null};this.time+=dt;const wanted=Math.min(this.limit,stars);this.track=Math.max(0,this.track-dt);

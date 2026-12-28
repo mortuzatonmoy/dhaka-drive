@@ -1,7 +1,8 @@
 // Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
-import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-6';
-import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-6';
-import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-6';
+import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-7';
+import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-7';
+import {readWeapons} from './weapons.js?v=dhaka-7';
+import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-7';
 
 export const VEHICLES={
  gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:1,price:18000,color:'#f36b35',sound:'sport',radio:true},
@@ -15,7 +16,9 @@ export const VEHICLES={
  ambulance:{name:'অ্যাম্বুলেন্স',max:24,reverse:7,accel:10,brake:18,grip:.2,mass:2100,hx:1,hz:2.35,probe:[-1.35,0,1.35],armor:.6,price:15000,color:'#f1f3ee',sound:'car',radio:true},
  bus:{name:'লোকাল বাস',max:15,reverse:5,accel:4.8,brake:11,grip:.15,mass:7000,hx:1.25,hz:4.2,probe:[-3,-1.5,0,1.5,3],radius:1.2,armor:.35,price:12000,color:'#b8443a',sound:'bus',radio:true},
  police:{name:'পুলিশের গাড়ি',max:25,reverse:8,accel:12,brake:20,grip:.21,mass:1300,hx:.98,hz:1.85,armor:.8,color:'#eef0ea',sound:'car',radio:true},
- rab:{name:'র‍্যাবের গাড়ি',max:30,reverse:8,accel:14,brake:22,grip:.215,mass:1700,hx:.98,hz:1.85,armor:.6,color:'#1b2024',sound:'sport',radio:true}
+ rab:{name:'র‍্যাবের গাড়ি',max:30,reverse:8,accel:14,brake:22,grip:.215,mass:1700,hx:.98,hz:1.85,armor:.6,color:'#1b2024',sound:'sport',radio:true},
+ heli:{name:'হেলিকপ্টার',max:36,reverse:10,accel:11,brake:18,grip:.2,mass:2400,hx:1.15,hz:3.4,probe:[-1.6,0,1.6],armor:1.1,color:'#c62f36',sound:'car',air:true},
+ plane:{name:'ছোট প্লেন',max:46,reverse:4,accel:11,brake:17,grip:.12,mass:1500,hx:1.2,hz:3.6,probe:[-2,0,2],armor:1.3,color:'#e8c14c',sound:'car',air:true}
 };
 // Anything with four wheels and some pace can slide on the handbrake.
 for(const kind of ['gt','storm','car','cng','leguna','ambulance','police','rab'])VEHICLES[kind].drift=true;
@@ -24,7 +27,7 @@ export const money=n=>'৳'+bn(Math.round(n).toLocaleString('en-IN'));
 
 // --- Wanted level -------------------------------------------------------------
 export const STAR_HEAT=[20,50,100,170,260];
-export const CRIMES={bump:7,person:26,bike:16,steal:12,stealPolice:45,punch:11,police:28};
+export const CRIMES={bump:7,person:26,bike:16,steal:12,stealPolice:45,punch:11,police:28,gun:24};
 export class Wanted{
  constructor(){this.heat=0;this.hidden=0;}
  get stars(){let n=0;while(n<5&&this.heat>=STAR_HEAT[n])n++;return n;}
@@ -74,7 +77,7 @@ export function floodAt(x,z){const ix=roadIndex(x),j=blockIndex(z),cz=midOf(j);r
 
 // --- Save data ----------------------------------------------------------------
 export const SAVE_KEY='dhaka-drive-save-v1';
-export const newSave=()=>({money:1000,health:100,story:0,jobs:0,clock:480,visited:[],owned:[{kind:'gt',color:VEHICLES.gt.color,hp:100}],active:0,sound:true,speech:true,station:0,found:[],daily:null,records:newRecords(),settings:newSettings()});
+export const newSave=()=>({money:1000,health:100,story:0,jobs:0,clock:480,visited:[],owned:[{kind:'gt',color:VEHICLES.gt.color,hp:100}],active:0,sound:true,speech:true,station:0,found:[],daily:null,records:newRecords(),settings:newSettings(),weapons:['fist'],weapon:'fist'});
 export function readSave(text){
  const base=newSave();let raw;try{raw=JSON.parse(text);}catch{return base;}
  if(!raw||typeof raw!=='object')return base;
@@ -82,6 +85,6 @@ export function readSave(text){
  const owned=(Array.isArray(raw.owned)?raw.owned:[]).filter(v=>v&&VEHICLES[v.kind]?.price).slice(0,8).map(v=>({kind:v.kind,color:/^#[0-9a-f]{6}$/i.test(v.color)?v.color:VEHICLES[v.kind].color,hp:num(v.hp,0,100,100),...(v.up?{up:readUpgrades(v.up)}:{})}));
  if(!owned.length)owned.push(...base.owned);
  return {money:Math.floor(num(raw.money,0,1e9,base.money)),health:num(raw.health,20,100,100),story:Math.floor(num(raw.story,0,99,0)),jobs:Math.floor(num(raw.jobs,0,1e6,0)),clock:num(raw.clock,0,DAY_MINUTES-1,base.clock),
-  visited:(Array.isArray(raw.visited)?raw.visited:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<17).filter((n,i,a)=>a.indexOf(n)===i),owned,active:Math.floor(num(raw.active,0,owned.length-1,0)),sound:raw.sound!==false,speech:raw.speech!==false,station:Math.floor(num(raw.station,0,3,0)),
-  found:[...new Set((Array.isArray(raw.found)?raw.found:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<HIDDEN.length))],daily:readDaily(raw.daily),records:readRecords(raw.records,VEHICLES),settings:readSettings(raw.settings)};
+  visited:(Array.isArray(raw.visited)?raw.visited:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<19).filter((n,i,a)=>a.indexOf(n)===i),owned,active:Math.floor(num(raw.active,0,owned.length-1,0)),sound:raw.sound!==false,speech:raw.speech!==false,station:Math.floor(num(raw.station,0,3,0)),
+  found:[...new Set((Array.isArray(raw.found)?raw.found:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<HIDDEN.length))],daily:readDaily(raw.daily),records:readRecords(raw.records,VEHICLES),settings:readSettings(raw.settings),...readWeapons(raw)};
 }

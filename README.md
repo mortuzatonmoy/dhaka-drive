@@ -33,7 +33,16 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 - **Map:** round, with the player in the middle. It turns with the vehicle so that ahead is always up; “উ” on the rim marks north. A yellow line shows the shortest way along the streets to the current mission or through the remaining checkpoints. M switches to a still view of the whole city.
 - **Saving:** money, health, vehicles, story and discoveries are kept in this browser. “সব মুছে নতুন খেলা” in the pause menu erases them.
 
+- **Big map:** M (or a tap on the round map) opens the whole world. Drag, zoom, and tap anywhere for a yellow route, inside or outside the city.
+- **Flying:** a helicopter and a small plane, roof landings, and a parachute that opens by itself if you forget.
+- **Rides:** board the train at the station and the river launch at the terminal or the beach pier; walk about inside or on the roof.
+- **Beach and village:** a beach with people in beachwear (the player changes too), and cycle-vans, tractors, cyclists and walkers on the village roads.
+- **Damage and traffic:** doors, bumpers and bonnets come off, tyres burst. Traffic turns at junctions, changes lanes, honks and pulls over for sirens.
+- **Weapons:** stick, hockey stick, slingshot and, later in the story, a pistol. Bought on the phone. Six more missions use the new places.
+
 ## Controls
+
+M big map · 1–5 weapon · T roof or inside while riding · In the air: Space up, Shift down, E jump, then Space for the parachute
 
 WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake / drift or run · Shift (or N) nitro or run · H horn · X or click punch · P phone · V any vehicle · T take by force · O photo · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have their own layout that keeps the road clear: map in the corner (tap for the whole city), steering on the left (a thumb can slide between the two arrows), pedals on the right, nitro level on its button, and actions only when there is something to do. Camera, sound, photo and return-to-road are in the pause menu. Turning the phone sideways gives the widest view.
 
@@ -44,6 +53,8 @@ WASD / arrows move · E or F get in / out, use a place · G garage while driving
 **Settings** (pause menu): graphics quality, festival dressing and a frame counter. On automatic quality the game lowers shadows and resolution when it runs under 32 frames a second.
 
 ## Code map
+
+`flight.js` (aircraft, falling, parachute), `rides.js` (train and launch decks), `weapons.js`, `outlife.js` (village and beach people), `bigmap.js`, `damage.js`.
 
 `rules.js` (vehicles, wanted level, signals, clock, save data), `missions.js` (story, jobs, step engine) `physics.js`, `stunts.js` (nitro, drift, combo), `extras.js` (upgrades, keepsakes, daily challenge), `modes.js` (trials, survival, records, settings), `metro.js` (line and timetable), `districts.js` (neighbourhoods and their buildings), `landmarks.js`, `outlands.js` (land, heights and bounds outside the city), `railway.js`, `interiors.js`, `route.js` (map line, photo camera) and `gamepad.js` are free of rendering code. `police.js`, `city-world.js`, `sky.js`, `audio.js`, `sfx.js`, `rivals.js`, `scenery.js` (trains, boats, festivals), `streetlife.js` (animals, sellers), `outland-scene.js` (land outside the city, trains, rooms, parked cars) and `models.js` build the world; `game.js` connects everything. When changing any file in `dist/`, change the `?v=` tag everywhere too so browsers do not mix old and new files. Open with `?debug` to expose the live game as `dhaka` in the console.
 
@@ -63,8 +74,8 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-88 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights and long-running traffic.
+103 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights and long-running traffic.
 
-This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. There are no guns and no multiplayer.
+This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. Combat is bloodless: people fall over and get up again. There is no multiplayer.
 
 Audio assets: `dist/audio/engine.wav` (7.9 s) and `dist/audio/horn.wav` (1.5 s), 32 kHz mono PCM. Generated source recordings were edited only for level, sample rate, fades and an engine loop crossfade. Original WAVs and continuation data are kept outside the public repository.
