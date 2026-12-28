@@ -1,12 +1,12 @@
 // Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
-import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-7';
-import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-7';
-import {readWeapons} from './weapons.js?v=dhaka-7';
-import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-7';
+import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-8';
+import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-8';
+import {readWeapons} from './weapons.js?v=dhaka-8';
+import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-8';
 
 export const VEHICLES={
- gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:1,price:18000,color:'#f36b35',sound:'sport',radio:true},
- storm:{name:'তুফান',max:32,reverse:8,accel:15,brake:25,grip:.225,mass:1150,hx:1.03,hz:2.15,armor:.9,price:40000,color:'#263a63',sound:'sport',radio:true},
+ gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:.8,price:18000,color:'#f36b35',sound:'sport',radio:true},
+ storm:{name:'তুফান',max:32,reverse:8,accel:15,brake:25,grip:.225,mass:1150,hx:1.03,hz:2.15,armor:.75,price:40000,color:'#263a63',sound:'sport',radio:true},
  car:{name:'সেডান',max:19,reverse:7,accel:9,brake:17,grip:.21,mass:1100,hx:.98,hz:1.85,armor:1,price:4000,color:'#d0bb8b',sound:'car',radio:true},
  cng:{name:'সিএনজি',max:13,reverse:5,accel:6.5,brake:13,grip:.25,mass:500,hx:.85,hz:1.3,probe:[-.5,.5],radius:.8,armor:1.5,price:2500,color:'#327963',sound:'cng',radio:true},
  rickshaw:{name:'রিকশা',max:7.5,reverse:2,accel:3.4,brake:8,grip:.3,mass:240,hx:.85,hz:1.45,probe:[-.6,.6],radius:.75,armor:1.8,price:900,color:'#43957c',sound:'bell'},
@@ -46,7 +46,7 @@ export class Wanted{
 }
 export const fineFor=(stars,cash)=>Math.min(cash,250*Math.max(1,stars));
 export const hospitalBill=cash=>Math.min(cash,400);
-export function crashDamage(speed,spec){return {vehicle:Math.max(0,speed-4)*1.7*(spec.armor||1),player:Math.max(0,speed-9)*1.15*(spec.mass<300?2:1)};}
+export function crashDamage(speed,spec){return {vehicle:Math.max(0,speed-5)**1.35*.62*(spec.armor||1),player:Math.max(0,speed-9)*1.15*(spec.mass<300?2:1)};}
 export const repairCost=hp=>Math.ceil((100-clamp(hp,0,100))*6);
 
 // --- Traffic signals ----------------------------------------------------------

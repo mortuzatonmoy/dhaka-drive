@@ -1,8 +1,9 @@
 // Life beyond the city: cycle-vans, tractors, bicycles and walkers on the village roads, and people at the beach.
-import {seededRandom,clamp} from './city-layout.js?v=dhaka-7';
-import {OUTROADS,BANK,BEACH,SHORE,LAND,groundHeight,sideOf} from './outlands.js?v=dhaka-7';
-import {toss,stepToss,tossPose} from './physics.js?v=dhaka-7';
-import {personModel,bicycleModel,motoModel,vanModel,tractorModel,beachModel,box,bake} from './models.js?v=dhaka-7';
+import {seededRandom,clamp} from './city-layout.js?v=dhaka-8';
+import {OUTROADS,BANK,BEACH,SHORE,LAND,groundHeight,sideOf} from './outlands.js?v=dhaka-8';
+import {thrown} from './crash.js?v=dhaka-8';
+import {toss,stepToss,tossPose} from './physics.js?v=dhaka-8';
+import {personModel,bicycleModel,motoModel,vanModel,tractorModel,beachModel,box,bake} from './models.js?v=dhaka-8';
 const SPEC={van:{speed:2.6,half:1.7,hx:.8,as:'rickshaw'},tractor:{speed:3.4,half:3,hx:1.1,as:'cng',heavy:true},bike:{speed:3.4,half:1.1,hx:.4,as:'bike'},moto:{speed:8.5,half:1.1,hx:.45,as:'moto'},person:{speed:1.25,half:.32,hx:.3,as:'person'}};
 const ROADS=[0,1,2,3,6,7],NAMES={van:'ভ্যানচালক',tractor:'ট্রাক্টরচালক',bike:'সাইকেল আরোহী',moto:'বাইকার',person:'গ্রামের মানুষ'};
 const LINES={van:['আস্তে ভাই! ভ্যানে মানুষ আছে!'],tractor:['ট্রাক্টরের সাথে লাগতে আসো?'],bike:['আরে! আমার সাইকেল!'],moto:['ও ভাই, গ্রামে এত জোরে চালায়?'],person:['বাবাগো! দেখে চালাও!']};
@@ -23,7 +24,7 @@ export class OutLife{
  }
  obstacles(){const out=[];for(const a of this.list){if(!a.m.group.visible||a.crash)continue;const t=Math.abs(Math.sin(a.yaw)),c=Math.abs(Math.cos(a.yaw)),{hx,half}=a.spec;out.push({x:a.x,z:a.z,hx:c*hx+t*half,hz:t*hx+c*half,kind:a.kind,actor:a,velocity:{x:Math.sin(a.yaw)*a.speed,z:Math.cos(a.yaw)*a.speed},h:2.2});}return out;}
  /** Something drove into one of them. Everybody gets up again. */
- impact(k){const a=k.obstacle.actor;if(a.crash)return null;const heavy=a.spec.heavy,v=Math.min(heavy?5:13,k.impulse/(k.mass||200)*.75);if(v<1.2)return {actor:a,kind:a.kind,fallen:false,broken:false};const fall=k.fallen||v>3.5&&!heavy;a.crash={air:toss(Math.min(6.5,heavy?.8:1+v*.32),fall?(v>8?Math.PI*2.5:Math.PI/2)*(this.rng()<.5?-1:1):0),vx:-k.normal.x*v,vz:-k.normal.z*v,fall};return {actor:a,kind:a.kind,fallen:fall,broken:false};}
+ impact(k){const a=k.obstacle.actor;if(a.crash)return null;const heavy=a.spec.heavy,dv=k.impulse/(k.mass||200),t=thrown(a.is==='person'?'person':'bike',dv),v=heavy?Math.min(5,dv*.5):t.out;if(v<1.2)return {actor:a,kind:a.kind,fallen:false,broken:false};const fall=k.fallen||v>3.5&&!heavy;a.crash={air:toss(heavy?.8:t.up,fall?t.turn*(this.rng()<.5?-1:1):0),vx:-k.normal.x*v,vz:-k.normal.z*v,fall};return {actor:a,kind:a.kind,fallen:fall,broken:false};}
  strike(a,yaw,power=1){if(a.crash)return null;if(a.is==='tractor'||a.is==='van'){a.flee=this.time+5;return {actor:a,vehicle:true,down:false};}a.hp-=power;if(a.hp<=0){a.crash={air:toss(1.6+power*.5,Math.PI/2),vx:Math.sin(yaw)*(2+power),vz:Math.cos(yaw)*(2+power),fall:true};a.hp=3;return {actor:a,down:true};}a.flee=this.time+4;return {actor:a,down:false};}
  punch(x,z,yaw,{reach=1.9,power=1}={}){let hit=null,best=reach;for(const a of this.list){if(!a.m.group.visible||a.crash||a.spec.heavy)continue;const dx=a.x-x,dz=a.z-z,d=Math.hypot(dx,dz);if(d<best+a.spec.half*.5&&(d<.7||(dx*Math.sin(yaw)+dz*Math.cos(yaw))/d>.45)){best=d;hit=a;}}return hit?this.strike(hit,yaw,power):null;}
  react(a){const l=LINES[a.is];return l[Math.floor(this.rng()*l.length)];}
@@ -45,7 +46,7 @@ export class OutLife{
   }
  }
  draw(a,dt){const g=a.m.group,y=groundHeight(a.x,a.z)+.04,ahead=groundHeight(a.x+Math.sin(a.yaw)*1.4,a.z+Math.cos(a.yaw)*1.4);let d=Math.atan2(Math.sin(a.yaw-g.rotation.y),Math.cos(a.yaw-g.rotation.y));g.position.set(a.x,Math.max(y,a.beach?-.45:y),a.z);g.rotation.set(a.is==='person'?0:-Math.atan((ahead-y+.04)/1.4),Math.abs(d)>2?a.yaw:g.rotation.y+d*Math.min(1,dt*7),0);a.phase+=a.speed*dt*(a.child?4.6:3.3);if(a.is==='person'){a.m.legs.forEach((l,i)=>l.rotation.x=a.speed>.1?Math.sin(a.phase+i*Math.PI)*.5:0);a.m.arms.forEach((l,i)=>l.rotation.x=this.time<a.flee?-2.6:a.speed>.1?-Math.sin(a.phase+i*Math.PI)*.4:0);}else for(const w of a.m.wheels)w.rotation.x+=a.speed*dt/.42;}
- fly(a,dt,walls){const c=a.crash;stepToss(c.air,dt);const x=a.x+c.vx*dt,z=a.z+c.vz*dt;if(!walls.some(o=>Math.abs(x-o.x)<o.hx+.5&&Math.abs(z-o.z)<o.hz+.5)&&x<BANK-1){a.x=x;a.z=z;}else{c.vx*=-.3;c.vz*=-.3;}const k=Math.exp(-(c.air.landed?3.5:.3)*dt);c.vx*=k;c.vz*=k;const p=tossPose(c.air,a.is==='person'?.36:1.1);a.m.group.position.set(a.x,groundHeight(a.x,a.z)+p.y+.04,a.z);a.m.group.rotation.set(0,a.yaw,p.roll);if(c.air.age>c.air.time+(c.fall?3.2:.8)){a.crash=null;a.flee=this.time+4;a.speed=0;if(!a.beach){a.placed=Math.hypot(a.x-pointOn(a.road,a.s).x,a.z-pointOn(a.road,a.s).z)<12;}else a.home=clamp(a.x-a.s,BEACH.x0+50,BEACH.x1-50);}}
+ fly(a,dt,walls){const c=a.crash;stepToss(c.air,dt);const x=a.x+c.vx*dt,z=a.z+c.vz*dt;if(!walls.some(o=>Math.abs(x-o.x)<o.hx+.5&&Math.abs(z-o.z)<o.hz+.5)&&x<BANK-1){a.x=x;a.z=z;}else{c.vx*=-.3;c.vz*=-.3;}const pace=Math.hypot(c.vx,c.vz),k=c.air.landed&&pace?Math.max(0,1-6.8*dt/pace):1;c.vx*=k;c.vz*=k;const p=tossPose(c.air,a.is==='person'?.36:1.1);a.m.group.position.set(a.x,groundHeight(a.x,a.z)+p.y+.04,a.z);a.m.group.rotation.set(0,a.yaw,p.roll);if(c.air.age>c.air.time+(c.fall?3.2:.8)){a.crash=null;a.flee=this.time+4;a.speed=0;if(!a.beach){a.placed=Math.hypot(a.x-pointOn(a.road,a.s).x,a.z-pointOn(a.road,a.s).z)<12;}else a.home=clamp(a.x-a.s,BEACH.x0+50,BEACH.x1-50);}}
 }
 /** People who stay put at the beach, and children playing in the shallows. */
 class Resting{
