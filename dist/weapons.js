@@ -1,5 +1,5 @@
 // What the player can carry, and who gets hit. Nobody is ever killed: people fall, get up and run. Pure rules.
-import {within} from './boxes.js?v=dhaka-9';
+import {within} from './boxes.js?v=dhaka-10';
 export const WEAPONS={
  fist:{name:'খালি হাত',reach:1.9,power:1,cool:.42,price:0},
  stick:{name:'লাঠি',hint:'দুই বাড়িতে কাত',reach:2.5,power:2,cool:.5,price:200},

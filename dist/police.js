@@ -1,11 +1,11 @@
 // Police cars chase along the street grid; an officer continues on foot when the player does.
-import {ISH} from './map.js?v=dhaka-9';
-import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-9';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-9';
-import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-9';
-import {vehicleModel,personModel,bake} from './models.js?v=dhaka-9';
+import {ISH} from './map.js?v=dhaka-10';
+import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-10';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-10';
+import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-10';
+import {vehicleModel,personModel,bake} from './models.js?v=dhaka-10';
 /** The other map's rules, loaded only when it is being played. */
-const I=ISH?await import('./ishwardi.js?v=dhaka-9'):null;
+const I=ISH?await import('./ishwardi.js?v=dhaka-10'):null;
 const EDGE=I?I.FAR:{x0:WORLD_MIN,x1:WORLD_MAX,z0:WORLD_MIN,z1:WORLD_MAX};
 const onRoad=v=>{const i=roadIndex(v);return Math.abs(v-ROAD_CENTERS[i])<13?i:-1;};
 /** Where should a car at p steer next to reach t without cutting through a block? */

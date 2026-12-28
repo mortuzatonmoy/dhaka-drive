@@ -6,7 +6,7 @@ async function play(map){
  if(map==='ishwardi'){document.title='ঢাকা ড্রাইভ — ঈশ্বরদী';$('town-name').textContent='ঈশ্বরদী';$('loading-title').textContent='ঈশ্বরদী তৈরি হচ্ছে…';document.body.classList.add('ishwardi');}
  // Let the message appear before the heavy work starts.
  await new Promise(done=>setTimeout(done,40));
- try{await import('./game.js?v=dhaka-9');}catch(error){console.error(error);const e=$('error');if(!e.textContent){e.textContent='গেম লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করো।';const b=document.createElement('button');b.textContent='আবার চেষ্টা করো';b.onclick=()=>location.reload();e.append(b);}e.classList.remove('hidden');}
+ try{await import('./game.js?v=dhaka-10');}catch(error){console.error(error);const e=$('error');if(!e.textContent){e.textContent='গেম লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করো।';const b=document.createElement('button');b.textContent='আবার চেষ্টা করো';b.onclick=()=>location.reload();e.append(b);}e.classList.remove('hidden');}
 }
 $('town-change').onclick=()=>location.assign(location.pathname);
 // A link can name the town; a friend's challenge is always in Dhaka.

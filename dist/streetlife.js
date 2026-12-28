@@ -1,12 +1,12 @@
 // Dogs, cows, crows and jhalmuri sellers. Animals always step aside or stand firm; none can be hurt.
-import {ISH} from './map.js?v=dhaka-9';
+import {ISH} from './map.js?v=dhaka-10';
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-9';
-import {zoneAt} from './districts.js?v=dhaka-9';
-import {pointBlocked} from './physics.js?v=dhaka-9';
-import {dogModel,cowModel,crowModel,jhalmuriModel} from './models.js?v=dhaka-9';
+import {ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-10';
+import {zoneAt} from './districts.js?v=dhaka-10';
+import {pointBlocked} from './physics.js?v=dhaka-10';
+import {dogModel,cowModel,crowModel,jhalmuriModel} from './models.js?v=dhaka-10';
 /** The other map's rules, loaded only when it is being played. */
-const I=ISH?await import('./ishwardi.js?v=dhaka-9'):null;
+const I=ISH?await import('./ishwardi.js?v=dhaka-10'):null;
 const FLOOR=ISH?.03:.22,near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const SNACK=20,SNACK_HEALTH=10;
 const SHARE={old:.62,market:.75,slum:.5,mid:.35,posh:.12,industry:.3};

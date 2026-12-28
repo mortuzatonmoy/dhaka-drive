@@ -1,9 +1,9 @@
 // Draws Ishwardi's ground, roads, railway, river, bridges and everything that is seen from afar.
 import * as THREE from './vendor/three.module.js';
-import {BOUNDS,FAR,EDGES,NODES,LINKS,WATER,RIVER,RAILS,MAIN,BANKS,railHeight,along,railAt,TRAINS,CROSSINGS,crossingClosed,crossingArms,PLATFORMS,FIELDS,FUEL,APRON,HELIPAD,TOWERS,RUNWAY,TAXIWAYS,BRIDGE,bridgeHeight,BUILDINGS,SHOPS,REACTORS,nearestRoad,buildingAt,roadGap,inPolygon,wet,seeded} from './ishwardi.js?v=dhaka-9';
-import {WALL_PARTS,WAGONS,BANK_PARTS,SPAN,SPANS,PIERS,PYLONS,POSTS} from './ish-fixed.js?v=dhaka-9';
-import {box,bake,railTrain,boatModel} from './models.js?v=dhaka-9';
-import {signMaterial} from './city-world.js?v=dhaka-9';
+import {BOUNDS,FAR,EDGES,NODES,LINKS,WATER,RIVER,RAILS,MAIN,BANKS,railHeight,along,railAt,TRAINS,CROSSINGS,crossingClosed,crossingArms,PLATFORMS,FIELDS,FUEL,APRON,HELIPAD,TOWERS,RUNWAY,TAXIWAYS,BRIDGE,bridgeHeight,BUILDINGS,SHOPS,REACTORS,nearestRoad,buildingAt,roadGap,inPolygon,wet,seeded} from './ishwardi.js?v=dhaka-10';
+import {WALL_PARTS,WAGONS,BANK_PARTS,SPAN,SPANS,PIERS,PYLONS,POSTS} from './ish-fixed.js?v=dhaka-10';
+import {box,bake,railTrain,boatModel} from './models.js?v=dhaka-10';
+import {signMaterial} from './city-world.js?v=dhaka-10';
 const cube=new THREE.BoxGeometry(1,1,1),drum=new THREE.CylinderGeometry(1,1,1,16),plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9}),distant=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.95,fog:false}),pose=new THREE.Object3D(),tint=new Map(),paint=c=>{if(!tint.has(c))tint.set(c,new THREE.Color(c));return tint.get(c);};
 pose.rotation.order='YXZ';
 /** Instanced shapes, split into squares so that what is behind the camera is not drawn. */

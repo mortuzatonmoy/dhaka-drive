@@ -1,8 +1,9 @@
 // What stands on each 100 m tile of Ishwardi: houses, shops, works, fields, trees and stalls, as plain boxes. Pure: no Three.js.
-import {BUILDINGS,LAMPS,STALLS,FIELDS,OPEN,PLATFORMS,TOWERS,WATER,seeded,roadGap,wet,onRails,buildingAt,inPolygon,zoneOf,inArea,insideWorld,groundHeight,FAR} from './ishwardi.js?v=dhaka-9';
+import {BUILDINGS,LAMPS,STALLS,FIELDS,OPEN,PLATFORMS,TOWERS,WATER,seeded,roadGap,wet,onRails,buildingAt,inPolygon,zoneOf,inArea,insideWorld,groundHeight,FAR} from './ishwardi.js?v=dhaka-10';
 export const TILE=100;
 const WALL=['#d9c7a3','#b9cbb8','#cfa48c','#c9c4b2','#a3bcc0','#d2b48f','#b7a9bd','#e0cfae','#c4d2a8','#d8a27c'],TIN=['#8f9aa0','#a05f45','#7f8f94','#93705a','#6f8a90'],MUD=['#b98f68','#a87c57','#8fa6a0','#7c9b86','#c2a27c'],GLASS='#4d6b75',TRIM='#efe7d2',DOOR='#6b4a35';
-export const SIGNS=['মনিকা স্টোর','শামীম ড্রাগ হাউস','আজিজ ফার্মেসি','সুমন ফার্মেসি','মামুন ড্রাগ হাউস','আল হেরা ফার্মেসি','ফাতেমা ড্রাগ হাউস','কবির ফার্মেসি','মা ফার্মেসি','কুষ্টিয়া ড্রাগ হাউস','অলক স্টোর','সিধু স্টোর','জাহানারা টেলিকম','আলী স্টোর','মা প্লাজা','এস কে স্টোর'];
+// Trades, not names: these hang on shops whose real owners the map does not know.
+export const SIGNS=['মুদি দোকান','ঔষধের দোকান','চা-নাস্তা','কাপড়ের দোকান','মোবাইল সার্ভিসিং','হার্ডওয়্যার','হোটেল ও রেস্তোরাঁ','জুতার দোকান','মিষ্টির দোকান','বই ও খাতা','দর্জি ঘর','সেলুন','ইলেকট্রনিক্স','ফলের দোকান','সাইকেল মেরামত','কনফেকশনারি'];
 const index=(list,at=o=>o)=>{const m=new Map();for(const o of list){const p=at(o),k=Math.floor(p.x/TILE)+':'+Math.floor(p.z/TILE);(m.get(k)||m.set(k,[]).get(k)).push(o);}return m;};
 const HOUSES=index(BUILDINGS),CARTS=index(STALLS),LIGHTS=index(LAMPS);
 /** A pen that draws in a building's own axes with its street side at +z. */
@@ -17,8 +18,8 @@ function house(b,p,r,block){
  const wall=pick(WALL),tall=b.floors,top=tall*3.1+.35;a(W*2+.3,.3,D*2+.3,0,.15,0,'#8d8676');a(W*2,top,D*2,0,top/2,0,wall);a(W*2+.35,.22,D*2+.35,0,top+.02,0,TRIM);
  if(tall>1||r()<.4)for(const [w,d,x,z]of [[W*2,.14,0,D-.07],[W*2,.14,0,.07-D],[.14,D*2,W-.07,0],[.14,D*2,.07-W,0]])a(w,.65,d,x,top+.4,z,wall);
  const cols=Math.max(1,Math.min(4,Math.floor(W*2/3))),deep=Math.max(1,Math.min(3,Math.floor(D*2/3.6)));
- for(let f=0;f<tall;f++){const y=f*3.1+1.85;for(let k=0;k<cols;k++){const x=(k-(cols-1)/2)*(W*2/cols);if(!(f===0&&(b.shop||k===(cols>>1))))(r()<.35?glow:a)(1.1,1.2,.1,x,y,D+.02,GLASS);if(r()<.8)(r()<.3?glow:a)(1.05,1.15,.1,x,y,-D-.02,GLASS);}
-  if(!b.crowded)for(let k=0;k<deep;k++)for(const s of [-1,1])if(r()<.6)a(.1,1.1,1,s*(W+.02),y,(k-(deep-1)/2)*(D*2/deep),GLASS);
+ for(let f=0;f<tall;f++){const y=f*3.1+1.85;for(let k=0;k<cols;k++){const x=(k-(cols-1)/2)*(W*2/cols);if(!(f===0&&(b.shop||k===(cols>>1))))(r()<.35?glow:a)(1.1,1.2,.1,x,y,D+.02,GLASS);if(b.real&&r()<.8)(r()<.3?glow:a)(1.05,1.15,.1,x,y,-D-.02,GLASS);}
+  if(!b.crowded&&b.real)for(let k=0;k<deep;k++)for(const s of [-1,1])if(r()<.6)a(.1,1.1,1,s*(W+.02),y,(k-(deep-1)/2)*(D*2/deep),GLASS);
   if(f&&r()<.62){a(W*1.5,.14,1,0,f*3.1+.3,D+.48,TRIM);a(W*1.5,.07,.07,0,f*3.1+1.15,D+.94,'#5f6f6c');for(const q of [-1,0,1])a(.06,.85,.06,q*W*.74,f*3.1+.75,D+.94,'#5f6f6c');}}
  if(tall>1&&r()<.6){a(1.9,2.1,2.2,-W*.45,top+1.1,-D*.4,wall);p.drum(.55,1.1,W*.5,top+.9,-D*.45,'#23302f');}
  if(b.shop){const n=Math.max(1,Math.min(3,Math.floor(W*2/2.9)));for(let k=0;k<n;k++){const x=(k-(n-1)/2)*(W*2/n),open=r()<.75;if(open){a(W*2/n-.35,2.15,.06,x,1.4,D+.02,'#2a2622');glow(W*2/n-.6,.1,.08,x,2.3,D+.07,'#ffe2a6');for(let q=0;q<4;q++)a(.42,.32,.3,x+(q-1.5)*.5,.78,D+.24,['#c9502f','#e0b23c','#5f8f4a','#4d7fa0','#b5643f'][Math.floor(r()*5)]);a(W*2/n-.5,.55,.35,x,.4,D+.22,'#8a6844');}else a(W*2/n-.35,2.2,.08,x,1.35,D+.03,'#76888a');}
@@ -67,5 +68,7 @@ export function makeTile(i,j){
  return block;
 }
 export const tileOf=v=>Math.floor(v/TILE);
+/** Rows of shops hide what is behind them, so the dense centre is drawn less far. */
+export const reachAt=(x,z,most=330)=>Math.min(most,{bazar:235,town:285}[zoneOf(x,z)]||most);
 /** Tiles near enough to draw in detail. */
-export function tilesNear(x,z,reach=330){const out=[],i0=tileOf(x-reach),i1=tileOf(x+reach),j0=tileOf(z-reach),j1=tileOf(z+reach);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)if(Math.hypot((i+.5)*TILE-x,(j+.5)*TILE-z)<reach)out.push({i,j,key:i+':'+j});return out;}
+export function tilesNear(x,z,reach=reachAt(x,z)){const out=[],i0=tileOf(x-reach),i1=tileOf(x+reach),j0=tileOf(z-reach),j1=tileOf(z+reach);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)if(Math.hypot((i+.5)*TILE-x,(j+.5)*TILE-z)<reach)out.push({i,j,key:i+':'+j});return out;}

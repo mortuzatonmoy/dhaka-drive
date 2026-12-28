@@ -1,9 +1,9 @@
 // Ishwardi as a living town: streams its tiles and moves traffic and people along the real, winding roads.
-import {CityWorld,HALF,HEAVY,YAW,fill} from './city-world.js?v=dhaka-9';
-import {EDGES,LINKS,along,nearestRoad,roadSpot,crossingsOn,crossingClosed,groundHeight,zoneOf,PLATFORMS,inPolygon,SLOTS,roadGap,FAR} from './ishwardi.js?v=dhaka-9';
-import {makeTile,tilesNear,tileOf,SIGNS} from './ish-tiles.js?v=dhaka-9';
-import {stopping,BRAKES,PICKUP} from './crash.js?v=dhaka-9';
-import {stride,stand} from './human.js?v=dhaka-9';
+import {CityWorld,HALF,HEAVY,YAW,fill} from './city-world.js?v=dhaka-10';
+import {EDGES,LINKS,along,nearestRoad,roadSpot,crossingsOn,crossingClosed,groundHeight,zoneOf,PLATFORMS,inPolygon,SLOTS,roadGap,FAR} from './ishwardi.js?v=dhaka-10';
+import {makeTile,tilesNear,reachAt,tileOf,SIGNS} from './ish-tiles.js?v=dhaka-10';
+import {stopping,BRAKES,PICKUP} from './crash.js?v=dhaka-10';
+import {stride,stand} from './human.js?v=dhaka-10';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /** The smallest road each kind will use. */
 const ALLOW={person:8,bike:7,rickshaw:6,van:7,auto:6,cng:5,moto:7,car:5,gt:4,storm:4,bus:3,leguna:4,ambulance:5};
@@ -28,14 +28,14 @@ export function chooseNext(plan,rng){
  return best||{edge:plan.edge,fwd:!plan.fwd};
 }
 export class IshCity extends CityWorld{
- capacity(){return {cubes:14000,cylinders:1400,leaves:1700};}
+ capacity(){return {cubes:16000,cylinders:1600,leaves:1700};}
  shopNames(){return SIGNS;}
  buildGround(){this.kerb=.03;this.quota=1;}
- counts(compact){this.reach=compact?250:330;return compact?{person:26,rickshaw:7,bike:10,van:6,auto:8,cng:2,moto:7,car:4,gt:2,storm:1,bus:2,leguna:1,ambulance:1}:{person:42,rickshaw:12,bike:17,van:10,auto:16,cng:3,moto:14,car:8,gt:5,storm:3,bus:5,leguna:3,ambulance:1};}
+ counts(compact){this.reach=compact?250:330;/* A small town: well under Dhaka's traffic, and mostly autos, vans, rickshaws and bicycles. */return compact?{person:26,rickshaw:5,bike:7,van:4,auto:6,cng:1,moto:4,car:2,gt:1,storm:1,bus:1,leguna:1,ambulance:1}:{person:42,rickshaw:7,bike:10,van:6,auto:9,cng:1,moto:7,car:3,gt:1,storm:1,bus:2,leguna:1,ambulance:1};}
  placeSignals(){}lightSignals(){}remote(){return false;}inAlley(){return false;}
  surfaceHeight(x,z){return PLATFORMS.some(p=>inPolygon(p,x,z))?.3:groundHeight(x,z)+.03;}
  updateDistrict(x,z){
-  const key=tileOf(x+25)+':'+tileOf(z+25);if(key===this.key)return false;this.key=key;const near=tilesNear(x,z,this.reach),keep=new Set(near.map(t=>t.key));for(const k of this.chunks.keys())if(!keep.has(k))this.chunks.delete(k);for(const t of near)if(!this.chunks.has(t.key))this.chunks.set(t.key,makeTile(t.i,t.j));
+  const key=tileOf(x+25)+':'+tileOf(z+25);if(key===this.key)return false;this.key=key;const near=tilesNear(x,z,reachAt(x,z,this.reach)),keep=new Set(near.map(t=>t.key));for(const k of this.chunks.keys())if(!keep.has(k))this.chunks.delete(k);for(const t of near)if(!this.chunks.has(t.key))this.chunks.set(t.key,makeTile(t.i,t.j));
   const cubes=[],cylinders=[],leaves=[],glows=[],pools=[],signs=this.names.map(()=>[]);for(const l of [this.obstacles,this.surfaces,this.doors,this.slots])l.length=0;
   for(const b of this.chunks.values()){cubes.push(...b.cubes);cylinders.push(...b.cylinders);leaves.push(...b.leaves);glows.push(...b.glows);pools.push(...b.pools);for(const s of b.signs)signs[s.type].push(s);if(Math.hypot((b.i+.5)*100-x,(b.j+.5)*100-z)<230){this.obstacles.push(...b.obstacles);this.doors.push(...b.doors);}}
   this.slots.push(...SLOTS.filter(s=>Math.hypot(s.x-x,s.z-z)<240));fill(this.cubes,cubes);fill(this.cylinders,cylinders);fill(this.leaves,leaves);fill(this.glows,glows);this.signBanks.forEach((m,i)=>fill(m,signs[i]));fill(this.pools,pools.slice(0,150));fill(this.floods,[]);

@@ -1,8 +1,8 @@
 // The land beyond the city: bridge, village, hills, airport and launch terminal. Pure rules: no DOM or Three.js.
-import {ISH} from './map.js?v=dhaka-9';
-import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,midOf,seededRandom,clamp} from './city-layout.js?v=dhaka-9';
+import {ISH} from './map.js?v=dhaka-10';
+import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,midOf,seededRandom,clamp} from './city-layout.js?v=dhaka-10';
 /** The other map's rules, loaded only when it is being played. */
-const I=ISH?await import('./ishwardi.js?v=dhaka-9'):null;
+const I=ISH?await import('./ishwardi.js?v=dhaka-10'):null;
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
 export const RIVER=84,BANK=WORLD_MIN-RIVER,WEST={x0:BANK-560,x1:BANK,z0:-420,z1:830};
 /** The beach south of the village; the sea begins where the sand dips under it. */

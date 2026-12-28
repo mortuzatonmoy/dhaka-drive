@@ -1,9 +1,9 @@
 // The yellow line on the map: the shortest way along the streets. Pure rules: no DOM or Three.js.
-import {ISH} from './map.js?v=dhaka-9';
-import {OUTROADS,sideOf} from './outlands.js?v=dhaka-9';
-import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,roadIndex,clamp} from './city-layout.js?v=dhaka-9';
+import {ISH} from './map.js?v=dhaka-10';
+import {OUTROADS,sideOf} from './outlands.js?v=dhaka-10';
+import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,roadIndex,clamp} from './city-layout.js?v=dhaka-10';
 /** The other map's rules, loaded only when it is being played. */
-const I=ISH?await import('./ishwardi.js?v=dhaka-9'):null;
+const I=ISH?await import('./ishwardi.js?v=dhaka-10'):null;
 /** Which street a point belongs to. vertical streets run along z. */
 function street(p){const i=roadIndex(p.x),j=roadIndex(p.z),dx=Math.abs(p.x-ROAD_CENTERS[i]),dz=Math.abs(p.z-ROAD_CENTERS[j]);return dx<=dz?{vertical:true,k:i,x:ROAD_CENTERS[i],z:p.z}:{vertical:false,k:j,x:p.x,z:ROAD_CENTERS[j]};}
 const span=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);

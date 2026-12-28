@@ -1,8 +1,8 @@
 // Upgrades, hidden keepsakes and the daily challenge. Pure rules: no DOM or Three.js.
-import {ISH} from './map.js?v=dhaka-9';
-import {ROAD_CENTERS,midOf,districtType,seededRandom,clamp,bn} from './city-layout.js?v=dhaka-9';
+import {ISH} from './map.js?v=dhaka-10';
+import {ROAD_CENTERS,midOf,districtType,seededRandom,clamp,bn} from './city-layout.js?v=dhaka-10';
 /** The other map's rules, loaded only when it is being played. */
-const I=ISH?await import('./ishwardi.js?v=dhaka-9'):null;
+const I=ISH?await import('./ishwardi.js?v=dhaka-10'):null;
 // --- Garage upgrades ----------------------------------------------------------
 export const UPGRADES={
  engine:{name:'ইঞ্জিন',hint:'বেশি গতি ও টান'},

@@ -1,11 +1,11 @@
 // The full-screen map: drag, zoom, and tap anywhere to set a destination.
-import {ISH} from './map.js?v=dhaka-9';
-import {ROAD_CENTERS,ROAD_WIDTH,GAPS,GRID_SIZE,WORLD_MIN,WORLD_MAX,SPECIAL,clamp,midOf,roadIndex,blockIndex,districtType,specialAt} from './city-layout.js?v=dhaka-9';
-import {BANK,WEST,BEACH,SHORE,PIER,AIR,RUNWAY,TAXI,JETTIES,OUTROADS,LAND,nearestOutroad,sideOf} from './outlands.js?v=dhaka-9';
-import {ZONES,zoneAt} from './districts.js?v=dhaka-9';
-import {RAIL_X} from './railway.js?v=dhaka-9';
-import {STATIONS,METRO_X} from './metro.js?v=dhaka-9';
-const I=ISH?await import('./ishwardi.js?v=dhaka-9'):null,PAPER=ISH?await import('./ish-map.js?v=dhaka-9'):null;
+import {ISH} from './map.js?v=dhaka-10';
+import {ROAD_CENTERS,ROAD_WIDTH,GAPS,GRID_SIZE,WORLD_MIN,WORLD_MAX,SPECIAL,clamp,midOf,roadIndex,blockIndex,districtType,specialAt} from './city-layout.js?v=dhaka-10';
+import {BANK,WEST,BEACH,SHORE,PIER,AIR,RUNWAY,TAXI,JETTIES,OUTROADS,LAND,nearestOutroad,sideOf} from './outlands.js?v=dhaka-10';
+import {ZONES,zoneAt} from './districts.js?v=dhaka-10';
+import {RAIL_X} from './railway.js?v=dhaka-10';
+import {STATIONS,METRO_X} from './metro.js?v=dhaka-10';
+const I=ISH?await import('./ishwardi.js?v=dhaka-10'):null,PAPER=ISH?await import('./ish-map.js?v=dhaka-10'):null;
 export const EDGE=PAPER?PAPER.SHEET:{x0:WEST.x0-60,x1:AIR.x1+60,z0:WORLD_MIN-60,z1:WORLD_MAX+60},CLOSEST=3.2;
 /** The nearest point on any road, so a destination can always be driven to. */
 export function snapToRoad(p){if(I){const r=I.nearestRoad(p,8);return {x:r.x,z:r.z,far:r.d,...(r.name?{name:r.name}:{})};}

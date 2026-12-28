@@ -1,9 +1,9 @@
 // People who linger in Ishwardi: round the tea stalls, on the platforms, at the playing fields. Same interface as OutLife.
-import {SPOTS,seeded,groundHeight,PLATFORMS,inPolygon} from './ishwardi.js?v=dhaka-9';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-9';
-import {thrown} from './crash.js?v=dhaka-9';
-import {personModel} from './models.js?v=dhaka-9';
-import {sit,stand,stride,sprawl} from './human.js?v=dhaka-9';
+import {SPOTS,seeded,groundHeight,PLATFORMS,inPolygon} from './ishwardi.js?v=dhaka-10';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-10';
+import {thrown} from './crash.js?v=dhaka-10';
+import {personModel} from './models.js?v=dhaka-10';
+import {sit,stand,stride,sprawl} from './human.js?v=dhaka-10';
 const CELL=60,GRID=new Map();SPOTS.forEach((s,id)=>{const k=Math.floor(s.x/CELL)+':'+Math.floor(s.z/CELL);(GRID.get(k)||GRID.set(k,[]).get(k)).push({...s,id,y:PLATFORMS.some(p=>inPolygon(p,s.x,s.z))?.3:.03});});
 const SAY=['আরে ভাই! আস্তে চালান!','ও মাগো! দেখে চালাও!','চা-টাও শান্তিতে খেতে দিবা না?','স্টেশন এলাকায় এত জোরে চালায়?'];
 export class IshFolk{

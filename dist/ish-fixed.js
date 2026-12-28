@@ -1,5 +1,5 @@
 // Solid things in Ishwardi that stand outside the houses: walls, wagons in the yard, the railway bank, pylons and bridge rails. Pure rules.
-import {WALLS,POWER,RAILS,MAIN,BANKS,railHeight,TOWERS,BRIDGE,bridgeHeight,along,roadGap,insideWorld,buildingAt,wet} from './ishwardi.js?v=dhaka-9';
+import {WALLS,POWER,RAILS,MAIN,BANKS,railHeight,TOWERS,BRIDGE,bridgeHeight,along,roadGap,insideWorld,buildingAt,wet} from './ishwardi.js?v=dhaka-10';
 const between=(a,b)=>({x:(a.x+b.x)/2,z:(a.z+b.z)/2,len:Math.hypot(b.x-a.x,b.z-a.z),yaw:Math.atan2(b.x-a.x,b.z-a.z)});
 const pieces=(line,step)=>{const out=[];for(let k=1;k<line.length;k++){const q=between(line[k-1],line[k]),n=Math.max(1,Math.ceil(q.len/step)),s=Math.sin(q.yaw),c=Math.cos(q.yaw);for(let i=0;i<n;i++){const d=(i+.5)*q.len/n;out.push({x:line[k-1].x+s*d,z:line[k-1].z+c*d,yaw:q.yaw,len:q.len/n});}}return out;};
 /** Boundary walls, open wherever a road goes through. */

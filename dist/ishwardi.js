@@ -1,5 +1,5 @@
 // Ishwardi, Pabna, at true scale from OpenStreetMap: roads, buildings, water, railway and places. Pure rules: no DOM or Three.js.
-import D from './ish-data.js?v=dhaka-9';
+import D from './ish-data.js?v=dhaka-10';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pts=a=>{const out=[];for(let k=0;k<a.length;k+=2)out.push({x:a[k]/10,z:a[k+1]/10});return out;};
 export const seeded=seed=>{let s=(seed*2654435761)>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};};
 /** The surveyed area, plus the strip that carries the two bridges to the far bank. */
@@ -104,10 +104,23 @@ export const BUILDINGS=(()=>{
   let ok=true;for(let n=0;n<7;n++){let worst=.55,at=null;for(const c of corners(o)){const g=roadGap(c.x,c.z);if(g<worst){worst=g;at=c;}}if(!at)break;const r=nearestRoad(at,9),dx=o.x-r.x,dz=o.z-r.z,l=Math.hypot(dx,dz);if(l<1||n===6){ok=false;break;}const move=Math.min(2.5,.6-worst);if(o.kind===2||move>2.2&&Math.min(o.hx,o.hz)>5){o.hx*=.9;o.hz*=.9;}o.x+=dx/l*move;o.z+=dz/l*move;}
   if(!ok&&!o.name&&![2,8,14].includes(o.kind))continue;keep(o);
  }
+ // The survey leaves the bazaar and the station road almost empty, so rows of invented shops and houses fill their sides.
+ const rng=seeded(90210),shut=[...CROSSINGS.map(c=>({x:c.x,z:c.z,r:13})),...TOWERS.map(t=>({x:t.x,z:t.z,r:t.r+3})),...SHOPS.filter(s=>/স্মৃতি|মোড়/.test(s.name)).map(s=>({x:s.x,z:s.z,r:9})),...POWER.flat().map(p=>({x:p.x,z:p.z,r:4})),{x:-136,z:-320,r:16}],
+  fences=WALLS.flatMap(l=>l.slice(1).flatMap((b,k)=>{const a=l[k],n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/3)||1;return Array.from({length:n+1},(_,q)=>({x:a.x+(b.x-a.x)*q/n,z:a.z+(b.z-a.z)*q/n}));})).filter(p=>fromCentre(p.x,p.z)<1100);
+ const free=(o,gap)=>{const big={...o,hx:o.hx+.25,hz:o.hz+.25},reach=Math.hypot(o.hx,o.hz);if(shut.some(s=>Math.hypot(s.x-o.x,s.z-o.z)<s.r+reach)||fences.some(p=>Math.hypot(p.x-o.x,p.z-o.z)<reach+.4))return false;
+  for(const c of [...corners(big),o])if(roadGap(c.x,c.z)<gap||wet(c.x,c.z)||onRails(c.x,c.z)||onRails(c.x+2.5,c.z)||onRails(c.x-2.5,c.z)||placed(c.x,c.z,.1)||OPEN.some(p=>inPolygon(p,c.x,c.z)))return false;
+  const near=Math.ceil(reach/40)+1,i=Math.floor(o.x/40),j=Math.floor(o.z/40);for(let a=-near;a<=near;a++)for(let b=-near;b<=near;b++)for(const q of GRID.get(cellKey(i+a+200,j+b+200))||[])if(Math.hypot(q.x-o.x,q.z-o.z)<reach+Math.hypot(q.hx,q.hz)&&corners(q).some(c=>{const dx=c.x-o.x,dz=c.z-o.z,k=Math.cos(o.yaw),s=Math.sin(o.yaw);return Math.abs(dx*k-dz*s)<o.hx+.2&&Math.abs(dx*s+dz*k)<o.hz+.2;}))return false;return true;};
+ for(const e of [...EDGES].sort((a,b)=>a.kind-b.kind||a.id-b.id)){if(e.kind>6||e.bridge)continue;
+  for(const side of [-1,1]){let row=3+Math.floor(rng()*5);for(let s=3;s<e.len-3;){const w=2.5+rng()*2.3,p=along(e,s+w),d=fromCentre(p.x,p.z),chance=d<560?.95:d<1000&&e.kind<4?.7:d<760?.45:0;
+    if(!chance){s+=20;continue;}if(rng()>chance){s+=w*2;continue;}
+    const put=(front,depth,kind)=>{const o={x:p.x+Math.cos(p.yaw)*side*(e.width/2+front+depth),z:p.z-Math.sin(p.yaw)*side*(e.width/2+front+depth),hx:w,hz:depth,yaw:p.yaw,kind:0,real:false,...kind};o.hx=depth;o.hz=w-.12;return free(o,front>5?.9:2.2)?keep(o):null;},depth=3.4+rng()*2.6;
+    const first=put(2.8,depth,{row:true});if(!first){s+=4;continue;}if(d<620&&rng()<.6)put(2.8+depth*2+2.2,3.2+rng()*2.4,{});s+=w*2+.1;
+    // A gap now and then for a lane, a tea stall or a parked van.
+    if(--row<=0){row=3+Math.floor(rng()*6);s+=4+rng()*4;}}}}
  // Height, colour and roof follow the neighbourhood.
  for(const o of out){const r=seeded(o.id*7+13),zone=zoneOf(o.x,o.z),area=o.hx*o.hz*4,near=nearestRoad(o,8),front=near&&near.d<Math.max(o.hx,o.hz)+near.edge.width/2+6;
   o.floors=o.kind===6||o.kind===11?14+Math.floor(r()*5):o.kind>2&&o.kind!==5?1:o.kind===2?1:o.kind===5?2+(area>300):zone==='bazar'?1+Math.floor(r()*3.4):zone==='town'?1+Math.floor(r()*r()*4.4):r()<.2?2:1;o.tin=o.kind===0&&area<150&&(zone==='village'?r()<.62:zone==='town'?r()<.28:r()<.1)&&o.floors===1;
-  o.shop=o.kind===0&&front&&near.edge.kind<=(zone==='bazar'?5:4)&&r()<(zone==='bazar'?.86:zone==='town'?.5:.22);if(o.shop)o.tin=false;o.h=o.kind===3?7+r()*4:o.kind===4?3.2:o.kind===2?4.6:o.kind===8?62:o.kind===14?15:o.kind===9?Math.min(12,3+o.hx):o.kind===10?area>900?16+r()*16:6+r()*8:o.kind===12?9:o.kind===13?5.4:o.tin?2.9:o.floors*3.1+.5;
+  o.shop=o.kind===0&&front&&near.edge.kind<=(zone==='bazar'?5:4)&&r()<(zone==='bazar'?.86:zone==='town'?.5:.22);if(o.row){o.shop=r()<(zone==='bazar'?.93:.72);o.tin=false;if(zone==='bazar'&&r()<.25)o.floors=Math.min(4,o.floors+1);}if(o.shop)o.tin=false;o.h=o.kind===3?7+r()*4:o.kind===4?3.2:o.kind===2?4.6:o.kind===8?62:o.kind===14?15:o.kind===9?Math.min(12,3+o.hx):o.kind===10?area>900?16+r()*16:6+r()*8:o.kind===12?9:o.kind===13?5.4:o.tin?2.9:o.floors*3.1+.5;
   // Which side faces the street: 0 +z, 1 +x, 2 -z, 3 -x in the building's own axes.
   if(near){const dx=near.x-o.x,dz=near.z-o.z,c=Math.cos(o.yaw),s=Math.sin(o.yaw),lx=(dx*c-dz*s)/o.hx,lz=(dx*s+dz*c)/o.hz;o.face=Math.abs(lz)>=Math.abs(lx)?(lz>0?0:2):(lx>0?1:3);}else o.face=0;
  }
