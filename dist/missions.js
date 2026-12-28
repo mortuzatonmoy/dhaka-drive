@@ -1,8 +1,8 @@
 // Story, repeatable jobs and the step engine that runs both.
-import {ROAD_CENTERS,GRID_SIZE,midOf,roadIndex,clamp} from './city-layout.js?v=dhaka-5';
-import {VEHICLES} from './rules.js?v=dhaka-5';
-import {STATIONS} from './metro.js?v=dhaka-5';
-import {survivalStars} from './modes.js?v=dhaka-5';
+import {ROAD_CENTERS,GRID_SIZE,midOf,roadIndex,clamp} from './city-layout.js?v=dhaka-6';
+import {VEHICLES} from './rules.js?v=dhaka-6';
+import {STATIONS} from './metro.js?v=dhaka-6';
+import {survivalStars} from './modes.js?v=dhaka-6';
 /** A kerbside point halfway along a block; a and b count blocks from the city centre. */
 export const spot=(a,b)=>({x:ROAD_CENTERS[20+a]+7,z:midOf(20+b)});
 export const crossing=(a,b)=>({x:ROAD_CENTERS[20+a],z:ROAD_CENTERS[20+b]});

@@ -37,6 +37,8 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 
 WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake / drift or run · Shift (or N) nitro or run · H horn · X or click punch · P phone · V any vehicle · T take by force · O photo · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have their own layout that keeps the road clear: map in the corner (tap for the whole city), steering on the left (a thumb can slide between the two arrows), pedals on the right, nitro level on its button, and actions only when there is something to do. Camera, sound, photo and return-to-road are in the pause menu. Turning the phone sideways gives the widest view.
 
+**Mouse look:** move the mouse, with nothing held down, to look all the way round, driving, walking or indoors. In a moving vehicle the view swings back behind it after a moment. On foot, W walks where the camera looks. The pointer is held by the game from the first key or click; Esc releases it and pauses.
+
 **Gamepad:** left stick steers · RT / LT drive and reverse · A handbrake or run · B / RB nitro · X horn or punch · Y get in / out · LB camera · Back phone · Start pause · D-pad up any vehicle, left garage or metro, right map · in menus, D-pad up / down moves, A selects and B closes.
 
 **Settings** (pause menu): graphics quality, festival dressing and a frame counter. On automatic quality the game lowers shadows and resolution when it runs under 32 frames a second.
@@ -61,7 +63,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-84 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights and long-running traffic.
+88 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. There are no guns and no multiplayer.
 

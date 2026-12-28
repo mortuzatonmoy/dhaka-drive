@@ -1,9 +1,9 @@
 // Moving scenery and seasonal decoration: metro trains, boats, the river and festival dressing.
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,GAPS,midOf,WORLD_MIN,WORLD_MAX,CITY_SPAN} from './city-layout.js?v=dhaka-5';
-import {RIVER,BANK} from './outlands.js?v=dhaka-5';
-import {trainAt,DECK,METRO_ROAD} from './metro.js?v=dhaka-5';
-import {metroTrain,boatModel} from './models.js?v=dhaka-5';
+import {ROAD_CENTERS,GAPS,midOf,WORLD_MIN,WORLD_MAX,CITY_SPAN} from './city-layout.js?v=dhaka-6';
+import {RIVER,BANK} from './outlands.js?v=dhaka-6';
+import {trainAt,DECK,METRO_ROAD} from './metro.js?v=dhaka-6';
+import {metroTrain,boatModel} from './models.js?v=dhaka-6';
 const pose=new THREE.Object3D(),mid=(WORLD_MIN+WORLD_MAX)/2,tint=new Map(),paint=c=>{if(!tint.has(c))tint.set(c,new THREE.Color(c));return tint.get(c);};
 const BRIGHT=['#e0433a','#f2b632','#2f9d72','#3678c2','#f3efe0','#d0568f'];
 export const dressed=(i,j)=>(i*3+j*5)%4<2;

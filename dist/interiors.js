@@ -1,5 +1,5 @@
 // Rooms behind the doors. Pure: walls, furniture, people and the spots where something can be done.
-import {seededRandom} from './city-layout.js?v=dhaka-5';
+import {seededRandom} from './city-layout.js?v=dhaka-6';
 export const ROOM_NAMES={shop:'দোকান',flat:'বাসা',tin:'টিনের ঘর',lobby:'অ্যাপার্টমেন্ট',hospital:'হাসপাতাল',thana:'থানা',mall:'শপিং মল',cinema:'সিনেমা হল',museum:'কেল্লার জাদুঘর',library:'পাঠাগার',terminal:'যাত্রী হল'};
 const pick=(l,r)=>l[Math.floor(r()*l.length)];
 /** Things to do. cost in taka, health gained, minutes that pass. */
