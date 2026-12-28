@@ -1,14 +1,12 @@
 // The full-screen map: drag, zoom, and tap anywhere to set a destination.
-import {ISH} from './map.js?v=dhaka-10';
-import {ROAD_CENTERS,ROAD_WIDTH,GAPS,GRID_SIZE,WORLD_MIN,WORLD_MAX,SPECIAL,clamp,midOf,roadIndex,blockIndex,districtType,specialAt} from './city-layout.js?v=dhaka-10';
-import {BANK,WEST,BEACH,SHORE,PIER,AIR,RUNWAY,TAXI,JETTIES,OUTROADS,LAND,nearestOutroad,sideOf} from './outlands.js?v=dhaka-10';
-import {ZONES,zoneAt} from './districts.js?v=dhaka-10';
-import {RAIL_X} from './railway.js?v=dhaka-10';
-import {STATIONS,METRO_X} from './metro.js?v=dhaka-10';
-const I=ISH?await import('./ishwardi.js?v=dhaka-10'):null,PAPER=ISH?await import('./ish-map.js?v=dhaka-10'):null;
-export const EDGE=PAPER?PAPER.SHEET:{x0:WEST.x0-60,x1:AIR.x1+60,z0:WORLD_MIN-60,z1:WORLD_MAX+60},CLOSEST=3.2;
+import {ROAD_CENTERS,ROAD_WIDTH,GAPS,GRID_SIZE,WORLD_MIN,WORLD_MAX,SPECIAL,clamp,midOf,roadIndex,blockIndex,districtType,specialAt} from './city-layout.js?v=dhaka-11';
+import {BANK,WEST,BEACH,SHORE,PIER,AIR,RUNWAY,TAXI,JETTIES,OUTROADS,LAND,nearestOutroad,sideOf} from './outlands.js?v=dhaka-11';
+import {ZONES,zoneAt} from './districts.js?v=dhaka-11';
+import {RAIL_X} from './railway.js?v=dhaka-11';
+import {STATIONS,METRO_X} from './metro.js?v=dhaka-11';
+export const EDGE={x0:WEST.x0-60,x1:AIR.x1+60,z0:WORLD_MIN-60,z1:WORLD_MAX+60},CLOSEST=3.2;
 /** The nearest point on any road, so a destination can always be driven to. */
-export function snapToRoad(p){if(I){const r=I.nearestRoad(p,8);return {x:r.x,z:r.z,far:r.d,...(r.name?{name:r.name}:{})};}
+export function snapToRoad(p){
  const side=p.x>WORLD_MAX+6?'east':p.x<WORLD_MIN-6?'west':'city';
  if(side!=='city'){const at={x:p.x,z:p.z};let best=null;for(const r of OUTROADS)for(const q of r.line){if((q.x>0)!==(side==='east'))continue;const d=Math.hypot(q.x-at.x,q.z-at.z);if(!best||d<best.d)best={x:q.x,z:q.z,d};}return {x:best.x,z:best.z,far:best.d};}
  const x=clamp(p.x,WORLD_MIN+11,WORLD_MAX-11),z=clamp(p.z,WORLD_MIN+11,WORLD_MAX-11),rx=ROAD_CENTERS[roadIndex(x)],rz=ROAD_CENTERS[roadIndex(z)],dx=Math.abs(x-rx),dz=Math.abs(z-rz);return dx<=dz?{x:rx,z,far:dx}:{x,z:rz,far:dz};
@@ -43,11 +41,6 @@ export class BigMap{
  draw(data){
   this.data=data;if(!this.stale)return;this.stale=false;const {ctx,view:v,k}=this,s=v.scale,at=(x,z)=>v.at(x,z);ctx.setTransform(k,0,0,k,0,0);ctx.fillStyle='#3f8596';ctx.fillRect(0,0,v.w,v.h);
   const rect=(x0,x1,z0,z1,c)=>{const [a,b]=at(x1,z1),[e,f]=at(x0,z0);if(e<0||a>v.w||f<0||b>v.h)return;ctx.fillStyle=c;ctx.fillRect(a,b,Math.max(1,e-a),Math.max(1,f-b));},line=(list,w,c,step=1)=>{ctx.strokeStyle=c;ctx.lineWidth=Math.max(1,w);ctx.beginPath();for(let n=0;n<list.length;n+=step)ctx.lineTo(...at(list[n].x,list[n].z));ctx.lineTo(...at(list.at(-1).x,list.at(-1).z));ctx.stroke();};
-  if(PAPER){rect(EDGE.x0-9000,EDGE.x1+9000,EDGE.z0-9000,EDGE.z1+9000,'#6d8a4e');PAPER.drawIsh(ctx,at,{x:v.x,z:v.z},v.w/2/s,v.h/2/s,s,{houses:s>.12});}else this.dhaka(rect,line,s);
-  if(data.way?.length>1){ctx.lineJoin=ctx.lineCap='round';line(data.way,Math.max(7,10*s),'#14292f');line(data.way,Math.max(4,6.4*s),'#ffd21f');}
-  this.pinsAndPeople(data,ctx,v,s,at);
- }
- dhaka(rect,line,s){const ctx=this.ctx;
   rect(WORLD_MIN,EDGE.x1+4000,EDGE.z0-4000,EDGE.z1+4000,'#5f7350');rect(WEST.x0-4000,BANK,BEACH.z1,EDGE.z1+4000,'#6f8f4e');rect(WEST.x0-4000,BANK-8,SHORE,BEACH.z1,'#e3cf9a');rect(WEST.x0,BANK,215,WEST.z1,'#4f7a45');
   for(const f of LAND.fields)rect(f.x-f.w/2,f.x+f.w/2,f.z-f.d/2,f.z+f.d/2,f.kind==='pond'?'#4f9aa8':f.kind==='rice'?'#82a955':'#c4b257');
   rect(PIER.x0,PIER.x1,PIER.z-5,PIER.z+5,'#a67c50');for(const z of JETTIES)rect(WORLD_MIN-40,WORLD_MIN,z-6,z+6,'#b3925f');
@@ -56,13 +49,12 @@ export class BigMap{
   for(let i=0;i<GRID_SIZE-1;i++)for(let j=0;j<GRID_SIZE-1;j++){const t=districtType(i,j),x=ROAD_CENTERS[i],z=ROAD_CENTERS[j],m=s<.25?7:11;rect(x+m,x+GAPS[i]+0-m+0,z+m,z+GAPS[j]-m,t==='pond'?'#4a93a1':t==='park'?'#5f8d58':t==='field'?'#7d9c58':t==='special'?SPECIAL_COLOR[specialAt(i,j)]||'#8f7fc0':ZONES[zoneAt(i,j)].map);}
   ctx.lineJoin=ctx.lineCap='round';for(const r of OUTROADS)line(r.line,Math.max(2,r.width*s),r.kind==='dirt'?'#b8976a':'#d5d8cf',s<.3?3:1);
   ctx.lineCap='butt';const rail=[{x:RAIL_X,z:WORLD_MIN-4000},{x:RAIL_X,z:WORLD_MAX+4000}];line(rail,Math.max(2.4,5*s),'#1b2222');ctx.setLineDash([6,6]);line(rail,Math.max(1.2,2.4*s),'#e7e0c8');line([{x:METRO_X,z:STATIONS[0].z},{x:METRO_X,z:STATIONS.at(-1).z}],Math.max(2.4,4*s),'#6fe0d6');ctx.setLineDash([]);
- }
- pinsAndPeople(data,ctx,v,s,at){
+  if(data.way?.length>1){ctx.lineJoin=ctx.lineCap='round';line(data.way,Math.max(7,10*s),'#14292f');line(data.way,Math.max(4,6.4*s),'#ffd21f');}
   ctx.lineJoin='miter';ctx.lineCap='butt';
   const text=(t,x,y,size,c='#fffbea',align='center')=>{ctx.font='bold '+size+'px '+FONT;ctx.textAlign=align;ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='#10262dd9';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y);},disc=(x,y,r,c,edge='#14292f')=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=edge;ctx.stroke();},seen=(x,y,m=30)=>x>-m&&y>-m&&x<v.w+m&&y<v.h+m;
-  const used=[];for(const [name,x,z]of this.names){const [a,b]=at(x,z);if(ISH&&used.some(q=>Math.abs(q[0]-a)<105&&Math.abs(q[1]-b)<20))continue;if(seen(a,b,90)&&used.push([a,b]))text(name,a,b,clamp(15+s*5,15,21),'#fff6dd');}
+  for(const [name,x,z]of this.names){const [a,b]=at(x,z);if(seen(a,b,90))text(name,a,b,clamp(15+s*5,15,21),'#fff6dd');}
   // Pins that would sit on top of each other keep only the first name.
-  if(!ISH)used.length=0;for(const p of data.pins){const [x,y]=at(p.x,p.z);if(!seen(x,y))continue;const big=p.short?9:p.done?4:6;disc(x,y,big,p.color,p.done?'#14292f88':'#14292f');if(p.short)text(p.short,x,y+.5,11);if(s>(p.short||p.site?.34:.8)&&!used.some(q=>Math.abs(q[0]-x)<84&&Math.abs(q[1]-y)<17)){used.push([x,y+big+10]);text(p.name,x,y+big+10,12.5);}}
+  const used=[];for(const p of data.pins){const [x,y]=at(p.x,p.z);if(!seen(x,y))continue;const big=p.short?9:p.done?4:6;disc(x,y,big,p.color,p.done?'#14292f88':'#14292f');if(p.short)text(p.short,x,y+.5,11);if(s>(p.short||p.site?.34:.8)&&!used.some(q=>Math.abs(q[0]-x)<84&&Math.abs(q[1]-y)<17)){used.push([x,y+big+10]);text(p.name,x,y+big+10,12.5);}}
   for(const u of data.police){const [x,y]=at(u.x,u.z);disc(x,y,5,'#4b8dff');}
   const flag=(p,c)=>{const [x,y]=at(p.x,p.z);ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x-4,y-9,x-11,y-13,x-11,y-21);ctx.arc(x,y-21,11,Math.PI,0);ctx.bezierCurveTo(x+11,y-13,x+4,y-9,x,y);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#14292f';ctx.stroke();disc(x,y-21,4,'#14292f');};
   if(data.target)flag(data.target,'#ff8a4d');if(data.waypoint)flag(data.waypoint,'#ffd21f');

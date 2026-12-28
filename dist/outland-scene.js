@@ -1,16 +1,15 @@
 // Draws everything outside the ordinary streets: village, hills, bridge, airport, launches, trains, rooms and parked cars.
-import {ISH} from './map.js?v=dhaka-10';
 import * as THREE from './vendor/three.module.js';
-import {zoneAt} from './districts.js?v=dhaka-10';
-import {WORLD_MIN,WORLD_MAX,CITY_SPAN,GRID_SIZE,GAPS,districtType,seededRandom,midOf} from './city-layout.js?v=dhaka-10';
-import {BANK,RIVER,WEST,AIR,RUNWAY,TAXI,BEACH,SHORE,SEA,PIER,JETTIES,ROOM,OUTROADS,TERRAIN,LAND,groundHeight,planeAt} from './outlands.js?v=dhaka-10';
-import {railAt,gateClosed,gateArms,crossingNear,RAIL_X} from './railway.js?v=dhaka-10';
-import {makeBlock} from './city-world.js?v=dhaka-10';
-import {launchAt} from './rides.js?v=dhaka-10';
-import {makeRoom} from './interiors.js?v=dhaka-10';
-import {VEHICLES,PAINTS} from './rules.js?v=dhaka-10';
-import {box,bake,railTrain,airliner,launchModel,zooAnimal,porterModel,personModel,cowModel,vehicleModel} from './models.js?v=dhaka-10';
-import {carObstacle} from './physics.js?v=dhaka-10';
+import {zoneAt} from './districts.js?v=dhaka-11';
+import {WORLD_MIN,WORLD_MAX,CITY_SPAN,GRID_SIZE,GAPS,districtType,seededRandom,midOf} from './city-layout.js?v=dhaka-11';
+import {BANK,RIVER,WEST,AIR,RUNWAY,TAXI,BEACH,SHORE,SEA,PIER,JETTIES,ROOM,OUTROADS,TERRAIN,LAND,groundHeight,planeAt} from './outlands.js?v=dhaka-11';
+import {railAt,gateClosed,gateArms,crossingNear,RAIL_X} from './railway.js?v=dhaka-11';
+import {makeBlock} from './city-world.js?v=dhaka-11';
+import {launchAt} from './rides.js?v=dhaka-11';
+import {makeRoom} from './interiors.js?v=dhaka-11';
+import {VEHICLES,PAINTS} from './rules.js?v=dhaka-11';
+import {box,bake,railTrain,airliner,launchModel,zooAnimal,porterModel,personModel,cowModel,vehicleModel} from './models.js?v=dhaka-11';
+import {carObstacle} from './physics.js?v=dhaka-11';
 const cube=new THREE.BoxGeometry(1,1,1),drum=new THREE.CylinderGeometry(1,1,1,10),leaf=new THREE.IcosahedronGeometry(1,1),plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9}),pose=new THREE.Object3D(),tint=new Map(),paint=c=>{if(!tint.has(c))tint.set(c,new THREE.Color(c));return tint.get(c);};
 pose.rotation.order='YXZ';
 function still(group,geometry,items,material=plain,shadow=true){if(!items.length)return null;const m=new THREE.InstancedMesh(geometry,material,items.length);items.forEach((p,n)=>{pose.position.set(p.x,p.y,p.z);pose.rotation.set(p.rx||0,p.ry||0,p.rz||0);pose.scale.set(p.w,p.h,p.d);pose.updateMatrix();m.setMatrixAt(n,pose.matrix);m.setColorAt(n,paint(p.c));});m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;group.add(m);return m;}
@@ -120,12 +119,12 @@ export class ParkedCars{
  update(dt,p,slots){
   this.wait-=dt;for(const v of [...this.list])if(Math.hypot(v.x-p.x,v.z-p.z)>125)this.drop(v);
   if(this.wait>0||this.list.length>=this.max)return;this.wait=.12;const s=slots.filter(s=>!this.taken.has(s.seed)&&(s.kind||(s.seed*7)%10<8)&&!this.list.some(v=>v.seed===s.seed)&&Math.hypot(s.x-p.x,s.z-p.z)<110).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(!s)return;
-  const kind=s.kind||['gt','car','moto','cng','storm','leguna','gt','car','storm','gt'][(s.seed*13)%10],color=s.kind?VEHICLES[s.kind].color:PAINTS[(s.seed*5)%PAINTS.length],spec=VEHICLES[kind],model=vehicleModel(kind,color);if(model.driver)model.driver.group.visible=false;model.group.position.set(s.x,ISH?.05:s.kind?.12:.3,s.z);model.group.rotation.y=s.yaw;this.scene.add(model.group);this.list.push({...s,kind,color,hx:spec.hx,hz:spec.hz,model});
+  const kind=s.kind||['gt','car','moto','cng','storm','leguna','gt','car','storm','gt'][(s.seed*13)%10],color=s.kind?VEHICLES[s.kind].color:PAINTS[(s.seed*5)%PAINTS.length],spec=VEHICLES[kind],model=vehicleModel(kind,color);if(model.driver)model.driver.group.visible=false;model.group.position.set(s.x,s.kind?.12:.3,s.z);model.group.rotation.y=s.yaw;this.scene.add(model.group);this.list.push({...s,kind,color,hx:spec.hx,hz:spec.hz,model});
  }
  drop(v){v.model.dispose();this.list.splice(this.list.indexOf(v),1);}
  take(v){this.taken.add(v.seed);this.drop(v);return {kind:v.kind,color:v.color,x:v.x,z:v.z,yaw:v.yaw};}
  nearest(x,z,radius){return this.list.map(v=>({v,d:Math.hypot(v.x-x,v.z-z)-Math.max(0,v.hz-1.8)})).filter(o=>o.d<radius).sort((a,b)=>a.d-b.d)[0]?.v||null;}
- obstacles(){return this.list.map(v=>{const o=carObstacle(v);if(ISH)return o;const turned=Math.abs(Math.sin(v.yaw))>.5;return {...o,yaw:0,hx:turned?v.hz:v.hx,hz:turned?v.hx:v.hz};});}
+ obstacles(){return this.list.map(v=>{const o=carObstacle(v),turned=Math.abs(Math.sin(v.yaw))>.5;return {...o,yaw:0,hx:turned?v.hz:v.hx,hz:turned?v.hx:v.hz};});}
 }
 /** The one room that is open at the moment, built far away from the city. */
 export class RoomScene{

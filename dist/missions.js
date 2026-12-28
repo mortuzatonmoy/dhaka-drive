@@ -1,19 +1,16 @@
 // Story, repeatable jobs and the step engine that runs both.
-import {ISH} from './map.js?v=dhaka-10';
-import {OUTROADS,JETTIES,RUNWAY,BANK} from './outlands.js?v=dhaka-10';
-import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,GRID_SIZE,midOf,roadIndex,clamp} from './city-layout.js?v=dhaka-10';
-import {VEHICLES} from './rules.js?v=dhaka-10';
-import {STATIONS} from './metro.js?v=dhaka-10';
-import {survivalStars} from './modes.js?v=dhaka-10';
-/** The other map's rules, loaded only when it is being played. */
-const I=ISH?await import('./ishwardi.js?v=dhaka-10'):null;
+import {OUTROADS,JETTIES,RUNWAY,BANK} from './outlands.js?v=dhaka-11';
+import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,GRID_SIZE,midOf,roadIndex,clamp} from './city-layout.js?v=dhaka-11';
+import {VEHICLES} from './rules.js?v=dhaka-11';
+import {STATIONS} from './metro.js?v=dhaka-11';
+import {survivalStars} from './modes.js?v=dhaka-11';
 /** A kerbside point halfway along a block; a and b count blocks from the city centre. */
 export const spot=(a,b)=>({x:ROAD_CENTERS[20+a]+7,z:midOf(20+b)});
 export const crossing=(a,b)=>({x:ROAD_CENTERS[20+a],z:ROAD_CENTERS[20+b]});
 /** A point on a road outside the city: road number and step along it. */
 const land=(road,k)=>{const l=OUTROADS[road].line,p=l[Math.min(l.length-1,k)];return {x:p.x,z:p.z};};
 export const HILLTOP=(()=>{const p=OUTROADS[0].line.reduce((a,b)=>(b.y||0)>(a.y||0)?b:a);return {x:p.x,z:p.z};})();
-export const PLACES=I?I.PLACES:[
+export const PLACES=[
  {id:'garage',name:'মামুনের গ্যারেজ',short:'গ',color:'#f2a24b',...spot(1,0)},
  {id:'hospital',name:'হাসপাতাল',short:'হা',color:'#f0f3ee',...spot(-1,1)},
  {id:'police',name:'থানা',short:'থা',color:'#6fa3e8',...spot(2,-2)},
@@ -31,7 +28,7 @@ export const PLACES=I?I.PLACES:[
 export const place=id=>PLACES.find(p=>p.id===id);
 export const PEOPLE={mamun:{name:'মামুন ভাই',role:'গ্যারেজের মালিক',color:'#f2a24b'},ruby:{name:'রুবি আপা',role:'চায়ের দোকান',color:'#e78aa0'},kalam:{name:'ওস্তাদ কালাম',role:'পুরান ঢাকার রেসার',color:'#8fb7e6'},nasrin:{name:'ডা. নাসরিন',role:'হাসপাতালের ডাক্তার',color:'#8fd6c4'},karim:{name:'করিম চাচা',role:'নদীর ওপারের কৃষক',color:'#b7c96a'},shamim:{name:'শামীম ভাই',role:'লেগুনার মালিক',color:'#c9a6ea'}};
 const garage=place('garage'),hospital=place('hospital'),tea=place('tea');
-const DHAKA_STORY=[
+export const STORY=[
  {id:'first',giver:'mamun',title:'প্রথম কাজ',reward:800,lines:['শহরে নতুন নাকি? আমি মামুন, গ্যারেজ চালাই।','একটা পার্টস আনতে হবে। দেরি করলে কাস্টমার ভাগবে!'],steps:[{type:'go',...spot(3,-2),text:'পার্টসের প্যাকেট তুলে নাও'},{type:'go',x:garage.x,z:garage.z,timed:true,text:'প্যাকেট গ্যারেজে পৌঁছে দাও'}]},
  {id:'cng',giver:'ruby',title:'খালার সিএনজি',reward:1000,lines:['আমি রুবি। আমার খালা দাঁড়িয়ে আছে, কোনো সিএনজি যায় না!','তুমি একটা সিএনজি জোগাড় করে খালাকে হাসপাতালে নামিয়ে দাও।'],steps:[{type:'get',kind:'cng',text:'রাস্তা থেকে একটা সিএনজি নাও'},{type:'go',...spot(-3,-2),need:'cng',person:'in',text:'খালাকে তুলে নাও'},{type:'go',x:hospital.x,z:hospital.z,need:'cng',person:'out',timed:true,text:'খালাকে হাসপাতালে নামাও'}]},
  {id:'race',giver:'kalam',title:'গলির রাজা',reward:1500,lines:['শুনলাম হাত ভালো? আমি ওস্তাদ কালাম।','সময়ের আগে সব চেকপোস্ট পার হও, তবেই বুঝব।'],steps:[{type:'go',...crossing(2,2),text:'রেসের শুরুর মোড়ে যাও'},{type:'race',points:[crossing(2,5),crossing(5,5),crossing(5,2),crossing(3,2),crossing(3,-1),crossing(0,-1)],text:'সব চেকপয়েন্ট পার হও'}]},
@@ -55,9 +52,7 @@ const DHAKA_STORY=[
  {id:'seaside',giver:'ruby',title:'সৈকতের মেলা',reward:7500,clock:600,lines:['চলো সবাই মিলে সমুদ্রে! আমি ডাব আর ফুচকার দোকান দিচ্ছি।','গ্রাম থেকে ডাব তুলে সৈকতে নিয়ে এসো, লোকজন অপেক্ষা করছে।'],steps:[{type:'go',...land(2,12),text:'গ্রামের শেষ মাথা থেকে ডাব তোলো'},{type:'go',...land(6,30),timed:true,limit:75,text:'সৈকতের দোকানে ডাব পৌঁছাও'},{type:'go',...land(7,45),timed:true,limit:110,text:'সৈকত ঘাটে শেষ চালান দাও'}],outro:'কী বাতাস! একটা ডাব খাও, আর পা ভিজিয়ে এসো।'},
  {id:'sky',giver:'mamun',title:'আকাশের রাজা',reward:20000,clock:1010,lines:['তোমার জন্য একটা জিনিস সারিয়েছি। চাকা নেই, পাখা আছে!','Space চাপলে ওপরে, Shift চাপলে নিচে। পাহাড় ঘুরে সৈকতে নামো, তারপর স্টেডিয়ামে।'],steps:[{type:'get',kind:'heli',x:WORLD_MAX+122,z:-262,text:'বিমানবন্দরের হেলিকপ্টারে ওঠো'},{type:'go',x:WORLD_MIN+30,z:0,need:'heli',text:'উড়ে গিয়ে সেতুর কাছে নামো'},{type:'go',...HILLTOP,need:'heli',timed:true,limit:110,text:'পাহাড়ের চূড়ায় নামো'},{type:'go',x:BANK-250,z:-532,need:'heli',timed:true,limit:130,text:'সৈকতে নামো'},{type:'go',x:midOf(21),z:midOf(17),need:'heli',timed:true,limit:170,text:'স্টেডিয়ামের মাঠে নামো'}],outro:'পুরো শহর হাততালি দিচ্ছে! মাটি, পানি, আকাশ, সবখানে এখন তোমার নাম।'}
 ];
-/** Ishwardi is for roaming for now; it has no stories or jobs yet. */
-export const STORY=ISH?[]:DHAKA_STORY;
-export const JOBS=ISH?{}:{passenger:{title:'যাত্রী পৌঁছাও',hint:'সাইকেল ছাড়া যেকোনো গাড়ি লাগবে'},parcel:{title:'পার্সেল ডেলিভারি',hint:'সময়ের মধ্যে পৌঁছাও'},race:{title:'রাস্তার রেস',hint:'তোমার গাড়ির শ্রেণির তিন প্রতিপক্ষ'},rickshaw:{title:'রিকশা রেস',hint:'রিকশা আমরাই দেব, পায়ের জোর তোমার'},leguna:{title:'লেগুনার ট্রিপ',hint:'লেগুনা আমরাই দেব, দুই স্টপ থেকে যাত্রী তোলো',lend:'leguna'},patient:{title:'জরুরি রোগী',hint:'অ্যাম্বুলেন্স আমরাই দেব, সময় কম',lend:'ambulance'}};
+export const JOBS={passenger:{title:'যাত্রী পৌঁছাও',hint:'সাইকেল ছাড়া যেকোনো গাড়ি লাগবে'},parcel:{title:'পার্সেল ডেলিভারি',hint:'সময়ের মধ্যে পৌঁছাও'},race:{title:'রাস্তার রেস',hint:'তোমার গাড়ির শ্রেণির তিন প্রতিপক্ষ'},rickshaw:{title:'রিকশা রেস',hint:'রিকশা আমরাই দেব, পায়ের জোর তোমার'},leguna:{title:'লেগুনার ট্রিপ',hint:'লেগুনা আমরাই দেব, দুই স্টপ থেকে যাত্রী তোলো',lend:'leguna'},patient:{title:'জরুরি রোগী',hint:'অ্যাম্বুলেন্স আমরাই দেব, সময় কম',lend:'ambulance'}};
 const manhattan=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
 /** Generous time: half of the vehicle's own top speed, capped so supercars still have to hurry. */
 export function timeFor(distance,kind){const max=Math.min(19,VEHICLES[kind]?.max||5.2);return Math.ceil(18+distance/(max*.52));}

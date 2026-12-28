@@ -1,5 +1,5 @@
 // Engine and horn are recordings; everything else comes from sfx.js.
-import {Effects} from './sfx.js?v=dhaka-10';
+import {Effects} from './sfx.js?v=dhaka-11';
 const asset=name=>new URL('./audio/'+name,import.meta.url).href;
 export const STATIONS=[];
 export class GameAudio {

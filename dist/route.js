@@ -1,9 +1,6 @@
 // The yellow line on the map: the shortest way along the streets. Pure rules: no DOM or Three.js.
-import {ISH} from './map.js?v=dhaka-10';
-import {OUTROADS,sideOf} from './outlands.js?v=dhaka-10';
-import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,roadIndex,clamp} from './city-layout.js?v=dhaka-10';
-/** The other map's rules, loaded only when it is being played. */
-const I=ISH?await import('./ishwardi.js?v=dhaka-10'):null;
+import {OUTROADS,sideOf} from './outlands.js?v=dhaka-11';
+import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,roadIndex,clamp} from './city-layout.js?v=dhaka-11';
 /** Which street a point belongs to. vertical streets run along z. */
 function street(p){const i=roadIndex(p.x),j=roadIndex(p.z),dx=Math.abs(p.x-ROAD_CENTERS[i]),dz=Math.abs(p.z-ROAD_CENTERS[j]);return dx<=dz?{vertical:true,k:i,x:ROAD_CENTERS[i],z:p.z}:{vertical:false,k:j,x:p.x,z:ROAD_CENTERS[j]};}
 const span=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
@@ -41,7 +38,7 @@ const nodeNear=(p,east)=>{let best=0,d=Infinity;NET.nodes.forEach((n,k)=>{if((n.
 function outPath(a,b,east){const goal=nodeNear(b,east),next=treeTo(goal),out=[];for(let k=nodeNear(a,east),n=0;k>=0&&n<2000;k=next[k],n++)out.push({x:NET.nodes[k].x,z:NET.nodes[k].z});return out;}
 const area=p=>{const s=sideOf(p);return s==='west'||s==='east'?s:'city';},GATE={west:{x:WORLD_MIN,z:0},east:{x:WORLD_MAX,z:0}};
 /** The way by road between any two places in the whole world. */
-export function routeWorld(from,goals){if(I)return I.routeWorld(from,goals);
+export function routeWorld(from,goals){
  const out=[];let at=from;const add=leg=>{for(const p of leg)if(!out.length||span(p,out.at(-1))>.01)out.push(p);};
  for(const g of goals){const a=area(at),b=area(g);if(a===b)add(a==='city'?routeBetween(at,g):outPath(at,g,a==='east'));else{let p=at;if(a!=='city'){add(outPath(at,GATE[a],a==='east'));p=GATE[a];}if(b==='city')add(routeBetween(p,g));else{add(routeBetween(p,GATE[b]));add(outPath(GATE[b],g,b==='east'));}}at=g;}
  return out;

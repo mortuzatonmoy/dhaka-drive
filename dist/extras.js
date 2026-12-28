@@ -1,8 +1,5 @@
 // Upgrades, hidden keepsakes and the daily challenge. Pure rules: no DOM or Three.js.
-import {ISH} from './map.js?v=dhaka-10';
-import {ROAD_CENTERS,midOf,districtType,seededRandom,clamp,bn} from './city-layout.js?v=dhaka-10';
-/** The other map's rules, loaded only when it is being played. */
-const I=ISH?await import('./ishwardi.js?v=dhaka-10'):null;
+import {ROAD_CENTERS,midOf,districtType,seededRandom,clamp,bn} from './city-layout.js?v=dhaka-11';
 // --- Garage upgrades ----------------------------------------------------------
 export const UPGRADES={
  engine:{name:'ইঞ্জিন',hint:'বেশি গতি ও টান'},
@@ -23,7 +20,7 @@ export const KEEPSAKES=[
 export const KEEPSAKE_CASH=300,SET_CASH=1500,ALL_CASH=15000;
 export const GOLD='#d9a520';
 /** Thirty fixed hiding places: footbridge decks, parks, fields and pavements. */
-export const HIDDEN=I?I.HIDDEN.map((h,n)=>({...h,kind:n%KEEPSAKES.length})):(()=>{
+export const HIDDEN=(()=>{
  const rng=seededRandom(2971),blocks=[],out=[];for(let i=7;i<33;i++)for(let j=7;j<33;j++)blocks.push([rng(),i,j]);blocks.sort((a,b)=>a[0]-b[0]);
  const left={bridge:7,green:11,street:12};
  for(const [,i,j]of blocks){
@@ -50,7 +47,7 @@ export const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).pa
 /** The same three tasks for everyone on one date. Finding things is skipped once too few are left. */
 export function dailyTasks(day,found=0){
  const rng=seededRandom([...day].reduce((n,c)=>n*31+c.charCodeAt(0)|0,7));for(let k=0;k<5;k++)rng();
- const pool=POOL.filter(t=>(t.id!=='find'||found<=28)&&!(ISH&&['job','win'].includes(t.id))),out=[];while(out.length<3)out.push(...pool.splice(Math.floor(rng()*pool.length),1));return out;
+ const pool=POOL.filter(t=>t.id!=='find'||found<=28),out=[];while(out.length<3)out.push(...pool.splice(Math.floor(rng()*pool.length),1));return out;
 }
 export const newDaily=(day=today(),found=0)=>({day,ids:dailyTasks(day,found).map(t=>t.id),progress:[0,0,0]});
 export const taskOf=id=>POOL.find(t=>t.id===id);

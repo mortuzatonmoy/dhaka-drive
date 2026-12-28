@@ -1,10 +1,10 @@
 // What a collision does to each kind of body: weights, spin, tipping, sliding and chain reactions. Pure rules.
-export const MASS={person:75,bike:90,moto:210,rickshaw:240,van:260,auto:420,cng:500,car:1100,gt:1200,storm:1150,police:1300,leguna:1500,ambulance:2100,bus:7000};
+export const MASS={person:75,bike:90,moto:210,rickshaw:240,cng:500,car:1100,gt:1200,storm:1150,police:1300,leguna:1500,ambulance:2100,bus:7000};
 /** Change of speed (m/s) at which a vehicle goes over. A bus practically never does. */
-export const TIP={rickshaw:7,van:7,auto:6.2,cng:6.5,leguna:8.2,car:8.5,ambulance:9,gt:10,storm:10,bus:12};
+export const TIP={rickshaw:7,cng:6.5,leguna:8.2,car:8.5,ambulance:9,gt:10,storm:10,bus:12};
 /** Hardest braking and usual pick-up in m/s²: a loaded bus needs far more road than a car. */
-export const BRAKES={person:30,bike:4.5,rickshaw:3.6,van:3.8,auto:6,cng:7,car:8,gt:10,storm:10,moto:8,leguna:6,ambulance:7,bus:4.2};
-export const PICKUP={person:30,bike:1.6,rickshaw:1.2,van:1.1,auto:2,cng:2.4,car:3,gt:5,storm:5.5,moto:4,leguna:2,ambulance:3,bus:1.3};
+export const BRAKES={person:30,bike:4.5,rickshaw:3.6,cng:7,car:8,gt:10,storm:10,moto:8,leguna:6,ambulance:7,bus:4.2};
+export const PICKUP={person:30,bike:1.6,rickshaw:1.2,cng:2.4,car:3,gt:5,storm:5.5,moto:4,leguna:2,ambulance:3,bus:1.3};
 export const stopping=(kind,v)=>v*v/(2*(BRAKES[kind]||8));
 /** Turn rate (rad/s) from a push of `impulse` along -normal at an offset (rx, rz) from the centre. */
 export function spinFrom(rx,rz,normal,impulse,mass,hx,hz){const t=rx*normal.z-rz*normal.x;return Math.max(-4.6,Math.min(4.6,.55*t*impulse/(mass*(hx*hx+hz*hz)/3)));}
