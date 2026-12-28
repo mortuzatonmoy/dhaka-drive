@@ -30,6 +30,11 @@ export class Effects{
  hawker(){for(let k=0;k<4;k++)this.tone(1750+(k%2)*180,.24,.03,'triangle',k*.2);}
  clatter(){for(let k=0;k<3;k++)this.burst('bandpass',2100+Math.random()*1500,4,.06,.06,k*.09+Math.random()*.05);}
  hiss_door(){this.burst('highpass',3200,.6,.5,.1);}
+ glass(v=1){this.burst('highpass',4200,.7,.35,.34*v);for(let k=0;k<7;k++)this.tone(2600+Math.random()*3800,.1+Math.random()*.16,.05*v,'triangle',.02+Math.random()*.32);}
+ knock(kind,v=1){if(kind==='metal'){for(const f of [310,523,811])this.tone(f*(.94+Math.random()*.1),.5,.09*v,'triangle');this.burst('bandpass',1500,2,.12,.3*v);}else if(kind==='wood'){this.burst('bandpass',620,2.4,.12,.5*v);this.burst('bandpass',980,3,.09,.35*v,.05);}else if(kind==='stone'){this.burst('lowpass',900,.7,.2,.5*v);this.burst('bandpass',2400,2,.12,.2*v,.03);}else this.burst('bandpass',480,1.6,.14,.45*v);}
+ bark(v=1){const f=380+Math.random()*160;for(let k=0;k<1+(Math.random()<.5);k++){this.tone(f,.1,.12*v,'sawtooth',k*.19,f*.62);this.burst('bandpass',900,1.6,.09,.16*v,k*.19);}}
+ whistle(v=1){for(let k=0;k<2;k++)for(let q=0;q<5;q++)this.tone(2250+(q%2)*170,.07,.05*v,'sine',k*.75+q*.075);}
+ shutter(v=1){for(let k=0;k<12;k++)this.burst('bandpass',1300+Math.random()*900,3,.07,.13*v,k*.13);this.tone(95,.2,.16*v,'triangle',1.6,60);}
  jump(){this.burst('bandpass',700,.8,.12,.14);}
  splash(v=1){this.burst('lowpass',1500,.5,.45,.4*v);this.burst('highpass',2600,.6,.25,.16*v,.05);}
  munch(){for(let k=0;k<4;k++)this.burst('highpass',2300,.8,.07,.3,k*.17);}

@@ -1,9 +1,9 @@
 // Dogs, cows, crows and jhalmuri sellers. Animals always step aside or stand firm; none can be hurt.
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-12';
-import {zoneAt} from './districts.js?v=dhaka-12';
-import {pointBlocked} from './physics.js?v=dhaka-12';
-import {dogModel,cowModel,crowModel,jhalmuriModel} from './models.js?v=dhaka-12';
+import {ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-13';
+import {zoneAt} from './districts.js?v=dhaka-13';
+import {pointBlocked} from './physics.js?v=dhaka-13';
+import {dogModel,cowModel,crowModel,jhalmuriModel} from './models.js?v=dhaka-13';
 export const SNACK=20,SNACK_HEALTH=10;
 const SHARE={old:.62,market:.75,slum:.5,mid:.35,posh:.12,industry:.3};
 /** Where a block's jhalmuri seller stands, or null. Always the same corner of the same block. */
@@ -17,7 +17,7 @@ const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export class StreetLife{
  constructor(scene,compact=false,rng=Math.random){
   this.rng=rng;this.time=0;this.key='';this.sellers=[];this.sounds=[];const many=(n,make)=>Array.from({length:n},(_,k)=>{const m=make(k);m.group.visible=false;scene.add(m.group);return {...m,x:0,z:1e6,yaw:0,speed:0,phase:rng()*6,mood:'new',until:0};});
-  this.dogs=many(compact?3:5,k=>dogModel(['#b98149','#5b4636','#d9c3a0','#8d8378','#3a3632'][k%5]));this.cows=many(compact?2:4,k=>cowModel(['#efe9dc','#8a5a3a','#3b3532','#c9a27c'][k%4]));this.crows=many(compact?6:12,()=>crowModel());this.stalls=many(compact?5:9,()=>jhalmuriModel());
+  this.dogs=many(compact?4:7,k=>dogModel(['#b98149','#5b4636','#d9c3a0','#8d8378','#3a3632'][k%5]));this.cows=many(compact?2:4,k=>cowModel(['#efe9dc','#8a5a3a','#3b3532','#c9a27c'][k%4]));this.crows=many(compact?6:12,()=>crowModel());this.stalls=many(compact?5:9,()=>jhalmuriModel());
  }
  /** Pavement beside a street near p, or a grassy block when green is wanted. */
  spot(p,green,min=35,max=95){
@@ -33,8 +33,18 @@ export class StreetLife{
   this.solid=solid;const blocks=visibleBlocks(focus.x,focus.z),key=blocks[0]?.key+'/'+blocks.length;if(key!==this.key){this.key=key;this.sellers=blocks.map(b=>sellerAt(b.i,b.j)).filter(Boolean);}
   // Only the nearest sellers are drawn; they pack up in heavy rain and late at night.
   this.open=night<.97&&rain<.75;const close=[...this.sellers].sort((a,b)=>near(a,focus)-near(b,focus));this.stalls.forEach((m,n)=>{const s=close[n];m.group.visible=Boolean(s);if(!s)return;m.group.position.set(s.x,.04,s.z);m.group.rotation.y=-Math.PI/2;m.arms[0].rotation.x=-1.1+Math.sin(this.time*9+n)*.35;});
+  const wild=night>.6&&rain<.5,lead=this.dogs[0];this.pack=wild;
   for(const d of this.dogs){
-   const gap=near(d,focus);if(gap>125){const at=this.spot(focus,false);if(at)this.place(d,at);else{d.group.visible=false;}continue;}
+   const gap=near(d,focus);
+   // After dark they run as a pack behind one leader. Stand still or walk and they only bark; run and they give chase.
+   if(wild&&d!==lead&&lead.group.visible&&near(lead,focus)<125&&near(d,lead)>16&&(gap>45||!d.group.visible)){const at={x:lead.x+(this.rng()-.5)*5,z:lead.z+(this.rng()-.5)*5};if(!pointBlocked(at.x,at.z,solid,.4)&&near(at,focus)>30)this.place(d,at);}
+   if(wild&&onFoot&&d.mood!=='run'&&d.mood!=='chase'&&gap<13&&this.time>(this.calm||0)){d.mood='chase';d.until=this.time+13;d.ring=this.rng()*6.3;}
+   if(d.mood==='chase'){
+    if(!onFoot||gap>24||this.time>d.until){d.mood='rest';d.until=this.time+2;this.calm=this.time+22;continue;}
+    const running=pace>3.3,near3=running?0:2.6+(d.ring%1),aim={x:focus.x+Math.sin(d.ring)*near3,z:focus.z+Math.cos(d.ring)*near3},far=near(d,aim);if(!running)d.ring+=dt*.35;d.yaw=far>.5?Math.atan2(aim.x-d.x,aim.z-d.z):Math.atan2(focus.x-d.x,focus.z-d.z);d.speed=far>.5?Math.min(running?5.6:4,far*2.5):0;
+    if(this.time>(this.barked||0)){this.barked=this.time+.35+this.rng()*.8;this.sounds.push('bark');}if(running&&gap<1.15&&this.time>(this.bitten||0)){this.bitten=this.time+4.5;this.sounds.push('bite');}
+    this.step(d,dt,solid,.3);d.group.position.set(d.x,.12,d.z);d.group.rotation.y=d.yaw;d.legs.forEach((l,n)=>l.rotation.x=d.speed?Math.sin(d.phase*1.6+(n%3?Math.PI:0))*.7:0);d.tail.rotation.z=Math.sin(this.time*19+d.phase)*.35;d.body.rotation.x=d.speed?0:Math.sin(this.time*9+d.phase)*.07;continue;}
+   if(wild&&d!==lead&&d.mood==='walk'&&near(d,lead)>5){d.yaw=Math.atan2(lead.x-d.x,lead.z-d.z);d.speed=2.4;}if(gap>125){const at=this.spot(focus,false);if(at)this.place(d,at);else{d.group.visible=false;}continue;}
    const ahead=((d.x-focus.x)*Math.sin(focus.yaw)+(d.z-focus.z)*Math.cos(focus.yaw))*Math.sign(focus.speed||1);
    if(!onFoot&&pace>3&&gap<6+pace*.7&&ahead>-2&&d.mood!=='run'){d.mood='run';d.until=this.time+1.6;const side=(d.x-focus.x)*Math.cos(focus.yaw)-(d.z-focus.z)*Math.sin(focus.yaw)>0?1:-1;d.yaw=focus.yaw+side*Math.PI/2;d.speed=9;this.sounds.push('bark');}
    else if(onFoot&&gap<7&&gap>2.2&&d.mood!=='run'&&d.mood!=='follow'&&this.time>(d.bored||0)){d.mood='follow';d.until=this.time+9;if(this.rng()<.5)this.sounds.push('bark');}
@@ -57,6 +67,8 @@ export class StreetLife{
    const peck=c.mood==='rest'&&Math.sin(this.time*1.3+n*2)>.4?Math.max(0,Math.sin(this.time*8+n))*.5:0;c.group.position.set(c.x,c.y,c.z);c.group.rotation.set(peck,c.yaw,0);
   });
  }
+ /** A stick waved or a stone thrown sends the pack off. */
+ shoo(p){let n=0;for(const d of this.dogs)if(d.group.visible&&near(d,p)<6){d.mood='run';d.until=this.time+2.6;d.speed=8;d.yaw=Math.atan2(d.x-p.x,d.z-p.z);n++;}if(n)this.calm=this.time+30;return n;}
  /** Cows are the only animals solid enough to stop a car. */
  obstacles(){return this.cows.filter(c=>c.group.visible).map(c=>{const s=Math.abs(Math.sin(c.yaw)),k=Math.abs(Math.cos(c.yaw));return {x:c.x,z:c.z,hx:s*1.05+k*.4,hz:k*1.05+s*.4,kind:'cow'};});}
  seller(p){return this.open?this.sellers.find(s=>near(s,p)<3.4)||null:null;}

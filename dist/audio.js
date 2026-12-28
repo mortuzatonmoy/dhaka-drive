@@ -1,5 +1,5 @@
 // Engine and horn are recordings; everything else comes from sfx.js.
-import {Effects} from './sfx.js?v=dhaka-12';
+import {Effects} from './sfx.js?v=dhaka-13';
 const asset=name=>new URL('./audio/'+name,import.meta.url).href;
 export const STATIONS=[];
 export class GameAudio {
@@ -50,6 +50,8 @@ export class GameAudio {
   if(paused||muffled||rain>.4)return;const at=(rate)=>Math.random()<rate*dt;
   if(night<.4&&at(.05+green*.4))this.play('bird');if(night<.5&&at(.05*city))this.play('caw');if(at(crowd*.09))this.play('hawker');if(at(lanes*.16))this.play('bell');if(at(crowd*.14))this.play('clatter');
  }
+ bark(v){this.play('bark',v);} whistle(v){this.play('whistle',v);} shutter(v){this.play('shutter',v);}
+ glass(v){this.play('glass',v);} knock(kind,v){this.play('knock',kind,v);}
  jump(){this.play('jump');} splash(v){this.play('splash',v);}
  door(){this.play('hiss_door');}
  distantHorn(){if(!this.fx||!this.on||this.held||!this.buffers.horn)return;const s=this.ctx.createBufferSource(),soft=this.fx.filter('lowpass',700,.5),g=this.ctx.createGain();s.buffer=this.buffers.horn;s.playbackRate.value=.8+Math.random()*.5;g.gain.value=.05+Math.random()*.05;s.connect(soft);soft.connect(g);g.connect(this.master);s.onended=()=>g.disconnect();s.start();}

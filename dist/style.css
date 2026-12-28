@@ -114,3 +114,11 @@ body.photo #game>*:not(#world):not(.photo-bar):not(#photo-flash):not(#toast):not
 .cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #fff6ddcc;border-radius:50%;z-index:2;pointer-events:none;box-shadow:0 0 0 1px #10262d80}.cross::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ffd21f}.cross.hidden{display:none}
 .touch .interaction #swap{order:10}.interaction #swap.hidden,body:not(.touch) #swap{display:none}
 .touch.falling .interaction button.touch-only,.touch.riding .interaction button.touch-only{display:none}.touch.flying .nitro-touch{display:block;background:var(--glass)}.touch.riding #brake-label{opacity:.6}
+
+/* Talking to people */
+.chat{position:absolute;z-index:6;left:50%;bottom:34px;transform:translateX(-50%);width:min(560px,92vw);padding:13px 16px 15px;border-radius:18px;background:#10282ef2;border:1px solid #ffffff2e;color:#fff;box-shadow:0 10px 40px #0a222788}
+.chat header{display:flex;align-items:center;gap:8px;font-size:13px;color:#ffe2a7}.chat #chat-face{font-size:20px}.chat p{margin:6px 0 11px;font-size:16px;line-height:1.55}
+.chat #chat-options{display:grid;grid-template-columns:1fr 1fr;gap:7px}.chat button{min-height:42px;padding:8px 12px;border-radius:12px;border:1px solid #ffffff2b;background:#ffffff14;color:#fff;font-size:14px;line-height:1.35;text-align:left}.chat button:hover,.chat button:focus-visible{background:#f1c77b;color:#153238}.chat button i{font-style:normal;opacity:.6;margin-right:7px}
+.chatting .interaction,.chatting .touch-controls,.chatting .drive-help,.chatting .speed-panel{display:none!important}.interaction #chat-open{background:#2f7f68;border-color:#ffffff40;color:#fff;padding:8px 16px;font-size:13px}.touch .interaction #chat-open{padding:7px 13px}
+.touch .chat{bottom:calc(var(--edge-b) + 4px);padding:11px 12px 12px}.touch .chat p{font-size:14.5px;margin:4px 0 9px}.touch .chat button i{display:none}.touch .chat button{font-size:13px}
+@media(max-height:480px){.chat{width:min(640px,94vw)}.chat #chat-options{grid-template-columns:1fr 1fr 1fr}}

@@ -1,6 +1,6 @@
 // Bits that come off cars, dents left behind, and burst tyres.
 import * as THREE from './vendor/three.module.js';
-import {groundHeight} from './outlands.js?v=dhaka-12';
+import {groundHeight} from './outlands.js?v=dhaka-13';
 const cube=new THREE.BoxGeometry(1,1,1),dark=new THREE.MeshStandardMaterial({color:'#1a2224',roughness:.9});
 const BODY=new Set(['car','gt','storm','police','rab','ambulance','leguna','bus','cng']);
 /** Parts a vehicle can lose. x and z are fractions of its half width and half length. */
@@ -19,4 +19,4 @@ export class Debris{
 export function scar(v,id){const p=PARTS[id],m=new THREE.Mesh(cube,dark);m.scale.set(p.size[0]*(id==='hood'?.94:1.04),p.size[1]*(id==='hood'?.6:1.02),p.size[2]*(id==='hood'?.94:.9));const wide=id==='left'||id==='right'?.955:1;m.position.set(p.x*v.hx*wide*.945,p.y+(id==='hood'?.13:0),p.z*v.hz*(Math.abs(p.z)===1?.86:.8));m.userData.scar=true;v.model.group.add(m);}
 export function dress(v){for(const id of v.lost||[])scar(v,id);}
 /** Put everything back after a repair. */
-export function mend(v){v.lost=[];v.flat=-1;for(const m of v.model.group.children.filter(o=>o.userData.scar))m.removeFromParent();for(const w of v.model.wheels)w.scale.y=w.scale.z=1;}
+export function mend(v){v.lost=[];v.flat=-1;v.bare=false;for(const m of v.model.group.children)if(m.material?.transparent)m.visible=true;for(const m of v.model.group.children.filter(o=>o.userData.scar))m.removeFromParent();for(const w of v.model.wheels)w.scale.y=w.scale.z=1;}

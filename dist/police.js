@@ -1,8 +1,9 @@
 // Police cars chase along the street grid; an officer continues on foot when the player does.
-import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-12';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-12';
-import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-12';
-import {vehicleModel,personModel,bake} from './models.js?v=dhaka-12';
+import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-13';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-13';
+import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-13';
+import {stride,stand} from './human.js?v=dhaka-13';
+import {vehicleModel,personModel,bake} from './models.js?v=dhaka-13';
 const onRoad=v=>{const i=roadIndex(v);return Math.abs(v-ROAD_CENTERS[i])<13?i:-1;};
 /** Where should a car at p steer next to reach t without cutting through a block? */
 /** Between the city and the land outside, everyone goes through the same two gates on the middle street. */
@@ -53,7 +54,7 @@ export class PoliceForce{
  remove(u){u.model.group.visible=false;u.officer.group.visible=false;this.units.splice(this.units.indexOf(u),1);this.pool.push(u);}
  /** Take a car and its officer from the pool, or build them. */
  fetch(rab=false){
-  const i=this.pool.findIndex(p=>p.rab===rab);let u=i>=0?this.pool.splice(i,1)[0]:null;if(!u){const model=vehicleModel(rab?'rab':'police'),officer=personModel(rab?'#23282c':'#3f5f9d');model.group.scale.setScalar(1);bake(officer.legs[0]);bake(officer.legs[1]);bake(officer.arms[0]);bake(officer.arms[1]);bake(officer.body,[...officer.legs,...officer.arms]);this.scene.add(model.group,officer.group);u={model,officer,police:true,rab};}
+  const i=this.pool.findIndex(p=>p.rab===rab);let u=i>=0?this.pool.splice(i,1)[0]:null;if(!u){const model=vehicleModel(rab?'rab':'police'),officer=personModel(rab?'#23282c':'#3f5f9d',false,{look:0,outfit:'uniform',wrap:'cap',hair:'short',build:1,pants:rab?'#23282c':'#2b3550'});model.group.scale.setScalar(1);for(let k=0;k<2;k++){bake(officer.knees[k]);bake(officer.legs[k],[officer.knees[k]]);bake(officer.elbows[k]);bake(officer.arms[k],[officer.elbows[k]]);}bake(officer.body,[...officer.legs,...officer.arms]);this.scene.add(model.group,officer.group);u={model,officer,police:true,rab};}
   return u;
  }
  spawn(t,rab=false){
@@ -111,7 +112,7 @@ export class PoliceForce{
    if(stars&&!u.foot&&u.stun<=0&&(t.onFoot&&range<17&&u.speed<9||halted&&range<16&&u.speed<1)){u.speed=0;u.foot={x:u.x+Math.cos(u.yaw)*1.7,z:u.z-Math.sin(u.yaw)*1.7,yaw:u.yaw,phase:0,stun:.4};}
    if(u.foot){const f=u.foot,chase=stars&&(t.onFoot||halted),goal=chase?t:u,dx=goal.x-f.x,dz=goal.z-f.z,d=Math.hypot(dx,dz);u.speed=0;
     if(f.stun>0)f.stun-=dt;
-    else if(d>(chase?t.onFoot?1.1:(t.reach||2.15)+.3:1.9)){f.yaw=Math.atan2(dx,dz);const s=(chase?4.5:5)*dt,x=f.x+Math.sin(f.yaw)*s,z=f.z+Math.cos(f.yaw)*s;if(!pointBlocked(x,f.z,obstacles))f.x=x;if(!pointBlocked(f.x,z,obstacles))f.z=z;f.phase+=s*2.7;f.back=chase?0:(f.back||0)+dt;}
+    else if(d>(chase?t.onFoot?1.1:(t.reach||2.15)+.3:1.9)){f.yaw=Math.atan2(dx,dz);const s=(chase?4.5:5)*dt,x=f.x+Math.sin(f.yaw)*s,z=f.z+Math.cos(f.yaw)*s;if(!pointBlocked(x,f.z,obstacles))f.x=x;if(!pointBlocked(f.x,z,obstacles))f.z=z;f.phase+=s*2.35;f.back=chase?0:(f.back||0)+dt;}
     if(chase&&d<(t.onFoot?1.8:(t.reach||2.15)+1)&&f.stun<=0&&(t.y||0)<1.2)grabbing=true;
     if((!chase&&(d<2.2||f.back>6))||range>45)u.foot=null;
    }
@@ -125,7 +126,7 @@ export class PoliceForce{
  }
  draw(u,stars){const g=u.model.group;const pose=u.air?tossPose(u.air,1.7):{y:0,roll:0,pitch:0},hill=sideOf(u)==='west';g.position.set(u.x,groundHeight(u.x,u.z)+pose.y,u.z);g.rotation.order='YXZ';g.rotation.set(pose.pitch-(hill?Math.atan(gradeAt(u.x,u.z,u.yaw)):0),u.yaw,pose.roll);u.model.wheels.forEach(w=>w.rotation.x+=u.speed*.045);
   const on=stars&&Math.floor(this.time*2.6)%2;u.model.lamps[0].material.color.set(on?'#ff4a3d':'#6b2623');u.model.lamps[1].material.color.set(stars&&!on?'#4a8cff':'#23406e');
-  const o=u.officer,f=u.foot;o.group.visible=Boolean(f);if(f){o.group.position.set(f.x,sideOf(f)==='city'?.22:groundHeight(f.x,f.z)+.03,f.z);o.group.rotation.y=f.yaw;o.legs.forEach((l,i)=>l.rotation.x=f.stun>0?0:Math.sin(f.phase+i*Math.PI)*.7);o.arms.forEach((a,i)=>a.rotation.x=f.stun>0?-2.4:-Math.sin(f.phase+i*Math.PI)*.6);}
+  const o=u.officer,f=u.foot;o.group.visible=Boolean(f);if(f){o.group.position.set(f.x,sideOf(f)==='city'?.22:groundHeight(f.x,f.z)+.03,f.z);o.group.rotation.y=f.yaw;if(f.stun>0||f.phase===f.last){stand(o);if(f.stun>0)o.arms.forEach(a=>a.rotation.x=-2.4);}else stride(o,f.phase,.8);f.last=f.phase;}if(u.model.driver)u.model.driver.group.visible=!f;
  }
  obstacles(){return this.units.map(inCar).concat(this.blocks.map(u=>{const across=Math.abs(Math.sin(u.yaw))>.5;return {...inCar(u),hx:across?1.9:1,hz:across?1:1.9};}));}
 }

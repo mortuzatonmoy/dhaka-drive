@@ -10,7 +10,7 @@ test('city assembles finite instance transforms and keeps render pools bounded w
  const scene=new THREE.Scene(),car=freshCar(),world=new CityWorld(scene,car,true);
  assert.equal(world.stats.people,34);assert.equal(world.stats.rickshaws,12);assert.equal(world.stats.bikes,12);
  const children=scene.children.length;
- for(const [x,z]of [[0,0],[320,256],[-600,-600],[600,600],[0,0]]){car.x=x;car.z=z;world.update(.016,car);assert(world.chunks.size<=49);assert(world.obstacles.length<=world.chunks.size*24);assert.equal(scene.children.length,children);for(const mesh of [world.cubes,world.cylinders,...world.actorBatches.map(b=>b.mesh)]){assert(mesh.count<=mesh.instanceMatrix.count);const values=mesh.instanceMatrix.array.subarray(0,mesh.count*16);assert(values.every(Number.isFinite));}for(const a of world.actors)assert(Number.isFinite(a.pose.x)&&Number.isFinite(a.pose.z));}
+ for(const [x,z]of [[0,0],[320,256],[-600,-600],[600,600],[0,0]]){car.x=x;car.z=z;world.update(.016,car);assert(world.chunks.size<=49);assert(world.obstacles.length<=world.chunks.size*24);assert.equal(scene.children.length,children);for(const mesh of [world.cubes,world.cylinders,...world.batches.list.map(b=>b.mesh)]){assert(mesh.count<=mesh.instanceMatrix.count);const values=mesh.instanceMatrix.array.subarray(0,mesh.count*16);assert(values.every(Number.isFinite));}for(const a of world.actors)assert(Number.isFinite(a.pose.x)&&Number.isFinite(a.pose.z));}
  const model=supercarModel();model.group.updateMatrixWorld(true);model.group.traverse(o=>assert(o.matrixWorld.elements.every(Number.isFinite)));
 });
 
@@ -25,7 +25,7 @@ test('hard bicycle impacts detach wheels, throw the rider, settle with gravity a
  const obstacle=world.dynamic.find(o=>o.actor===bike),impact=collisionImpulse(12,{x:0,z:1},'bike',Math.PI),event=world.impact({...impact,obstacle,normal:{x:0,z:1}});assert(event.broken&&event.fallen);assert(bike.frame.length>0);assert.equal(bike.crash.wheelFlights.length,2);
  for(let n=0;n<180;n++)world.update(1/60,freshCar());
  assert(Math.abs(bike.group.rotation.z)>1);const riderY=bike.rider.group.getWorldPosition(new THREE.Vector3()).y;assert(riderY>=.2&&riderY<.4);for(const wheel of bike.wheels){const pos=wheel.getWorldPosition(new THREE.Vector3());assert(pos.y>=.12&&pos.y<.5);}
- for(const b of world.actorBatches)assert(b.mesh.instanceMatrix.array.every(Number.isFinite));
+ for(const b of world.batches.list)assert(b.mesh.instanceMatrix.array.every(Number.isFinite));
  world.resetPopulation(freshCar());assert.equal(bike.crash,null);for(const wheel of bike.wheels){const rest=bike.rest.find(s=>s.o===wheel);assert(wheel.position.distanceTo(rest.p)<.001);}
 });
 test('a light bump leaves the bicycle intact, while vehicle momentum produces a shove',()=>{

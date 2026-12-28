@@ -1,5 +1,5 @@
 // Small things that make a block look lived in: washing and plants on roofs, AC boxes, posters, bins, tangled wires. Pure.
-import {seededRandom} from './city-layout.js?v=dhaka-12';
+import {seededRandom} from './city-layout.js?v=dhaka-13';
 const WASH=['#d0568f','#f2b632','#3678c2','#efe8d4','#2f9d72','#c9564a','#7a5fa0'],POSTER=['#e9dfc2','#d9b04a','#c9564a','#8fb7c4','#e6e6e0'];
 export const BLADES=['হোটেল','ফার্মেসি','বিরিয়ানি','মোবাইল','জুস বার','সেলুন','চা-কফি','রেস্তোরাঁ','মিষ্টি','ফাস্টফুড'];
 export const NEON=['#ff3f7f','#28d7ff','#ffd23d','#5dff8f','#b06bff','#ff7a2f'];
@@ -21,9 +21,5 @@ export function dressBlock(block,{x0,z0,w,d,zone}){
   // Air conditioners and pipes on the side walls.
   if(b.h>5&&zone!=='slum')for(const e of [-1,1]){if(r()<.6){const y=2.9+Math.floor(r()*Math.max(1,(b.h-3)/3.1))*3.1+.9;box(.36,.56,.85,e*(hw+.18),Math.min(y,top-.6),(r()-.5)*(b.d-3),'#d9dcd6');}if(r()<.4)box(.1,b.h-.3,.1,e*(hw+.05),b.y,-hd+.5,'#7f8f94');}
  }
- // Posters in a row, bins and flower tubs on the pavement, meter boxes and spare wire on the poles.
- const outer=[];for(let z=z0+17;z<z0+d-16;z+=9)outer.push([x0+11.45,z]);for(const [x,z]of outer){const q=r();if(q<.13){block.cylinders.push({w:.28,h:.75,d:.28,x,y:.6,z,c:'#2f7f68'});}else if(q<.24&&zone!=='slum'){put(.55,.4,.9,x,.42,z,'#b9a184');put(.5,.45,.8,x,.8,z,r()<.5?'#5f9147':'#c9648a');}}
- for(let k=14;k<d+12;k+=36){const x=x0+11.35,z=z0+k;if(r()<.55){put(.42,.7,.34,x,5.3,z,'#6b777a');for(let q=0;q<4;q++)put(.03,.03,1.1+r()*.7,x+(r()-.5)*.3,6.6+r()*.6,z+(r()-.5)*.5,'#1f2729',r()*3,(r()-.5)*.9);}
-  for(let q=0;q<3;q++)if(r()<.5)put(.02,.42,.3,x-.11,1.5+q*.5,z,POSTER[Math.floor(r()*5)],0,(r()-.5)*.1);}
  return block;
 }

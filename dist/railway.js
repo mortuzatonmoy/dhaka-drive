@@ -1,5 +1,5 @@
 // The city railway: a line through one column of blocks, with gates at every street. Pure rules: no DOM or Three.js.
-import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,midOf,roadIndex} from './city-layout.js?v=dhaka-12';
+import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,midOf,roadIndex} from './city-layout.js?v=dhaka-13';
 export const RAIL_BLOCK=18,RAIL_X=midOf(RAIL_BLOCK),STATION_BLOCK=22,STATION_Z=midOf(STATION_BLOCK),TRAIN_HALF=31;
 const SPEED=19,END=150,STOP=11,FROM=WORLD_MIN-END,TO=WORLD_MAX+END,ARRIVE=(STATION_Z-FROM)/SPEED,RUN=ARRIVE+STOP+(TO-STATION_Z)/SPEED;
 export const RAIL_CYCLE=RUN+14;

@@ -1,5 +1,5 @@
 // Neighbourhoods and the buildings that give each its look. Pure: writes plain boxes in the city's own format.
-import {GRID_SIZE,seededRandom} from './city-layout.js?v=dhaka-12';
+import {GRID_SIZE,seededRandom} from './city-layout.js?v=dhaka-13';
 export const ZONES={
  mid:{name:'মাঝশহর',map:'#294749'},old:{name:'পুরান ঢাকা',map:'#7a4a35'},posh:{name:'অভিজাত এলাকা',map:'#5b7688'},market:{name:'বাজারপাড়া',map:'#8a6a26'},slum:{name:'বস্তি এলাকা',map:'#4a5560'},industry:{name:'শিল্প এলাকা',map:'#6b5f7a'}
 };
