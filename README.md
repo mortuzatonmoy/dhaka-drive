@@ -11,7 +11,6 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 - **Landmarks:** a floodlit stadium, an old fort, a university, a zoo, a neon mall, a cinema, a railway station, a hospital and a police station, plus an industrial quarter.
 - **Go inside:** almost every house, shop and landmark has a door (E). Eat, sleep, read, see a film, or hide until stars fade.
 - **Streets:** islands at some junctions, dug-up lanes, petrol pumps (nitro and a quick repair), car parks with cars to take, and lanes too narrow for cars, where patrol cars cannot follow.
-- **Ramps** (`ramps.js`): wooden ramps by the kerb, orange arrows on the round map. Hit one fast and you fly; time in the air pays. Walkers can climb them, traffic goes round.
 - **Superbike:** a racing motorcycle with a top speed of 190 km/h; nitro and upgrades make it quicker off the mark, not faster.
 - **Crashes:** hard hits throw people off their feet and turn vehicles over, yours included. Weight and speed decide the result: bicycles fly, buses barely move, off-centre hits spin a vehicle round, and shoved cars run into the next one. Heavy vehicles need more road to stop and can hit you on foot. Passers-by gather to look.
 - **Neighbourhoods:** Old Dhaka's painted houses and tangled wires, glass towers with gates and hedges, markets with striped awnings and heaped stalls, tin-roofed settlements, and factories and container yards, and the ordinary middle city.
@@ -120,7 +119,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-201 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
+196 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. Blood is slight and stylised, and can be switched off in settings. People get up again. There is no multiplayer.
 

@@ -1,14 +1,14 @@
 // The village across the river: mud houses under thatch, standing rice, trees, hens and ducks, and the weekly market.
 import * as THREE from './vendor/three.module.js';
-import {Rough,TOP,OWN} from './low.js?v=dhaka-17';
-import {BlockBank,treeBanks,pieceBanks,inFront,moved} from './blocks.js?v=dhaka-17';
-import {plant} from './trees.js?v=dhaka-17';
-import {solidPiece,washing} from './facade.js?v=dhaka-17';
-import {treeMaterial} from './trees.js?v=dhaka-17';
-import {pondPlants} from './streetscape.js?v=dhaka-17';
-import {pointBlocked} from './physics.js?v=dhaka-17';
-import {WEST,BANK,OUTROADS,landObstacles,LAND,groundHeight} from './outlands.js?v=dhaka-17';
-import {seededRandom,clamp} from './city-layout.js?v=dhaka-17';
+import {Rough,TOP,OWN} from './low.js?v=dhaka-18';
+import {BlockBank,treeBanks,pieceBanks,inFront,moved} from './blocks.js?v=dhaka-18';
+import {plant} from './trees.js?v=dhaka-18';
+import {solidPiece,washing} from './facade.js?v=dhaka-18';
+import {treeMaterial} from './trees.js?v=dhaka-18';
+import {pondPlants} from './streetscape.js?v=dhaka-18';
+import {pointBlocked} from './physics.js?v=dhaka-18';
+import {WEST,BANK,OUTROADS,landObstacles,LAND,groundHeight} from './outlands.js?v=dhaka-18';
+import {seededRandom,clamp} from './city-layout.js?v=dhaka-18';
 const MUD='#a97c56',MUD2='#8a6243',STRAW='#ffffff',BAMBOO='#a98a52',CELL=60;
 const both=(k,a,b,c,d,col,role=OWN)=>{k.quad(a,b,c,d,col,role);k.quad(d,c,b,a,col,role);};
 /** A thatched roof: a curved ridge, sagging sides and a ragged edge. */

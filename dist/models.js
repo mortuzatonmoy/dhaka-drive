@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {personModel,SKINS} from './human.js?v=dhaka-17';
-import {PAINT,gloss,assemble} from './shapes.js?v=dhaka-17';
-import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-17';
+import {personModel,SKINS} from './human.js?v=dhaka-18';
+import {PAINT,gloss,assemble} from './shapes.js?v=dhaka-18';
+import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-18';
 export {carModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel,policeModel};
 export {personModel};
 const materials=new Map(),cube=new THREE.BoxGeometry(1,1,1),headGeometry=new THREE.SphereGeometry(.16,8,6);

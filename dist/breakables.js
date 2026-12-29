@@ -1,9 +1,9 @@
 // Street things that give way: lamp posts that bend and fall, bins and drums that fly, stalls that spill their fruit, glass that shatters.
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,GAPS,seededRandom,roadworkAt} from './city-layout.js?v=dhaka-17';
-import {groundHeight,sideOf} from './outlands.js?v=dhaka-17';
-import {pointBlocked} from './physics.js?v=dhaka-17';
-import {assemble,PAINT as PAINTED} from './shapes.js?v=dhaka-17';
+import {ROAD_CENTERS,GAPS,seededRandom,roadworkAt} from './city-layout.js?v=dhaka-18';
+import {groundHeight,sideOf} from './outlands.js?v=dhaka-18';
+import {pointBlocked} from './physics.js?v=dhaka-18';
+import {assemble,PAINT as PAINTED} from './shapes.js?v=dhaka-18';
 /** r: how wide, h: how tall, m: kilos, hit: what it sounds like. */
 export const THINGS={bin:{r:.3,h:.95,m:14,hit:'plastic'},drum:{r:.3,h:.88,m:26,hit:'metal'},crate:{r:.42,h:.72,m:16,hit:'wood',bits:['#a37d4d','#8a6844','#d5432f','#e39a2e']},pot:{r:.36,h:.95,m:34,hit:'stone',bits:['#a8593a','#a8593a','#5a4030','#5f9147']},board:{r:.34,h:1.05,m:8,hit:'wood'},chair:{r:.28,h:.82,m:4,hit:'plastic'},cone:{r:.22,h:.7,m:3,hit:'plastic'},barrier:{r:.6,h:1,m:18,hit:'wood'},lamp:{r:.17,h:8,m:190,hit:'metal'}};
 const MIX={mid:['bin','pot','board','chair','crate'],old:['drum','crate','chair','bin','board'],market:['crate','crate','drum','chair','board'],posh:['pot','pot','bin','pot'],slum:['drum','crate','chair'],industry:['drum','drum','crate','bin']};

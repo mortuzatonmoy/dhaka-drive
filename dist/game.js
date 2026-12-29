@@ -1,53 +1,52 @@
 import * as THREE from './vendor/three.module.js';
-import {toss,stepToss,tossPose,PULL,advanceCar,exitCar,walkPlayer,carObstacle,vehicleBounds,pointBlocked,roadAt} from './physics.js?v=dhaka-17';
-import {ROAD_CENTERS,ROAD_WIDTH,GAPS,SPECIAL,districtType,clamp,midOf,WORLD_MIN,WORLD_MAX,CITY_SPAN,roadIndex,blockIndex,bn} from './city-layout.js?v=dhaka-17';
-import {Breakables} from './breakables.js?v=dhaka-17';
-import {Shutters,isShut,hoursOf} from './shutters.js?v=dhaka-17';
-import {Talk,TEMPERS} from './talk.js?v=dhaka-17';
-import {CityWorld,outdoors} from './city-world.js?v=dhaka-17';
-import {Skyline} from './skyline.js?v=dhaka-17';
-import {Combo,Guard,MOVES,PEACE,reel,reelStep,reelPose,guardPose,blowPose} from './brawl.js?v=dhaka-17';
-import {SEASONS,SEASON_CHOICES,seasonFor} from './season.js?v=dhaka-17';
-import {Drift} from './drift.js?v=dhaka-17';
-import {weather} from './surface.js?v=dhaka-17';
-import {settle,newBody,jolt as shake,wetSpec,gather} from './feel.js?v=dhaka-17';
-import {personModel,vehicleModel,fuchkaCart,beachModel,chuteModel,weaponModel,cashModel} from './models.js?v=dhaka-17';
-import {VEHICLES,PAINTS,money,Wanted,fineFor,hospitalBill,crashDamage,repairCost,signalState,junctionAt,clockText,rushHour,floodAt,CLOCK_RATE,DAY_MINUTES,SAVE_KEY,newSave,readSave} from './rules.js?v=dhaka-17';
-import {PLACES,PEOPLE,STORY,JOBS,MissionRunner,makeJob,place} from './missions.js?v=dhaka-17';
-import {PoliceForce} from './police.js?v=dhaka-17';
-import {Sky} from './sky.js?v=dhaka-17';
-import {GameAudio} from './audio.js?v=dhaka-17';
-import {Stunts,boosted,isDrifting,nearMiss} from './stunts.js?v=dhaka-17';
-import {Rivals,playerProgress,raceLine,lineAt} from './rivals.js?v=dhaka-17';
-import {ZONES,zoneAt} from './districts.js?v=dhaka-17';
-import {OutScene,ParkedCars,RoomScene} from './outland-scene.js?v=dhaka-17';
-import {BANK,WEST,BEACH,SHORE,PIER,AIR,RUNWAY,JETTIES,ROOM,OUTROADS,LAND,groundHeight,gradeAt,sideOf,insideWorld,nearestOutroad,landObstacles,outName} from './outlands.js?v=dhaka-17';
-import {RAIL_X,trainHits} from './railway.js?v=dhaka-17';
-import {DEEDS,ROOM_NAMES} from './interiors.js?v=dhaka-17';
-import {SITES} from './landmarks.js?v=dhaka-17';
-import {StreetLife,SNACK,SNACK_HEALTH} from './streetlife.js?v=dhaka-17';
-import {routeWorld,newPhoto,movePhoto,photoCamera} from './route.js?v=dhaka-17';
-import {fly,drop,jump,fallHarm,roofUnder,topOf} from './flight.js?v=dhaka-17';
-import {RIDES,boardable,board,rideStep,stepOff,toLocal,toWorld} from './rides.js?v=dhaka-17';
-import {WEAPONS,ORDER,canBuy,nextWeapon,aimAt,Magazine,pellets,pocket} from './weapons.js?v=dhaka-17';
-import {Blood} from './blood.js?v=dhaka-17';
-import {wearing,stride,stand,sprawl,simplify} from './human.js?v=dhaka-17';
-import {Ramps,rampLift,passable,rampBars} from './ramps.js?v=dhaka-17';
-import {hero,waist,carryOn,straighten,aimPose,raise,stoop,footwork,pickUp,turnover,WALK,RUN,SPRINT} from './hero.js?v=dhaka-17';
-import {plainer} from './shapes.js?v=dhaka-17';
-import {thin} from './trees.js?v=dhaka-17';
-import {spinFrom} from './crash.js?v=dhaka-17';
-import {OutLife} from './outlife.js?v=dhaka-17';
-import {GOSSIP,Crowd,Everyone} from './crowd.js?v=dhaka-17';
-import {BigMap} from './bigmap.js?v=dhaka-17';
-import {Debris,canLose,nextPart,scar,dress,mend,PARTS} from './damage.js?v=dhaka-17';
-import {Scenery} from './scenery.js?v=dhaka-17';
-import {STATIONS,METRO_X,DECK,FARE,hasLine,nearestStation,rideMinutes,rideText} from './metro.js?v=dhaka-17';
-import {Look,swing,tiltCamera,clearView} from './look.js?v=dhaka-17';
-import {LEAP,TREAD,waterAt,swimStep,ledge,doorSpot} from './moves.js?v=dhaka-17';
-import {Pad,mergeControls,PAD_HELP} from './gamepad.js?v=dhaka-17';
-import {CIRCUITS,MEDALS,MEDAL_CASH,trialMission,survivalMission,survivalPay,medalFor,timeText,recordTrial,recordSurvival,challengeHash,readChallenge,beats,QUALITY,FESTIVALS,nextOption,festivalFor,Pace,lower} from './modes.js?v=dhaka-17';
-import {UPGRADES,MAX_LEVEL,newUpgrades,upgradeCost,tuned,KEEPSAKES,KEEPSAKE_CASH,SET_CASH,ALL_CASH,GOLD,HIDDEN,DAILY_CASH,DAILY_BONUS,today,newDaily,taskOf,trackDaily} from './extras.js?v=dhaka-17';
+import {toss,stepToss,tossPose,PULL,advanceCar,exitCar,walkPlayer,carObstacle,vehicleBounds,pointBlocked,roadAt} from './physics.js?v=dhaka-18';
+import {ROAD_CENTERS,ROAD_WIDTH,GAPS,SPECIAL,districtType,clamp,midOf,WORLD_MIN,WORLD_MAX,CITY_SPAN,roadIndex,blockIndex,bn} from './city-layout.js?v=dhaka-18';
+import {Breakables} from './breakables.js?v=dhaka-18';
+import {Shutters,isShut,hoursOf} from './shutters.js?v=dhaka-18';
+import {Talk,TEMPERS} from './talk.js?v=dhaka-18';
+import {CityWorld,outdoors} from './city-world.js?v=dhaka-18';
+import {Skyline} from './skyline.js?v=dhaka-18';
+import {Combo,Guard,MOVES,PEACE,reel,reelStep,reelPose,guardPose,blowPose} from './brawl.js?v=dhaka-18';
+import {SEASONS,SEASON_CHOICES,seasonFor} from './season.js?v=dhaka-18';
+import {Drift} from './drift.js?v=dhaka-18';
+import {weather} from './surface.js?v=dhaka-18';
+import {settle,newBody,jolt as shake,wetSpec,gather} from './feel.js?v=dhaka-18';
+import {personModel,vehicleModel,fuchkaCart,beachModel,chuteModel,weaponModel,cashModel} from './models.js?v=dhaka-18';
+import {VEHICLES,PAINTS,money,Wanted,fineFor,hospitalBill,crashDamage,repairCost,signalState,junctionAt,clockText,rushHour,floodAt,CLOCK_RATE,DAY_MINUTES,SAVE_KEY,newSave,readSave} from './rules.js?v=dhaka-18';
+import {PLACES,PEOPLE,STORY,JOBS,MissionRunner,makeJob,place} from './missions.js?v=dhaka-18';
+import {PoliceForce} from './police.js?v=dhaka-18';
+import {Sky} from './sky.js?v=dhaka-18';
+import {GameAudio} from './audio.js?v=dhaka-18';
+import {Stunts,boosted,isDrifting,nearMiss} from './stunts.js?v=dhaka-18';
+import {Rivals,playerProgress,raceLine,lineAt} from './rivals.js?v=dhaka-18';
+import {ZONES,zoneAt} from './districts.js?v=dhaka-18';
+import {OutScene,ParkedCars,RoomScene} from './outland-scene.js?v=dhaka-18';
+import {BANK,WEST,BEACH,SHORE,PIER,AIR,RUNWAY,JETTIES,ROOM,OUTROADS,LAND,groundHeight,gradeAt,sideOf,insideWorld,nearestOutroad,landObstacles,outName} from './outlands.js?v=dhaka-18';
+import {RAIL_X,trainHits} from './railway.js?v=dhaka-18';
+import {DEEDS,ROOM_NAMES} from './interiors.js?v=dhaka-18';
+import {SITES} from './landmarks.js?v=dhaka-18';
+import {StreetLife,SNACK,SNACK_HEALTH} from './streetlife.js?v=dhaka-18';
+import {routeWorld,newPhoto,movePhoto,photoCamera} from './route.js?v=dhaka-18';
+import {fly,drop,jump,fallHarm,roofUnder,topOf} from './flight.js?v=dhaka-18';
+import {RIDES,boardable,board,rideStep,stepOff,toLocal,toWorld} from './rides.js?v=dhaka-18';
+import {WEAPONS,ORDER,canBuy,nextWeapon,aimAt,Magazine,pellets,pocket} from './weapons.js?v=dhaka-18';
+import {Blood} from './blood.js?v=dhaka-18';
+import {wearing,stride,stand,sprawl,simplify} from './human.js?v=dhaka-18';
+import {hero,waist,carryOn,straighten,aimPose,raise,stoop,footwork,pickUp,turnover,WALK,RUN,SPRINT} from './hero.js?v=dhaka-18';
+import {plainer} from './shapes.js?v=dhaka-18';
+import {thin} from './trees.js?v=dhaka-18';
+import {spinFrom} from './crash.js?v=dhaka-18';
+import {OutLife} from './outlife.js?v=dhaka-18';
+import {GOSSIP,Crowd,Everyone} from './crowd.js?v=dhaka-18';
+import {BigMap} from './bigmap.js?v=dhaka-18';
+import {Debris,canLose,nextPart,scar,dress,mend,PARTS} from './damage.js?v=dhaka-18';
+import {Scenery} from './scenery.js?v=dhaka-18';
+import {STATIONS,METRO_X,DECK,FARE,hasLine,nearestStation,rideMinutes,rideText} from './metro.js?v=dhaka-18';
+import {Look,swing,tiltCamera,clearView} from './look.js?v=dhaka-18';
+import {LEAP,TREAD,waterAt,swimStep,ledge,doorSpot} from './moves.js?v=dhaka-18';
+import {Pad,mergeControls,PAD_HELP} from './gamepad.js?v=dhaka-18';
+import {CIRCUITS,MEDALS,MEDAL_CASH,trialMission,survivalMission,survivalPay,medalFor,timeText,recordTrial,recordSurvival,challengeHash,readChallenge,beats,QUALITY,FESTIVALS,nextOption,festivalFor,Pace,lower} from './modes.js?v=dhaka-18';
+import {UPGRADES,MAX_LEVEL,newUpgrades,upgradeCost,tuned,KEEPSAKES,KEEPSAKE_CASH,SET_CASH,ALL_CASH,GOLD,HIDDEN,DAILY_CASH,DAILY_BONUS,today,newDaily,taskOf,trackDaily} from './extras.js?v=dhaka-18';
 
 const $=id=>document.getElementById(id),keys=new Set(),compact=matchMedia('(pointer:coarse)').matches||innerWidth<760;simplify(compact);plainer(compact);thin(compact);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -106,14 +105,12 @@ const muzzle=new THREE.Group();{const m=new THREE.MeshBasicMaterial({color:'#ffd
 const drops=Array.from({length:12},()=>{const g=new THREE.Group(),note=cashModel(),ring=new THREE.Mesh(new THREE.RingGeometry(.3,.38,24),new THREE.MeshBasicMaterial({color:'#9bf08a',transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.03;g.add(note,ring);g.visible=false;scene.add(g);return {g,note,cash:0,who:null,at:0};});
 const lockOn=new THREE.Mesh(new THREE.RingGeometry(.42,.52,28),new THREE.MeshBasicMaterial({color:'#ff5a3d',transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));lockOn.rotation.x=-Math.PI/2;lockOn.visible=false;scene.add(lockOn);
 const vehicles=[];
-/** What a vehicle rests on at a point: the ground, the boards of a ramp, or a roof it has come down on. */
-function restAt(x,z,y=0){const g=groundHeight(x,z);if(x<WORLD_MIN||x>WORLD_MAX)return g;return Math.max(g,rampLift(x,z,y),y>g+1?roofUnder(x,z,y,obstacles.filter(o=>o.kind!=='ramp'&&!['post','pillar','gate'].includes(o.kind))):0);}
 function addVehicle({kind,color,hp=100,owned=null,x,z,yaw}){const spec=tuned(VEHICLES[kind],owned?.up),v={kind,color,hp,owned,spec,x,z,yaw,speed:0,steer:0,slip:0,hx:spec.hx,hz:spec.hz,model:vehicleModel(kind,color)};scene.add(v.model.group);vehicles.push(v);
  const strays=vehicles.filter(o=>!o.owned&&o!==car&&o!==v);if(strays.length>3)removeVehicle(strays[0]);return v;}
 function removeVehicle(v){v.model.dispose();const i=vehicles.indexOf(v);if(i>=0)vehicles.splice(i,1);}
 let car=null,walker=null,mode='driving',paused=false,menu=null,down=null,camMode=0,elapsed=0,lastRoad='',toastTimer,walkPhase=0,speech=null;
 car=addVehicle({...state.owned[state.active],owned:state.owned[state.active],x:-2.5,z:16,yaw:Math.PI});
-const wanted=new Wanted(),missions=new MissionRunner(),city=new CityWorld(scene,car,compact),police=new PoliceForce(scene,compact),stunts=new Stunts(),rivals=new Rivals(scene,label),scenery=new Scenery(scene,compact),life=new StreetLife(scene,compact),out=new OutScene(scene,compact),carParks=new ParkedCars(scene,compact),rooms=new RoomScene(scene),skyline=new Skyline(scene,compact),falling3d=new Drift(scene,compact),street=new Breakables(scene,compact),shutters=new Shutters(scene),ramps=new Ramps(scene,compact?16:26),pad=new Pad(),crowd=new Crowd(scene,compact),folk=new Everyone(new OutLife(scene,compact),crowd),debris=new Debris(scene),blood=new Blood(scene);let obstacles=city.obstacles;
+const wanted=new Wanted(),missions=new MissionRunner(),city=new CityWorld(scene,car,compact),police=new PoliceForce(scene,compact),stunts=new Stunts(),rivals=new Rivals(scene,label),scenery=new Scenery(scene,compact),life=new StreetLife(scene,compact),out=new OutScene(scene,compact),carParks=new ParkedCars(scene,compact),rooms=new RoomScene(scene),skyline=new Skyline(scene,compact),falling3d=new Drift(scene,compact),street=new Breakables(scene,compact),shutters=new Shutters(scene),pad=new Pad(),crowd=new Crowd(scene,compact),folk=new Everyone(new OutLife(scene,compact),crowd),debris=new Debris(scene),blood=new Blood(scene);let obstacles=city.obstacles;
 let punchAt=-9,hurtAt=-99,hornHeld=false,bankAt=0,ringAt=4,cooldown=0,offence=0,lastJunction=null,dialogQueue=[],dialogUntil=0,flooded=false;
 let spicyUntil=-1,comboFlash=null,markTimer=0,smokeTimer=0,fovKick=0,peakStars=0,lastStars=0;const missed=new Map();
 let trialWait=0,huntTimer=0,rumble=0,padDrive=null,padHorn=false,challenge=readChallenge(location.hash),photo=null,lastZone='',inside=null,trainHit=-9;
@@ -494,7 +491,7 @@ function puffAt(x,y,z,color,n=1,fast=1.9){for(let k=0;k<n;k++){const m=puffs.fin
 function burstTyre(v){if(v.flat>=0||!v.model.wheels.length||v.spec.sound==='bell')return;v.flat=Math.floor(Math.random()*Math.min(4,v.model.wheels.length));audio.crash(4);if(v===car&&!walking())toast('টায়ার ফেটে গেছে! পাম্প বা গ্যারেজে সারাও।');}
 /** Whatever stands loosely in the way goes flying before the car itself is stopped by anything. */
 function ploughThrough(){
- if((car.abs||0)>groundHeight(car.x,car.z)+1)return;const vx=Math.sin(car.yaw)*car.speed,vz=Math.cos(car.yaw)*car.speed,body={x:car.x+vx*.02,z:car.z+vz*.02,yaw:car.yaw,hx:car.hx,hz:car.hz+.15,vx,vz},m=car.spec.mass;
+ if((car.abs||0)>groundHeight(car.x,car.z)+1.2)return;const vx=Math.sin(car.yaw)*car.speed,vz=Math.cos(car.yaw)*car.speed,body={x:car.x+vx*.02,z:car.z+vz*.02,yaw:car.yaw,hx:car.hx,hz:car.hz+.15,vx,vz},m=car.spec.mass;
  for(const h of street.sweep(body)){const post=h.kind==='lamp',cost=post?Math.min(.55,520/m):Math.min(.2,h.mass*2.2/m);car.speed*=1-cost;audio.knock(h.hit,Math.min(1,.35+h.speed/20));if(post){audio.crash(Math.min(9,h.speed*.45));car.hp=Math.max(0,car.hp-h.speed*.32*car.spec.armor);if(car.owned)car.owned.hp=car.hp;hurt(h.speed*.12);wear(car,{x:-Math.sin(car.yaw),z:-Math.cos(car.yaw)},h.speed*.7);if(cooldown<=0){crime('bump');cooldown=.7;}}else track('smash');}
  runInto(body,m);
  const s=crowd.smash(body);if(s){street.spill(s.scene.x,1,s.scene.z,s.pieces,{x:vx,z:vz});car.speed*=1-Math.min(.3,260/m);audio.knock('wood',1);audio.crash(4);puffAt(s.scene.x,.6,s.scene.z,'#c9bfa6',3);crime('bump');if(s.owner&&state.speech)talk(s.owner,'দোকানদার',{fruit:['আমার ফল! সব শেষ করে দিল!','ও আল্লাহ! আমার দোকান!'],veg:['আমার সবজি! ক্ষতিপূরণ দিয়া যান!'],tea:['আমার চায়ের দোকান! ধর ওরে!']}[s.scene.kind]||['আরে আরে! চোখে দেখেন না?']);}
@@ -580,12 +577,14 @@ $('camera').onclick=()=>{camMode=(camMode+1)%3;toast(['পেছন থেকে
 $('action').addEventListener('pointerdown',e=>{e.preventDefault();$('action').setPointerCapture(e.pointerId);action();});for(const n of ['pointerup','pointercancel','lostpointercapture'])$('action').addEventListener(n,()=>hornHeld=false);
 // --- Mouse look ---------------------------------------------------------------
 // The browser only hides the pointer after a key or click, so it is held from the first one on. Until then moving the mouse over the game already turns the view.
-const view3d=renderer.domElement,held=()=>document.pointerLockElement===view3d;let letGo=false,refused=0,everHeld=false,cannotHold=compact||!view3d.requestPointerLock;
-function hold(){if(cannotHold||held()||frozen()||document.hidden)return;try{view3d.requestPointerLock()?.catch?.(()=>{});}catch{/* needs another click */}}
-window.addEventListener('pointermove',e=>{if(compact||e.pointerType!=='mouse'||frozen()||!held()&&e.target!==view3d)return;look.move(e.movementX||0,e.movementY||0);});
+const view3d=renderer.domElement,held=()=>document.pointerLockElement===view3d;let letGo=false,refused=0,everHeld=false,mouse=!compact,edge=0,cannotHold=!view3d.requestPointerLock;
+function hold(){if(!mouse||cannotHold||held()||frozen()||document.hidden)return;try{view3d.requestPointerLock()?.catch?.(()=>{});}catch{/* needs another click */}}
+// A mouse works in a narrow window or on a touch screen as well. Where the browser will not hold the pointer, resting it at the side of the window goes on turning the view.
+window.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mouse=true;const rim=Math.min(70,innerWidth*.09);edge=held()||frozen()?0:e.clientX<rim?-1:e.clientX>innerWidth-rim?1:0;if(frozen()||!held()&&e.target!==view3d)return;look.move(e.movementX||0,e.movementY||0);});
+function turnAtEdge(dt){if(edge&&!held()&&!frozen()&&(cannotHold||refused)&&(keys.size||look.idle<1.5)){const idle=look.idle;look.move(edge*760*dt,0);look.idle=idle+dt;}}
 view3d.addEventListener('pointerdown',e=>{if(photo||e.pointerType!=='mouse')return;if(!cannotHold&&!held())hold();else if(walking()&&e.button===2)keys.add('Guard');else if(walking()&&e.button===0)action();});
 view3d.addEventListener('contextmenu',e=>e.preventDefault());window.addEventListener('pointerup',e=>{if(e.button===2)keys.delete('Guard');else trigger=false;});window.addEventListener('pointercancel',()=>trigger=false);
-document.addEventListener('pointerlockchange',()=>{document.body.classList.toggle('looking',held());if(held()){everHeld=true;return;}const ours=letGo;letGo=false;if(!ours&&!frozen())pause(true);});
+document.addEventListener('pointerlockchange',()=>{document.body.classList.toggle('looking',held());if(held()){everHeld=true;refused=0;edge=0;return;}const ours=letGo;letGo=false;if(!ours&&!frozen())pause(true);});
 document.addEventListener('pointerlockerror',()=>{if(!everHeld&&++refused>2)cannotHold=true;});
 /** Give the pointer back whenever a menu, the photo camera or a message needs it. */
 function freePointer(){if(held()&&frozen()&&!letGo){letGo=true;document.exitPointerLock();}}
@@ -652,7 +651,7 @@ function liven(dt,w){
  if(!w&&camMode===2&&Math.abs(car.speed)>4)camera.position.y+=Math.sin(elapsed*(9+Math.abs(car.speed)*.5))*.006*Math.min(1,Math.abs(car.speed)/20);
 }
 let sprayTimer=0,slickTold=false;
-function syncModels(dt){for(const v of vehicles){const b=settle(v.body??=Object.assign(newBody(),{speed:v.speed,yaw:v.yaw}),v,v.toss||v.spec.air?0:dt);const hill=sideOf(v)==='west',thrown=v.toss?tossPose(v.toss,v.kind==='bus'?2.9:1.65):null,ground=v.abs??groundHeight(v.x,v.z),flying=ground>groundHeight(v.x,v.z)+.1;v.model.group.rotation.order='YXZ';if(hill&&!flying){v.pitch=-Math.atan(gradeAt(v.x,v.z,v.yaw));v.bank=Math.atan(gradeAt(v.x,v.z,v.yaw+Math.PI/2));}else if(!hill){v.pitch=v===car?v.tilt||0:0;v.bank=0;}v.model.group.position.set(v.x,ground+(thrown?.y||0),v.z);v.model.group.rotation.set((v.pitch||0)+(thrown?.pitch||0)+b.pitch,v.yaw,(v.bank||0)+(thrown?.roll||0)+b.roll);
+function syncModels(dt){for(const v of vehicles){const b=settle(v.body??=Object.assign(newBody(),{speed:v.speed,yaw:v.yaw}),v,v.toss||v.spec.air?0:dt);const hill=sideOf(v)==='west',thrown=v.toss?tossPose(v.toss,v.kind==='bus'?2.9:1.65):null,ground=v.abs??groundHeight(v.x,v.z),flying=ground>groundHeight(v.x,v.z)+.1;v.model.group.rotation.order='YXZ';if(hill&&!flying){v.pitch=-Math.atan(gradeAt(v.x,v.z,v.yaw));v.bank=Math.atan(gradeAt(v.x,v.z,v.yaw+Math.PI/2));}else if(!hill)v.pitch=v.bank=0;v.model.group.position.set(v.x,ground+(thrown?.y||0),v.z);v.model.group.rotation.set((v.pitch||0)+(thrown?.pitch||0)+b.pitch,v.yaw,(v.bank||0)+(thrown?.roll||0)+b.roll);
   // The body tilts on its springs; the wheels stay on the road.
   if(v.kind!=='moto'&&v.kind!=='superbike'&&v.kind!=='bike')for(const w of v.model.wheels){w.userData.rest??=w.position.y;w.position.y=w.userData.rest+Math.max(-.12,Math.min(.12,w.position.z*b.pitch-w.position.x*b.roll));}v.model.wheels.forEach(w=>w.rotation.x+=v.speed*dt/.4);if(v.flat>=0){const w=v.model.wheels[v.flat];w.scale.y=w.scale.z=.72;v.model.group.rotation.z+=(w.position.x>0?-1:1)*.045;}if(v.spec.air){const on=v===car&&!walking()&&v.hp>0;v.rev=clamp((v.rev||0)+(on?dt*.8:-dt*.4),0,1);v.model.group.rotation.set(v.nose||0,v.yaw,v.roll||0);v.model.spin.forEach((p,i)=>{const a=v.rev*dt*(v.kind==='plane'?38:i?34:23);if(v.kind==='plane')p.rotation.z+=a;else if(i)p.rotation.x+=a;else p.rotation.y+=a;});}if(v.model.lamps){const on=v===car&&!walking(),beat=Math.floor(elapsed*2.6)%2;v.model.lamps[0].material.color.set(on&&beat?'#ff4a3d':'#6b2623');v.model.lamps[1].material.color.set(on&&!beat?'#4a8cff':'#23406e');}}
  if(walker){{const road=!inside&&!riding&&walker.y<.3&&walker.y>.1&&sideOf(walker)==='city'&&!kerb(walker)?.1:0;walker.sink=(walker.sink||0)+(road-(walker.sink||0))*(1-Math.exp(-dt*16));}avatar.group.position.set(walker.x,walker.y-walker.sink,walker.z);const fall=walker.toss?tossPose(walker.toss,.36):null;avatar.group.rotation.order='YXZ';avatar.group.rotation.set(0,walker.yaw,fall?fall.roll:0);if(fall)avatar.group.position.y+=fall.y;const gone=walker.speed*(walker.back?-1:1),plainly=!fall&&!walker.swim&&!walker.step&&!walker.air,arm=WEAPONS[state.weapon],blow=combo.progress(elapsed),still=plainly&&!walker.reel;{const was=Math.floor(walkPhase/Math.PI);walkPhase+=turnover(gone/1.06)*dt;if(walker.speed&&plainly&&!walker.vy&&Math.floor(walkPhase/Math.PI)!==was)audio.step(underfoot(),Math.min(1,.35+Math.abs(walker.speed)*.085));}
@@ -734,7 +733,6 @@ function drawMap(dt=0){const ctx=mapCtx,p=where(),scale=1/(1+Math.min(1.6,Math.m
  for(const l of city.alleys){ctx.strokeStyle='#a9aa9a';ctx.lineWidth=4;l.axis==='z'?line(l.x,l.z-l.half,l.x,l.z+l.half):line(l.x-l.half,l.z,l.x+l.half,l.z);}
  if(Math.abs(RAIL_X-p.x)<320){ctx.strokeStyle='#1b2222';ctx.lineWidth=4;line(RAIL_X,WORLD_MIN,RAIL_X,WORLD_MAX);ctx.strokeStyle='#d8d2bd';ctx.lineWidth=2;ctx.setLineDash([5,5]);line(RAIL_X,WORLD_MIN,RAIL_X,WORLD_MAX);ctx.setLineDash([]);}
  ctx.strokeStyle='#6fd0c8';ctx.lineWidth=3;ctx.setLineDash([6,4]);line(METRO_X,STATIONS[0].z,METRO_X,STATIONS.at(-1).z);ctx.setLineDash([]);
- ctx.fillStyle='#ff9a2e';for(const q of ramps.list)if(Math.hypot(q.x-p.x,q.z-p.z)<reach){ctx.beginPath();ctx.moveTo(...at(q.x-4.5,q.z));ctx.lineTo(...at(q.x+4.5,q.z));ctx.lineTo(...at(q.x,q.z+q.s*13));ctx.fill();}
  const goals=goalsNow();if(goals.length){if(elapsed-wayAt>.25||way.length<2){wayAt=elapsed;way=findWay(p);}ctx.lineJoin=ctx.lineCap='round';for(const [width,c]of [[9,'#14292f'],[5.5,'#ffd21f']]){ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(...at(p.x,p.z));for(const q of way.slice(1))ctx.lineTo(...at(q.x,q.z));ctx.stroke();}ctx.lineJoin='miter';ctx.lineCap='butt';}else way=[];
  const disc=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();},dot=(x,z,r,c)=>disc(...at(x,z),r,c);
  const letter=(text,x,y,c)=>{ctx.fillStyle=c;ctx.font='bold 11px "Nirmala UI","Noto Sans Bengali",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,x,y+1);};
@@ -778,10 +776,10 @@ let lastTime=performance.now(),hudTime=0,saveTime=0,lastSeen=false,siren=Infinit
 function hurt(amount){if(amount<=0)return;state.health=Math.max(0,state.health-amount);hurtAt=elapsed;}
 function drive(dt){
  if(car.spec.air){driveAir(dt);return;}
- const held=rivals.count>0||trialWait>0,high=(car.abs??0)>restAt(car.x,car.z,car.abs??0)+.12,loose=Boolean(car.toss&&!car.toss.landed)||high,c=held?{brake:true}:loose?{}:controls(),deep=sky.wet>.35&&floodAt(car.x,car.z),dead=car.hp<=0,boost=stunts.burn(dt,!held&&!dead&&c.up&&car.speed>1&&(c.boost),car.spec.tank,elapsed<spicyUntil),slow=(deep?1-sky.wet*.55:1)*(car.hp<20?.75:1)*(car.flat>=0?.72:1),base=dead?{...car.spec,max:0,reverse:0}:slow<1?{...car.spec,max:car.spec.max*slow,accel:car.spec.accel*slow}:car.spec,spec=(q=>car.ready<1?{...q,accel:q.accel*car.ready}:q)(wetSpec(boost?boosted(base):base,sky.wet));car.ready=gather(car.ready??0,c.up||c.down,car.spec,dt);
+ const held=rivals.count>0||trialWait>0,loose=Boolean(car.toss&&!car.toss.landed)||(car.abs??0)>groundHeight(car.x,car.z)+.12,c=held?{brake:true}:loose?{}:controls(),deep=sky.wet>.35&&floodAt(car.x,car.z),dead=car.hp<=0,boost=stunts.burn(dt,!held&&!dead&&c.up&&car.speed>1&&(c.boost),car.spec.tank,elapsed<spicyUntil),slow=(deep?1-sky.wet*.55:1)*(car.hp<20?.75:1)*(car.flat>=0?.72:1),base=dead?{...car.spec,max:0,reverse:0}:slow<1?{...car.spec,max:car.spec.max*slow,accel:car.spec.accel*slow}:car.spec,spec=(q=>car.ready<1?{...q,accel:q.accel*car.ready}:q)(wetSpec(boost?boosted(base):base,sky.wet));car.ready=gather(car.ready??0,c.up||c.down,car.spec,dt);
  if(!slickTold&&sky.wet>.45&&car.speed>9){slickTold=true;toast('রাস্তা ভেজা! ব্রেক দেরিতে ধরবে, মোড়ে গাড়ি পিছলাবে।');}
  if(deep&&!flooded)toast('রাস্তায় পানি জমেছে! গাড়ি আস্তে চলবে।');flooded=deep;
- ploughThrough();const {x,z,yaw,speed,steer,slip}=car,aloft=(car.abs??0)>groundHeight(car.x,car.z)+.6,result=advanceCar({x,z,yaw,speed,steer,slip},c,dt,passable(obstacles.concat(city.dynamic,street.obstacles(car,car.speed),folk.obstacles(),vehicles.filter(v=>v!==car&&(v.abs??0)<groundHeight(v.x,v.z)+3).map(vehicleBounds),police.obstacles(),rivals.obstacles()),car,car.abs??0,aloft),spec);Object.assign(car,result.car);if(high&&!car.toss&&!result.contacts.length)car.speed=speed*(1-.02*dt);if(car.flat>=0&&Math.abs(car.speed)>3)car.yaw+=(car.flat%2?1:-1)*car.speed*.0045*dt*(1.4+Math.sin(elapsed*9));followGround(dt,restAt(x,z,car.abs??0));
+ ploughThrough();const {x,z,yaw,speed,steer,slip}=car,result=advanceCar({x,z,yaw,speed,steer,slip},c,dt,obstacles.concat(city.dynamic,street.obstacles(car,car.speed),folk.obstacles(),vehicles.filter(v=>v!==car&&(v.abs??0)<groundHeight(v.x,v.z)+3).map(vehicleBounds),police.obstacles(),rivals.obstacles()),spec);Object.assign(car,result.car);if(car.flat>=0&&Math.abs(car.speed)>3)car.yaw+=(car.flat%2?1:-1)*car.speed*.0045*dt*(1.4+Math.sin(elapsed*9));followGround(dt,groundHeight(x,z));
  for(const k of result.contacts){const o=k.obstacle,actor=o.actor;let force=k.speed;
   if(actor?.rival){rivals.shove(actor.rival,k.normal,Math.min(9,k.impulse/300));force*=.45;}
   else if(actor?.police){police.shove(actor,k.normal,Math.min(14,k.impulse/1300));if(k.speed>5&&cooldown<=0)crime('police');force*=.6;}
@@ -798,15 +796,12 @@ function drive(dt){
  const j=junctionAt(car.x,car.z);if(j&&!lastJunction&&Math.abs(car.speed)>4&&!wanted.stars&&!missions.mission&&elapsed>offence){const axis=Math.abs(Math.cos(car.yaw))>.7?'z':'x';if(signalState(axis,j.ix,j.iz,city.time)==='red'&&Math.random()<.3&&state.money>=100){offence=elapsed+25;pay(-100);toast('লাল বাতি ভেঙেছ! ট্রাফিক সার্জেন্ট ৳১০০ জরিমানা করল।');}}lastJunction=j;
  if(c.up&&Math.abs(car.speed)>8&&Math.abs(car.x-ROAD_CENTERS[roadIndex(car.x)])>11&&Math.abs(car.z-ROAD_CENTERS[roadIndex(car.z)])>11)city.panic(car.x,car.z,11,3);
 }
-let jumped=false;
 /** Hills, crests and landings for the vehicle being driven. */
 function followGround(dt,before){
  if(car.spin){car.yaw+=car.spin*dt;car.spin*=Math.exp(-2.8*dt);if(Math.abs(car.spin)<.04)car.spin=0;}
- const g=restAt(car.x,car.z,car.abs??0),town=sideOf(car)==='city';if(car.abs===undefined||Math.abs(car.abs-g)>14||!dt){car.abs=g;car.vy=0;car.climb=0;}
- if(car.abs>g+.04&&car.abs>before+.06){car.vy=(car.vy||0)-PULL*dt;car.abs+=car.vy*dt;car.airtime=(car.airtime||0)+dt;if(car.abs<=g){if(car.vy<-5){audio.crash(Math.min(6,-car.vy*.4));quake(Math.min(9,-car.vy*.7));sparkle(car);if(car.body)shake(car.body,-car.vy*.9);if(-car.vy>15)car.hp=Math.max(1,car.hp-(-car.vy-15)*1.2*car.spec.armor);}if(car.airtime>.75&&car.hp>0){const cash=Math.round(car.airtime*60)*2;pay(cash);flash('লাফ! '+bn(car.airtime.toFixed(1))+' সেকেন্ড · +'+money(cash));}car.abs=g;car.vy=0;car.climb=0;car.airtime=0;}}
- else{const climb=dt?(g-before)/dt:0;if((car.climb||0)-climb>2.6&&car.climb>1&&Math.abs(car.speed)>(town?4:12)){car.vy=town?Math.min(13,car.climb*1.12):car.climb;car.abs=before+car.climb*dt;if(town){stunts.charge(.12);audio.jump();if(!jumped){jumped=true;toast('উড়াল! র‍্যাম্পে যত জোরে উঠবে, তত দূরে উড়বে।');}}}else if(before-g>.5){car.vy=0;car.abs=before;}else car.abs=g;car.climb=climb;car.airtime=0;if(Math.abs(car.speed)>.6&&sideOf(car)==='west')car.speed-=gradeAt(car.x,car.z,car.yaw)*PULL*.42*dt;}
- // On a ramp the nose points up the boards; in the air it follows the flight.
- if(town){const air=car.abs>g+.12,want=air?-Math.atan2(car.vy||0,Math.max(6,Math.abs(car.speed)))*.75:-Math.atan2(car.climb||0,Math.max(3,Math.abs(car.speed)))*Math.sign(car.speed||1);car.tilt=(car.tilt||0)+(clamp(want,-.6,.5)-(car.tilt||0))*(1-Math.exp(-dt*(air?3.2:16)));if(Math.abs(car.tilt)<.002)car.tilt=0;}else car.tilt=0;
+ const g=groundHeight(car.x,car.z);if(car.abs===undefined||Math.abs(car.abs-g)>14||!dt){car.abs=g;car.vy=0;car.climb=0;}
+ if(car.abs>g+.04){car.vy=(car.vy||0)-PULL*dt;car.abs+=car.vy*dt;car.airtime=(car.airtime||0)+dt;if(car.abs<=g){if(car.vy<-5)audio.crash(Math.min(6,-car.vy*.4));if(car.airtime>.75&&car.hp>0){const cash=Math.round(car.airtime*60)*2;pay(cash);flash('লাফ! +'+money(cash));}car.abs=g;car.vy=0;car.climb=0;car.airtime=0;}}
+ else{const climb=dt?(g-before)/dt:0;if((car.climb||0)-climb>2.6&&car.climb>1&&Math.abs(car.speed)>12){car.vy=car.climb;car.abs=before+car.climb*dt;}else car.abs=g;car.climb=climb;car.airtime=0;if(Math.abs(car.speed)>.6&&sideOf(car)==='west')car.speed-=gradeAt(car.x,car.z,car.yaw)*PULL*.42*dt;}
  if(car.toss){if(stepToss(car.toss,dt)){audio.crash(4);sparkle(car);}if(car.toss.age>car.toss.time+.7&&(car.hp>0||!car.toss.turn))car.toss=null;}
  if(car.knock){const x=car.x+car.knock.x*dt,z=car.z+car.knock.z*dt;if(!pointBlocked(x,z,obstacles,1)){car.x=x;car.z=z;}const k=Math.exp(-2.2*dt);car.knock.x*=k;car.knock.z*=k;if(Math.hypot(car.knock.x,car.knock.z)<.4)car.knock=null;}
 }
@@ -872,10 +867,10 @@ function walk(dt){
  tendGun(dt);guard.hold(armed()&&!gun()&&(keys.has('Guard')||keys.has('KeyB')||pad.held?.guard),elapsed);if(elapsed-lastBlow>9)blows=0;
  if(walker.reel&&!reelStep(walker,walker.reel,dt,elapsed,(x,z)=>pointBlocked(x,z,obstacles)))walker.reel=null;
  const press=controls().brake;if(press&&!leapHeld&&!walker.toss&&!walker.hop){leapHeld=true;leap();if(walker.step)return;}leapHeld=press;
- const wall=obstacles.filter(o=>o.kind!=='stairs'&&o.kind!=='water'&&(o.kind!=='ramp'||rampBars(o.ramp,walker,walker.y))&&!(walker.y>.62&&topOf(o)<=walker.y+.35));for(const s of city.surfaces)if(s.kind==='step'&&s.y>walker.y+.4)wall.push(s);
+ const wall=obstacles.filter(o=>o.kind!=='stairs'&&o.kind!=='water'&&!(walker.y>.62&&topOf(o)<=walker.y+.35));for(const s of city.surfaces)if(s.kind==='step'&&s.y>walker.y+.4)wall.push(s);
  if(alt(walker)<2)wall.push(...folk.obstacles().filter(o=>o.kind!=='person'),...vehicles.filter(v=>(v.abs??0)<walker.y+2).map(carObstacle),...city.dynamic.filter(o=>o.kind!=='person'||!(o.actor.flee||o.actor.fight)),...police.units.concat(police.blocks,rivals.list).map(carObstacle));
  const stuck=pointBlocked(walker.x,walker.z,wall),before={x:walker.x,z:walker.z},go=tread(dt);walker=walkPlayer({...walker,yaw:go.yaw},go.controls,dt,stuck?obstacles.filter(o=>o.kind!=='stairs'):wall);if(Math.hypot(walker.x-before.x,walker.z-before.z)<.001)walker.speed=0;if(go.face!==undefined)walker.yaw=go.face;walker.twist=go.twist;walker.back=go.back;
- const wild=sideOf(walker)!=='city',top=walker.y>.62&&roofUnder(walker.x,walker.z,walker.y,obstacles)||-9,level=Math.max(top,wild?groundHeight(walker.x,walker.z)+(sideOf(walker)==='jetty'?.22:.02):Math.max(city.surfaceHeight(walker.x,walker.z,walker.y),rampLift(walker.x,walker.z,walker.y)+.1*Math.sign(rampLift(walker.x,walker.z,walker.y))));if(walker.y-level>30){walker.air={open:false,fast:Math.abs(walker.speed),swing:0};syncMode();return;}{const s=Math.sin(walker.yaw),c=Math.cos(walker.yaw);if(walker.speed>0&&sideOf(walker)==='west'&&walker.x>BANK-1.2&&walker.y<1&&Math.abs(walker.z)>12){const x=walker.x+Math.max(.2,s)*1.6,z=walker.z+c*1.2,w=s>.2&&waterAt(x,z,[]);if(w){stepTo({...walker},{x,z,y:w.y-TREAD},.4,'dive',.1);return;}}}
+ const wild=sideOf(walker)!=='city',top=walker.y>.62&&roofUnder(walker.x,walker.z,walker.y,obstacles)||-9,level=Math.max(top,wild?groundHeight(walker.x,walker.z)+(sideOf(walker)==='jetty'?.22:.02):city.surfaceHeight(walker.x,walker.z,walker.y));if(walker.y-level>30){walker.air={open:false,fast:Math.abs(walker.speed),swing:0};syncMode();return;}{const s=Math.sin(walker.yaw),c=Math.cos(walker.yaw);if(walker.speed>0&&sideOf(walker)==='west'&&walker.x>BANK-1.2&&walker.y<1&&Math.abs(walker.z)>12){const x=walker.x+Math.max(.2,s)*1.6,z=walker.z+c*1.2,w=s>.2&&waterAt(x,z,[]);if(w){stepTo({...walker},{x,z,y:w.y-TREAD},.4,'dive',.1);return;}}}
  if(walker.vy<=0&&waterAt(walker.x,walker.z,obstacles)&&walker.y<1.2){walker.vy-=9.81*dt;walker.y+=walker.vy*dt;return;}
  if(walker.vy<=0&&level>=walker.y-(walker.hop?0:wild?.5:.08)){walker.hop=false;if(walker.vy<-7)hurt(-walker.vy*3.2);walker.y=level;walker.vy=0;}else{walker.vy-=9.81*dt;walker.y+=walker.vy*dt;if(walker.y<=level){if(walker.vy<-7)hurt(-walker.vy*3.2);walker.y=level;walker.vy=0;walker.hop=false;}}
 }
@@ -890,7 +885,7 @@ function simulate(dt){
  if(inside){simulateInside(dt);return;}
  elapsed+=dt;cooldown-=dt;state.clock=(state.clock+dt*CLOCK_RATE)%DAY_MINUTES;
  city.setEnvironment({night:sky.night??0,wet:sky.wet,jam:rushHour(state.clock)?.5:sky.rain>.5?.75:1,rain:sky.rain,hour:state.clock/60,mist:sky.mist||0});city.eye={h:Math.max(0,camera.position.y-8),x:camera.position.x,z:camera.position.z,yaw:Math.atan2(camTarget.x-camera.position.x,camTarget.z-camera.position.z)};city.stops=crowd.stops();city.blockers=vehicles.filter(v=>v!==car||walking()).concat(police.units,police.blocks,rivals.list,life.cows,crowd.crossers);city.crowd=crowd.standing(focus());
- const f=walking()?Object.assign(walker,{onFoot:true}):car;f.high=alt(f);city.sirens=wanted.stars?police.units.filter(u=>!u.foot):[];if(!walking()&&f.high<3&&['police','rab','ambulance'].includes(car.kind)&&Math.abs(car.speed)>4)city.sirens=city.sirens.concat(car);city.update(dt,f,car);for(const v of [...vehicles])if(v.lost3d&&(v!==car||walking()))driftDown(v,dt);debris.update(dt);blood.update(dt);breakThings(dt,f);const herd=life.obstacles();obstacles=city.obstacles;life.update(dt,f,obstacles,{night:sky.night??0,rain:sky.rain,onFoot:walking()});const side=sideOf(f),lots=side==='city'?city.slots:LAND.slots;carParks.update(dt,f,lots);ramps.update(f);obstacles=obstacles.concat(herd,out.gates(),carParks.obstacles(),side==='city'&&f.x>WORLD_MIN+70&&f.x<WORLD_MAX-70?[]:landObstacles(f.x,f.z));folk.update(dt,f,{walls:obstacles,car:walking()?null:car,hour:state.clock/60,rain:sky.rain,traffic:city.dynamic,friday:FRIDAY,eye:city.eye});if(side==='city')obstacles=obstacles.concat(crowd.solids());if(life.fallen.size)obstacles=obstacles.filter(o=>o.kind!=='seller'||!life.cleared(o));gatherCash(dt);eavesdrop(f);for(const b of crowd.blows)takeBlow(b.damage,b.actor,b.move);for(const s of folk.sounds)if(s==='kick')audio.tone(170,.07,.06,'sine');else if(s==='whistle')audio.whistle(.8);else if(s==='goal'){audio.tone(660,.3,.06,'triangle');audio.tone(880,.4,.05,'triangle');}else s==='bell'?audio.tone(1900,.12,.05,'sine'):audio.tone(360,.25,.05,'sawtooth');dressFor();
+ const f=walking()?Object.assign(walker,{onFoot:true}):car;f.high=alt(f);city.sirens=wanted.stars?police.units.filter(u=>!u.foot):[];if(!walking()&&f.high<3&&['police','rab','ambulance'].includes(car.kind)&&Math.abs(car.speed)>4)city.sirens=city.sirens.concat(car);city.update(dt,f,car);for(const v of [...vehicles])if(v.lost3d&&(v!==car||walking()))driftDown(v,dt);debris.update(dt);blood.update(dt);breakThings(dt,f);const herd=life.obstacles();obstacles=city.obstacles;life.update(dt,f,obstacles,{night:sky.night??0,rain:sky.rain,onFoot:walking()});const side=sideOf(f),lots=side==='city'?city.slots:LAND.slots;carParks.update(dt,f,lots);obstacles=obstacles.concat(herd,out.gates(),carParks.obstacles(),side==='city'&&f.x>WORLD_MIN+70&&f.x<WORLD_MAX-70?[]:landObstacles(f.x,f.z));folk.update(dt,f,{walls:obstacles,car:walking()?null:car,hour:state.clock/60,rain:sky.rain,traffic:city.dynamic,friday:FRIDAY,eye:city.eye});if(side==='city')obstacles=obstacles.concat(crowd.solids());if(life.fallen.size)obstacles=obstacles.filter(o=>o.kind!=='seller'||!life.cleared(o));gatherCash(dt);eavesdrop(f);for(const b of crowd.blows)takeBlow(b.damage,b.actor,b.move);for(const s of folk.sounds)if(s==='kick')audio.tone(170,.07,.06,'sine');else if(s==='whistle')audio.whistle(.8);else if(s==='goal'){audio.tone(660,.3,.06,'triangle');audio.tone(880,.4,.05,'triangle');}else s==='bell'?audio.tone(1900,.12,.05,'sine'):audio.tone(360,.25,.05,'sawtooth');dressFor();
  for(const s of out.village.birds.sounds)audio.play(s);
  for(const s of life.sounds)if(s==='bark')audio.bark(1);else if(s==='bite'){hurt(4);audio.punch(true);toast('কুকুরে কামড় দিয়েছে! দৌড়িও না, দাঁড়িয়ে যাও অথবা ঘুসি মেরে তাড়াও।');}else if(s==='moo')audio.tone(150,.9,.12,'sawtooth');else audio.tone(620,.16,.05,'sawtooth');
  for(const e of city.events)if(e.type==='struck'||e.type==='smash')cityCrash(e);else if(e.type==='thud'){if(state.settings.blood)blood.land(e.x,e.z,e.force,kerb(e));}else if(e.type==='punched')takeBlow(e.damage,e.actor,e.move);else if(e.type==='peace'){if(e.foe?.brawl){e.foe.brawl=null;e.foe.away=true;}blows=0;if(state.speech)talk(e.actor,'পথচারী',PEACE);if(armed())walker.reel=reel(Math.atan2(walker.x-e.actor.pose.x,walker.z-e.actor.pose.z),{push:1.5,stun:.22},elapsed);}else if(e.type==='landed')audio.crash(e.force);else if(e.type==='stop'){if(Math.hypot(e.x-f.x,e.z-f.z)<30)e.kind==='bus'?audio.door():audio.bell();}else if(e.type==='honk'){const d=Math.hypot(e.x-f.x,e.z-f.z);if(d<60&&elapsed>quiet){quiet=elapsed+.5;audio.tone(e.kind==='bus'?230:e.kind==='cng'||e.kind==='moto'?520:390,.22,.075*(1-d/60),'sawtooth');}}
@@ -954,7 +949,7 @@ let grove=[],groveAt=0;
 function treesNear(dt){groveAt-=dt;if(groveAt>0)return grove;groveAt=1.2;const p=focus(),out=[],from=sideOf(p)==='west'?out3dTrees():[...city.chunks.values()].flatMap(b=>b.trees);for(const t of from)if(Math.hypot(t.x-p.x,t.z-p.z)<34)out.push(t);grove=out;return out;}
 const out3dTrees=()=>[...out.village.cells.values()].filter(c=>Math.hypot(c.cx-focus().x,c.cz-focus().z)<80).flatMap(c=>c.trees);
 function frame(dt,now=performance.now()){
- freePointer();readPad();if(down&&!paused&&now>down.until)recover();const still=frozen();if(!still)simulate(dt);const step=still?0:dt;weather.uTime.value=(weather.uTime.value+step)%3600;weather.uWind.value=1+sky.wet*1.4;if(!inside)falling3d.update(step,focus(),treesNear(step));
+ freePointer();turnAtEdge(dt);readPad();if(down&&!paused&&now>down.until)recover();const still=frozen();if(!still)simulate(dt);const step=still?0:dt;weather.uTime.value=(weather.uTime.value+step)%3600;weather.uWind.value=1+sky.wet*1.4;if(!inside)falling3d.update(step,focus(),treesNear(step));
  syncModels(step);pointDoors();if(photo)aimPhoto(dt);else updateCamera(dt);drawSpeech();if(!still)drawMap(step);else if(menu==='map')showMap();const p=focus();if(sky.update(step,state.clock,p,!walking()&&car.spec.sound!=='bell'))audio.thunder();
  const gy=inside?0:groundHeight(p.x,p.z);airShown=still?airShown:alt(p);const lift=inside?0:clamp((airShown-5)/70,0,1);if(!inside){scene.fog.far+=lift*980;scene.fog.near+=lift*260;}sky.dome.visible=!inside;skyline.show(!inside);if(!inside&&!city.away){skyline.update(dt,p,city.chunks,Math.min(compact?420:700,scene.fog.far+10),compact?1:2);city.shimmer(camera.position);}const range=Math.max(260,scene.fog.far+90)+lift*300;if(Math.abs(camera.far-range)>4){camera.far=range;camera.updateProjectionMatrix();}sky.head.position.y+=gy;sky.head.target.position.y+=gy;sky.lines.position.y=gy;if(inside){scene.background.set('#12191d');scene.fog.color.set('#12191d');sky.lines.visible=false;ambient.intensity=1.12;sunlight.intensity=1.15;}
  if(inside)sunlight.position.set(p.x+walker.x-p.x+26,82,walker.z-44);else sunlight.position.set(p.x+sky.sunDir.x*97,sky.sunDir.y*97+gy,p.z+sky.sunDir.z*97);sunlight.target.position.set(p.x,gy,p.z);
@@ -964,5 +959,5 @@ function frame(dt,now=performance.now()){
 window.addEventListener('keydown',e=>{if(e.code!=='Escape'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)hold();});for(const id of ['resume','panel-close','photo-close'])$(id).addEventListener('click',hold);
 bringSeason();skyline.update(0,car,city.chunks,compact?200:300,400);hold3d(state.weapon);freshDaily();toggles();syncMode();syncModels(0);sky.update(0,state.clock,car,true);updateCamera(1,true);hud();drawMap();$('loading').classList.add('hidden');document.body.classList.add('playing');
 // ?debug exposes the live objects to the automated browser checks.
-if(new URLSearchParams(location.search).has('debug'))globalThis.dhaka={roads:ROAD_CENTERS,LAND,scene,camera,state,city,police,wanted,missions,sky,audio,vehicles,stunts,rivals,scenery,skyline,street,shutters,life,out,parked:carParks,rooms,swingDoor,get boarding(){return boarding;},get chat(){return chat;},startChat,sayTo,someone,look,folk,crowd,debris,blood,hudOff:()=>document.body.classList.add('photo'),wear,burstTyre,bail,canBoard,getOn,getOff,changeDeck,hold3d,openMap,bigMap,setWaypoint,onRoof,climbDown,get riding(){return riding;},get waypoint(){return waypoint;},get avatar(){return avatar;},alt,enter,leave,act,floor,toRoad,bringSeason,falling3d,quake,get inside(){return inside;},fight,guard,combo,mag,ramps,restAt,drops,life,action,tracers,get aiming(){return aiming;},set trigger(v){trigger=v;},takeBlow,get walker3(){return walker;},pad,openPhoto,closePhoto,takePhoto,call,get photo(){return photo;},setQuality,keepsakes,simulate,frame,render:()=>renderer.render(scene,camera),renderer,keys,interact,begin,action,openPanel,closePanel,STORY,get car(){return car;},get walker(){return walker;},get mode(){return mode;},get down(){return down;},stop(){globalThis.requestAnimationFrame=()=>0;}};
+if(new URLSearchParams(location.search).has('debug'))globalThis.dhaka={roads:ROAD_CENTERS,LAND,scene,camera,state,city,police,wanted,missions,sky,audio,vehicles,stunts,rivals,scenery,skyline,street,shutters,life,out,parked:carParks,rooms,swingDoor,get boarding(){return boarding;},get chat(){return chat;},startChat,sayTo,someone,look,folk,crowd,debris,blood,hudOff:()=>document.body.classList.add('photo'),wear,burstTyre,bail,canBoard,getOn,getOff,changeDeck,hold3d,openMap,bigMap,setWaypoint,onRoof,climbDown,get riding(){return riding;},get waypoint(){return waypoint;},get avatar(){return avatar;},alt,enter,leave,act,floor,toRoad,bringSeason,falling3d,quake,get inside(){return inside;},fight,guard,combo,mag,drops,life,action,tracers,get aiming(){return aiming;},set trigger(v){trigger=v;},takeBlow,get walker3(){return walker;},pad,openPhoto,closePhoto,takePhoto,call,get photo(){return photo;},setQuality,keepsakes,simulate,frame,render:()=>renderer.render(scene,camera),renderer,keys,interact,begin,action,openPanel,closePanel,STORY,get car(){return car;},get walker(){return walker;},get mode(){return mode;},get down(){return down;},stop(){globalThis.requestAnimationFrame=()=>0;}};
 requestAnimationFrame(animate);toast(challenge?'চ্যালেঞ্জ: '+challengeText()+'। ফোন খুলে “মোড” দেখো।':state.story||state.money!==1000?'ফিরে এসেছ! আগের খেলা যেমন ছিল তেমনই আছে।':'স্বাগতম! শহরটা তোমার। ফোন এলেই মিশন শুরু।');
