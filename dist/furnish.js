@@ -1,8 +1,8 @@
 // Furniture and fittings for the rooms: soft sofas, beds with nets of cloth, fans that turn, sets that flicker, windows
 // with curtains, lamps and plants. Each is modelled once and shared.
 import * as THREE from './vendor/three.module.js';
-import {assemble,PAINT} from './shapes.js?v=dhaka-22';
-import {DECOR} from './decor.js?v=dhaka-22';
+import {assemble,PAINT} from './shapes.js?v=dhaka-23';
+import {DECOR} from './decor.js?v=dhaka-23';
 const WOOD='#6d4a33',DARK='#3d2c22',CREAM='#efe6d2';
 const DRAW={
  sofa(k){k.soft(2.5,.34,.95,0,.3,0,PAINT,{r:.1});k.soft(2.5,.72,.26,0,.62,.4,PAINT,{r:.11,rx:.12});for(const s of [-1,1]){k.soft(.26,.52,.95,s*1.24,.42,0,PAINT,{r:.11});k.soft(1.08,.18,.74,s*.56,.53,-.08,PAINT,{r:.08});k.soft(.4,.38,.14,s*.86,.76,.2,s>0?'#e8d7a0':'#c9564a',{r:.07,rx:.3,rz:s*.15});}for(const x of [-1.1,1.1])for(const z of [-.36,.36])k.tube([x,.14,z],[x,0,z],.04,DARK);},
@@ -27,14 +27,14 @@ Object.assign(DRAW,DECOR);
 /** One piece of furniture as a group; facing -z, towards the way in. */
 export function furniture(kind,c='#8a6242'){const g=new THREE.Group();assemble(g,'room-'+kind,DRAW[kind],c);return g;}
 export const FURNITURE=Object.keys(DRAW);
-const FANLESS=new Set(['cinema','mall','museum','terminal','lobby','hall','library']),VIEW=new Set(['flat','tin','lobby','hospital','thana','library','cafe','salon','office','canteen','classroom','hall','shop','cyber','garment']),TONES=['#c9564a','#3f7f8f','#d9a441','#5f8f5a','#8a5a9a','#c0708a'];
+const FANLESS=new Set(['cinema','mall','museum','terminal','lobby','hall','library']),VIEW=new Set(['duplex','flat','tin','lobby','hospital','thana','library','cafe','salon','office','canteen','classroom','hall','shop','cyber','garment']),TONES=['#c9564a','#3f7f8f','#d9a441','#5f8f5a','#8a5a9a','#c0708a'];
 /** Fittings that belong to any room, placed where nothing stands: windows, curtains, fans, lamps, a clock, a picture. Pure. */
 export function fittings({kind,w,d,boxes,glows,high},seed=1){
  const out=[],put=(kind,x,y,z,yaw=0,c)=>out.push({kind,x,y,z,yaw,c}),all=boxes.concat(glows),busy=(x,y,z,r,h)=>all.some(b=>b.h<high-.1&&Math.abs(b.x-x)<b.w/2+r&&Math.abs(b.z-z)<b.d/2+r&&Math.abs(b.y-y)<b.h/2+h),tone=TONES[seed%TONES.length];
  if(VIEW.has(kind))for(const s of [-1,1])for(let z=-d/2+2.2;z<d/2-1.6;z+=4.2)if(!busy(s*(w/2-.4),1.75,z,.42,.6))put('window',s*(w/2-.1),1.75,z,-s*Math.PI/2,kind==='hospital'?'#9ccfc8':kind==='office'?'#c9cfc9':tone);
- if(!FANLESS.has(kind))for(let x=-w/2+3;x<=w/2-2.4;x+=Math.max(4.6,(w-6)/2))for(let z=-d/2+3;z<=d/2-2;z+=Math.max(4.4,(d-6)/2))put('fan',x,high-.48,z,0,'#c9cbbf');
+ if(!FANLESS.has(kind)&&kind!=='duplex')for(let x=-w/2+3;x<=w/2-2.4;x+=Math.max(4.6,(w-6)/2))for(let z=-d/2+3;z<=d/2-2;z+=Math.max(4.4,(d-6)/2))put('fan',x,high-.48,z,0,'#c9cbbf');
  if(['flat','cafe','shop','salon','canteen'].includes(kind))for(const x of w>9.5?[-w/4,w/4]:[0])put('pendant',x+.9,high-.72,-.6,0,['#d9a441','#c9564a','#3f7f8f'][seed%3]);
  for(let q=0,x=-w/2+1.1;x<w/2-1&&q<2;x+=1.3)if(!busy(x,2.45,d/2-.2,.5,.34)){put(q&&kind!=='prayer'?'picture':'clock',x,2.45,d/2-.07,0);q++;x+=1.6;}
- if(kind!=='tin'&&kind!=='depot'&&kind!=='garment')for(const [x,z]of [[-w/2+.6,-d/2+.7],[w/2-.6,d/2-.7]])if(!busy(x,.6,z,.36,.6))put('plant',x,0,z);
+ if(kind==='duplex')for(const [x,z]of [[-4.6,3.4],[1.6,3.4]])put('fan',x,high-.48,z,0,'#c9cbbf');if(kind!=='duplex'&&kind!=='tin'&&kind!=='depot'&&kind!=='garment')for(const [x,z]of [[-w/2+.6,-d/2+.7],[w/2-.6,d/2-.7]])if(!busy(x,.6,z,.36,.6))put('plant',x,0,z);
  return out;
 }

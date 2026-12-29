@@ -1,5 +1,5 @@
 // The land beyond the city: bridge, village, hills, airport and launch terminal. Pure rules: no DOM or Three.js.
-import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,midOf,seededRandom,clamp} from './city-layout.js?v=dhaka-22';
+import {ROAD_CENTERS,WORLD_MIN,WORLD_MAX,midOf,seededRandom,clamp} from './city-layout.js?v=dhaka-23';
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
 export const RIVER=84,BANK=WORLD_MIN-RIVER,WEST={x0:BANK-560,x1:BANK,z0:-420,z1:830};
 /** The beach south of the village; the sea begins where the sand dips under it. */
@@ -67,7 +67,7 @@ export const LAND=(()=>{
  for(let u=36;u<545;u+=19){const x=BANK-u,z=-512-rng()*9;if(!clearOf(x,z,3))continue;trees.push({x,z,s:.95+rng()*.45,palm:true});solid(x,z,.35,.35,'tree');}
  for(let u=70;u<520;u+=13)if(rng()<.8)beach.umbrellas.push({x:BANK-u,z:-534-rng()*20,tint:Math.floor(rng()*5)});
  for(const u of [110,205,395,490]){const x=BANK-u,z=-520;beach.stalls.push({x,z});solid(x,z,2.2,1.4,undefined,2.8);}
- slots.push({x:BANK-512,z:-520,yaw:0,seed:930,kind:'heli'});for(let k=0;k<5;k++)slots.push({x:BANK-336-k*3.4,z:-460,yaw:Math.PI,seed:940+k});
+ slots.push({x:BANK-512,z:-520,yaw:0,seed:930,kind:'heli'});[[148,'horse'],[152.5,'horse'],[262,'quad'],[266,'quad'],[350,'horse'],[438,'quad'],[442,'horse']].forEach(([u,kind],k)=>slots.push({x:BANK-u,z:-528,yaw:Math.PI,seed:960+k,kind}));for(let k=0;k<5;k++)slots.push({x:BANK-336-k*3.4,z:-460,yaw:Math.PI,seed:940+k});
  return {haat,houses,fields,trees,doors,slots,obstacles,hangars,planes,beach};
 })();
 const GRID=(()=>{const m=new Map();for(const o of LAND.obstacles){const a=Math.floor((o.x-o.hx)/60),b=Math.floor((o.x+o.hx)/60),c=Math.floor((o.z-o.hz)/60),d=Math.floor((o.z+o.hz)/60);for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){const k=i+':'+j;(m.get(k)||m.set(k,[]).get(k)).push(o);}}return m;})();

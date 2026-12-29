@@ -5,6 +5,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const FEEL={
  gt:{dive:.0034,lean:.0034,quick:13,calm:.62},storm:{dive:.0032,lean:.003,quick:14,calm:.66},car:{dive:.0058,lean:.0075,quick:9,calm:.42},police:{dive:.0052,lean:.0065,quick:10,calm:.48},rab:{dive:.0052,lean:.0068,quick:9.5,calm:.46},
  cng:{dive:.0095,lean:.0135,quick:9,calm:.38},leguna:{dive:.0075,lean:.0115,quick:7,calm:.32},ambulance:{dive:.007,lean:.0115,quick:6.5,calm:.32},bus:{dive:.0082,lean:.018,quick:4.4,calm:.26},
+ quad:{dive:.009,lean:.009,quick:10,calm:.45},
  rickshaw:{dive:.012,lean:.012,quick:9,calm:.4},moto:{dive:.0085,lean:-.036,quick:9,calm:.75},superbike:{dive:.006,lean:-.047,quick:10,calm:.8},bike:{dive:.008,lean:-.045,quick:9,calm:.8}
 };
 export const newBody=()=>({pitch:0,dp:0,roll:0,dr:0,speed:0,yaw:0,pull:0,side:0});

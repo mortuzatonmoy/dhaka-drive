@@ -1,5 +1,5 @@
 // What a collision does to each kind of body: weights, spin, tipping, sliding and chain reactions. Pure rules.
-export const MASS={person:75,bike:90,moto:210,superbike:205,rickshaw:240,cng:500,car:1100,gt:1200,storm:1150,police:1300,leguna:1500,ambulance:2100,bus:7000};
+export const MASS={horse:480,quad:320,person:75,bike:90,moto:210,superbike:205,rickshaw:240,cng:500,car:1100,gt:1200,storm:1150,police:1300,leguna:1500,ambulance:2100,bus:7000};
 /** Change of speed (m/s) at which a vehicle goes over. A bus practically never does. */
 export const TIP={rickshaw:7,cng:6.5,leguna:8.2,car:8.5,ambulance:9,gt:10,storm:10,bus:12};
 /** Hardest braking and usual pick-up in m/s²: a loaded bus needs far more road than a car. */

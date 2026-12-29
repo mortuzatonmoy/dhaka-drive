@@ -1,30 +1,30 @@
 import * as THREE from './vendor/three.module.js';
-import {MASS,TIP,BRAKES,PICKUP,stopping,spinFrom,friction,thrown,touching,exchange} from './crash.js?v=dhaka-22';
-import {falling,lay,upright} from './fall.js?v=dhaka-22';
-import {stride,stand,halt,cloak,sprawl,pace} from './human.js?v=dhaka-22';
-import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-22';
-import {dressStreet,waterBox} from './streetscape.js?v=dhaka-22';
-import {watery,contact} from './surface.js?v=dhaka-22';
-import {plant} from './trees.js?v=dhaka-22';
-import {balconies,washing} from './facade.js?v=dhaka-22';
-import {treeBanks,pieceBanks,BlockBank,inFront,moved} from './blocks.js?v=dhaka-22';
-import {Batches,inView,isFar} from './batch.js?v=dhaka-22';
-import {ROAD_CENTERS,GAPS,HOUSES,roadAhead,isCircle,roadworkAt,specialAt,LOT,midOf,roadIndex,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=dhaka-22';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-22';
-import {painted,weather} from './surface.js?v=dhaka-22';
-import {dressBlock,BLADES} from './details.js?v=dhaka-22';
-import {isShut} from './shutters.js?v=dhaka-22';
-import {gesture} from './gesture.js?v=dhaka-22';
-import {thingsAt} from './breakables.js?v=dhaka-22';
-import {drawSite,alleyOf,ALLEY_HALF} from './landmarks.js?v=dhaka-22';
-import {houseRoom} from './interiors.js?v=dhaka-22';
-import {RAIL_BLOCK,RAIL_X,mustWait} from './railway.js?v=dhaka-22';
-import {JETTIES} from './outlands.js?v=dhaka-22';
-import {sellerAt,sellerObstacle} from './streetlife.js?v=dhaka-22';
-import {zoneAt,BUILD} from './districts.js?v=dhaka-22';
-import {metroParts} from './metro.js?v=dhaka-22';
-import {signalState,mustStop,lowStreet} from './rules.js?v=dhaka-22';
-import {personModel,supercarModel,bicycleModel,rickshawModel,cngModel,carModel,busModel,motoModel,legunaModel,ambulanceModel} from './models.js?v=dhaka-22';
+import {MASS,TIP,BRAKES,PICKUP,stopping,spinFrom,friction,thrown,touching,exchange} from './crash.js?v=dhaka-23';
+import {falling,lay,upright} from './fall.js?v=dhaka-23';
+import {stride,stand,halt,cloak,sprawl,pace} from './human.js?v=dhaka-23';
+import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-23';
+import {dressStreet,waterBox} from './streetscape.js?v=dhaka-23';
+import {watery,contact} from './surface.js?v=dhaka-23';
+import {plant} from './trees.js?v=dhaka-23';
+import {balconies,washing} from './facade.js?v=dhaka-23';
+import {treeBanks,pieceBanks,BlockBank,inFront,moved} from './blocks.js?v=dhaka-23';
+import {Batches,inView,isFar} from './batch.js?v=dhaka-23';
+import {ROAD_CENTERS,GAPS,HOUSES,roadAhead,isCircle,roadworkAt,specialAt,LOT,midOf,roadIndex,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=dhaka-23';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-23';
+import {painted,weather} from './surface.js?v=dhaka-23';
+import {dressBlock,BLADES} from './details.js?v=dhaka-23';
+import {isShut} from './shutters.js?v=dhaka-23';
+import {gesture} from './gesture.js?v=dhaka-23';
+import {thingsAt} from './breakables.js?v=dhaka-23';
+import {drawSite,alleyOf,ALLEY_HALF} from './landmarks.js?v=dhaka-23';
+import {houseRoom} from './interiors.js?v=dhaka-23';
+import {RAIL_BLOCK,RAIL_X,mustWait} from './railway.js?v=dhaka-23';
+import {JETTIES} from './outlands.js?v=dhaka-23';
+import {sellerAt,sellerObstacle} from './streetlife.js?v=dhaka-23';
+import {zoneAt,BUILD} from './districts.js?v=dhaka-23';
+import {metroParts} from './metro.js?v=dhaka-23';
+import {signalState,mustStop,lowStreet} from './rules.js?v=dhaka-23';
+import {personModel,supercarModel,bicycleModel,rickshawModel,cngModel,carModel,busModel,motoModel,legunaModel,ambulanceModel} from './models.js?v=dhaka-23';
 const cube=new THREE.BoxGeometry(1,1,1),cylinder=new THREE.CylinderGeometry(1,1,1,8),leaf=new THREE.IcosahedronGeometry(1,1),plane=new THREE.PlaneGeometry(1,1);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const colored=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9}),built=painted(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.92}));
@@ -41,7 +41,7 @@ const GOODS=['#d5432f','#e7a52e','#2f9d72','#3678c2','#efe8d4','#7a4b8a','#e8427
 /** Soft dark patches under houses and trees. */
 const grounded=b=>{const lift=b.type==='buildings'&&!b.site?.262:b.site?.372:.352;return b.cubes.filter(c=>c.w*c.d>18&&c.h>1.8&&c.y-c.h/2<.6&&!c.rx&&!c.rz).map(c=>({w:c.w+3.2,h:c.d+3.2,d:1,x:c.x,y:lift,z:c.z,rx:-Math.PI/2,rz:c.ry||0})).concat(b.trees.map(t=>{const s=t.kind==='banyan'?5:t.kind==='palm'?1.5:2.6;return {w:s*t.w+1,h:s*t.w+1,d:1,x:t.x,y:Math.max(lift,t.y+.16),z:t.z,rx:-Math.PI/2};}));};
 const wallColors=['#d7bea0','#b2c4b2','#c8a08b','#c6c2b1','#98b9bb','#c3ad93','#aab1bc','#dec8a6'];
-const LANE_ROOMS=['flat','tin','shop','flat','tin','salon'],DOOR={mid:3.86,old:4.32,posh:4.2,market:3.72,slum:4.62,industry:4.64},DOORS={flat:'#2f6b57',shop:'#c9762c',cafe:'#b5342f',salon:'#2f7fae',cyber:'#4a55b8',office:'#5b6f7a',garment:'#7a4f86',depot:'#8a6240',lobby:'#39505a',tin:'#3b6a86'},FRONT={mid:4.45,old:4.95,posh:4.85,market:6.15,slum:5.2,industry:5.3},TALL={car:1.7,gt:1.3,storm:1.3,bus:2.9,cng:1.9,rickshaw:1.9,leguna:2,ambulance:2.3,person:.5};
+const LANE_ROOMS=['flat','tin','shop','flat','tin','salon'],DOOR={mid:3.86,old:4.32,posh:4.2,market:3.72,slum:4.62,industry:4.64},DOORS={flat:'#2f6b57',shop:'#c9762c',cafe:'#b5342f',salon:'#2f7fae',cyber:'#4a55b8',office:'#5b6f7a',garment:'#7a4f86',depot:'#8a6240',lobby:'#39505a',duplex:'#7a4a2f',tin:'#3b6a86'},FRONT={mid:4.45,old:4.95,posh:4.85,market:6.15,slum:5.2,industry:5.3},TALL={car:1.7,gt:1.3,storm:1.3,bus:2.9,cng:1.9,rickshaw:1.9,leguna:2,ambulance:2.3,person:.5};
 function signMaterial(text,i){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle=['#22675d','#aa483a','#345f79','#99773b'][i%4];ctx.fillRect(0,0,512,128);ctx.strokeStyle='#f1d79b';ctx.lineWidth=3;ctx.strokeRect(7,7,498,114);ctx.fillStyle='#fff4ca';ctx.font='bold 44px "Nirmala UI", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,65,480);const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:texture,roughness:1,emissive:'#ffffff',emissiveMap:texture,emissiveIntensity:0});}
 function bank(scene,geometry,capacity,material=colored,shadow=true){const m=new THREE.InstancedMesh(geometry,material,capacity);m.count=0;m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m);return m;}
 function fill(mesh,items){if(items.length>mesh.instanceMatrix.count)throw Error('City instance capacity exceeded');mesh.count=items.length;for(let i=0;i<items.length;i++){const p=items[i];transform.position.set(p.x,p.y,p.z);transform.rotation.set(p.rx||0,p.ry||0,p.rz||0);transform.scale.set(p.w,p.h,p.d);transform.updateMatrix();mesh.setMatrixAt(i,transform.matrix);if(p.c)mesh.setColorAt(i,color(p.c));}mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;}

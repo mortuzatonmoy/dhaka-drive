@@ -1,6 +1,6 @@
 // Bits that come off cars, dents left behind, and burst tyres.
 import * as THREE from './vendor/three.module.js';
-import {groundHeight} from './outlands.js?v=dhaka-22';
+import {groundHeight} from './outlands.js?v=dhaka-23';
 const cube=new THREE.BoxGeometry(1,1,1),dark=new THREE.MeshStandardMaterial({color:'#1a2224',roughness:.9});
 const BODY=new Set(['car','gt','storm','police','rab','ambulance','leguna','bus','cng']);
 /** Parts a vehicle can lose. x and z are fractions of its half width and half length. */
@@ -47,7 +47,7 @@ function beat(v){for(const mesh of shells(v)){const g=mesh.geometry,r=g.userData
 /** Burnt out: paint gone, glass gone, tyres flat. */
 export function char(v){const black=o=>o.traverse(m=>{const c=m.isMesh&&m.userData.baked&&m.geometry.attributes.color;if(!c)return;const g=m.geometry;if(m.material.transparent){m.visible=false;return;}for(let i=0;i<c.count;i++){const q=ripple(g.attributes.position.getX(i),g.attributes.position.getY(i),g.attributes.position.getZ(i)),k=.55+q*.9;c.setXYZ(i,SOOT.r*k+q*q*.05,SOOT.g*k+q*q*.022,SOOT.b*k+q*q*.01);}c.needsUpdate=true;if(g.attributes.gloss){g.attributes.gloss.array.fill(0);g.attributes.gloss.needsUpdate=true;}});black(v.model.group);for(const l of v.model.lamps||[])l.visible=false;for(const w of v.model.wheels)w.scale.y=w.scale.z=.8;for(const m of v.model.group.children)if(m.userData.label)m.visible=false;}
 /** Does it have an engine and a tank to catch fire? */
-export const burns=kind=>BODY.has(kind)||['moto','superbike','heli','plane'].includes(kind);
+export const burns=kind=>BODY.has(kind)||['moto','superbike','quad','heli','plane'].includes(kind);
 /** What a blast does at a distance in metres: harm 0-1 and how fast it throws people. */
 export const blast=(d,reach=8.5)=>{const k=Math.max(0,1-d/reach);return {harm:k*k*(3-2*k),throw:k?4+9*k:0};};
 /** The first box a ray meets: cubes are {x,y,z,w,h,d,ry}. Returns {t, x, y, z, n, cube} or null. */

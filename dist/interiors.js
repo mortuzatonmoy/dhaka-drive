@@ -1,8 +1,8 @@
 // Rooms behind the doors. Pure: walls, furniture, people and the spots where something can be done.
-import {fittings} from './furnish.js?v=dhaka-22';
-import {FOOT} from './decor.js?v=dhaka-22';
-import {seededRandom} from './city-layout.js?v=dhaka-22';
-export const ROOM_NAMES={shop:'দোকান',flat:'বাসা',tin:'টিনের ঘর',lobby:'অ্যাপার্টমেন্ট',hospital:'হাসপাতাল',thana:'থানা',mall:'শপিং মল',cinema:'সিনেমা হল',museum:'কেল্লার জাদুঘর',library:'পাঠাগার',terminal:'যাত্রী হল',cafe:'রেস্তোরাঁ',salon:'সেলুন',garment:'গার্মেন্টস কারখানা',office:'অফিস',cyber:'কম্পিউটারের দোকান',canteen:'ক্যান্টিন',classroom:'ক্লাসরুম',depot:'আড়ত',hall:'সভাকক্ষ',prayer:'মসজিদ'};
+import {fittings} from './furnish.js?v=dhaka-23';
+import {FOOT} from './decor.js?v=dhaka-23';
+import {seededRandom} from './city-layout.js?v=dhaka-23';
+export const ROOM_NAMES={shop:'দোকান',flat:'বাসা',tin:'টিনের ঘর',lobby:'অ্যাপার্টমেন্ট',hospital:'হাসপাতাল',thana:'থানা',mall:'শপিং মল',cinema:'সিনেমা হল',museum:'কেল্লার জাদুঘর',library:'পাঠাগার',terminal:'যাত্রী হল',cafe:'রেস্তোরাঁ',salon:'সেলুন',garment:'গার্মেন্টস কারখানা',office:'অফিস',cyber:'কম্পিউটারের দোকান',canteen:'ক্যান্টিন',classroom:'ক্লাসরুম',depot:'আড়ত',hall:'সভাকক্ষ',prayer:'মসজিদ',duplex:'দোতলা বাড়ি'};
 const pick=(l,r)=>l[Math.floor(r()*l.length)];
 /** Things to do. cost in taka, health gained, minutes that pass. */
 export const DEEDS={
@@ -23,15 +23,15 @@ const PLANS={
  hospital:[18,14,['tiles','#e6efec','#cfe0dc'],['ceramic','#eaf3f0','#5fb0a4']],thana:[14,11,['mosaic','#b8ae94','#7f7560'],['plaster','#eadfbe','#7d8f86']],mall:[26,20,['marble','#f3eee4','#cbb9a0'],['plaster','#f4ece0','#d8c7ae']],cinema:[18,20,['carpet','#5c1f2c','#c79a4a'],['cloth','#6d2636','#2a1418']],
  museum:[14,14,['fancy','#cbb596','#8a4a35'],['panel','#c98f6a','#6e4630']],library:[18,14,['planks','#9a6a42','#74492c'],['panel','#d9b98a','#6a432c']],terminal:[24,14,['mosaic','#c9c0ac','#8f8470'],['plaster','#ecdfc0','#2f6f8f']],cafe:[12,10,['fancy','#e4cfa6','#a5432f'],['paper','#f0d8ac','#8a4f34']],
  salon:[9,8,['tiles','#f0f0ec','#30383c'],['plaster','#d8e8e8','#3f7f86']],garment:[22,16,['cement','#b9b8ae','#9d9c92'],['plaster','#e2e6e2','#7fa0a8']],office:[16,12,['carpet','#6d7f86','#8fa3a8'],['plaster','#eef0ea','#9fb4b8']],cyber:[10,9,['tiles','#2f3848','#232a38'],['panel','#39435c','#232b3e']],
- canteen:[16,12,['red','#a5503c','#3a2a26'],['plaster','#f0e0b0','#5f9a86']],classroom:[14,11,['red','#a8553f','#3a2a26'],['plaster','#f0e2b4','#6f9a78']],depot:[16,12,['cement','#a8997e','#8b7c64'],['brick','#a8583e','#cbbba0']],hall:[20,16,['planks','#a5714a','#7e4f31'],['panel','#e6d8b8','#7a4e34']],prayer:[20,16,['saf','#a3303c','#e2c27a'],['ceramic','#f2f1e6','#2f8f6a']]
+ canteen:[16,12,['red','#a5503c','#3a2a26'],['plaster','#f0e0b0','#5f9a86']],classroom:[14,11,['red','#a8553f','#3a2a26'],['plaster','#f0e2b4','#6f9a78']],depot:[16,12,['cement','#a8997e','#8b7c64'],['brick','#a8583e','#cbbba0']],hall:[20,16,['planks','#a5714a','#7e4f31'],['panel','#e6d8b8','#7a4e34']],duplex:[14,12,['planks','#a9744a','#84542f'],['paper','#efe4cc','#8f7a62']],prayer:[20,16,['saf','#a3303c','#e2c27a'],['ceramic','#f2f1e6','#2f8f6a']]
 };
 /** A room centred on 0,0. The way in is on the side of negative z. */
 export function makeRoom(kind,seed=1,stairs=null){
- const rng=seededRandom(seed*7919+kind.length*131);rng();
- const [w,d,floor,wall]=PLANS[kind],W=w/2,D=d/2,R=Math.PI/2,back=D-.06,high=kind==='tin'?2.4:3.2;
+ const room=kind,rng=seededRandom(seed*7919+kind.length*131);rng();
+ const [w,d,floor,wall]=PLANS[kind],W=w/2,D=d/2,R=Math.PI/2,back=D-.06,high=kind==='tin'?2.4:kind==='duplex'?6:3.2;
  const boxes=[],glows=[],solids=[],people=[],spots=[],props=[],b=(w,h,d,x,y,z,c,ry=0)=>boxes.push({w,h,d,x,y,z,c,ry}),glow=(...args)=>{b(...args);glows.push(boxes.pop());},solid=(x,z,hx,hz)=>solids.push({x,z,hx,hz}),block=(w,h,d,x,z,c,y=0)=>{b(w,h,d,x,y+h/2,z,c);solid(x,z,w/2,d/2);},
  /** Put a piece somewhere; what stands on the floor is solid. */
- set=(kind,x,z,yaw=0,c,o={})=>{const f=FOOT[kind],t=Math.abs(Math.sin(yaw))>.7;props.push({kind,x,y:o.y||0,z,yaw,c,...o});if(f&&!o.y&&!o.free)solid(x,z,t?f[1]:f[0],t?f[0]:f[1]);},
+ set=(kind,x,z,yaw=0,c,o={})=>{const f=FOOT[kind],t=Math.abs(Math.sin(yaw))>.7;props.push({kind,x,y:o.y||0,z,yaw,c,...o});if(f&&(!o.y||o.lvl)&&!o.free)solids.push({x,z,hx:t?f[1]:f[0],hz:t?f[0]:f[1],...(room==='duplex'?{lvl:o.lvl?1:0}:{})});},
  sign=(text,w,h,x,y,z,yaw,fg,bg)=>props.push({kind:'sign',text,w,h,x,y,z,yaw,fg,bg}),
  person=(x,z,yaw,c,seated=false,low)=>{people.push({x,z,yaw,c,seated,low:low??(seated?-.25:undefined)});if(!seated)solid(x,z,.28,.28);},actor=(x,z,yaw,c,act,to,load,low)=>{people.push({x,z,yaw,c,act,to,load,low});if(!to)solid(x,z,.28,.28);},sewer=(x,z,yaw,c)=>people.push({x,z,yaw,c,seated:true,act:'type',low:-.25}),spot=(x,z,deed)=>spots.push({x,z,deed});
  const shade=(c,k)=>'#'+c.slice(1).match(/../g).map(h=>Math.max(0,Math.min(255,Math.round(parseInt(h,16)*k))).toString(16).padStart(2,'0')).join(''),deep=shade(wall[2],.62),trim=shade(wall[1],1.05);
@@ -128,14 +128,52 @@ export function makeRoom(kind,seed=1,stairs=null){
  if(kind==='prayer'){
   set('mihrab',0,D-.12,0,'#2f8f6a');set('minbar',2.5,D-1.05,0,'#7a5238');for(const s of [-1,1]){set('holyshelf',s*(W-.28),D-2.6,s*R,'#6a432c');set('holyshelf',s*(W-.28),-2.6,s*R,'#6a432c');for(const z of [-2.7,2.3])set('column',s*5.4,z,0,'#e4efe6');for(const z of [-3,2.4])set('mosquelamp',s*2.8,z,0,undefined,{y:2.3});set('arch',s*6.2,back,0,'#2f8f6a',{y:0,flat:true});}
   set('chandelier',0,-.2,0,undefined,{y:2.05});for(const [x,z]of [[-4,2.2],[2.6,4],[4.2,-.2],[-1.6,4]]){people.push({x,z,yaw:0,c:'#f1efe4',seated:true,low:-.42,look:[0,2,3,0][Math.abs(Math.round(x))%4]});set('rehal',x,z+.85,0,'#7a5238',{free:true});}spot(-1,1.6,'quiet');}
+ let loft=null;
+ if(kind==='duplex'){
+  // Downstairs a tall living room with the kitchen behind it, upstairs a gallery with the bedroom and a study; a real staircase between.
+  const U=LOFT.y,wood=rand(['#8a5636','#6a4230']),c=rand(['#c0597d','#3678c2','#4f8f7a']),cush=rand(['#5f7f8a','#a5633f','#6a7f5a']),up=(k,x,z,yaw,c,o={})=>set(k,x,z,yaw,c,{y:U,lvl:1,...o}),S=LOFT.stair;loft=LOFT;
+  b(S.x0+W,.2,D-LOFT.z,(S.x0-W)/2,U-.1,(D+LOFT.z)/2,'#efe6d4');b(W-S.x0,.2,D-S.z1,(W+S.x0)/2,U-.1,(D+S.z1)/2,'#efe6d4');b(S.x0+W,.3,.14,(S.x0-W)/2,U-.13,LOFT.z+.02,wood);for(let k=0;k<5;k++)b(.12,.12,D-LOFT.z-.1,-W+1.2+k*2.6,U-.25,(D+LOFT.z)/2,wood);for(const x of [-W+3.4,1.6]){b(.22,U-.2,.22,x,(U-.2)/2,LOFT.z+.16,'#e4d8c0');b(.32,.12,.32,x,.06,LOFT.z+.16,wood);solids.push({x,z:LOFT.z+.16,hx:.13,hz:.13,lvl:0});}
+  const n=16,run=(S.z1-S.z0)/n;for(let k=0;k<n;k++){const y=U*(k+1)/n,z=S.z0+run*(k+.5);b(W-S.x0-.05,.045,run+.05,(W+S.x0)/2,y-.022,z-.02,wood);b(W-S.x0-.08,U/n,.03,(W+S.x0)/2,y-U/n/2-.02,z-run/2+.02,'#efe6d4');b(.6,.012,run+.03,(W+S.x0)/2,y+.006,z-.02,'#8a3b32');}
+  const post=(x,y,z)=>{b(.045,.92,.045,x,y+.46,z,'#efe6d4');},rail=S.x0-.03;for(let k=0;k<=n;k++)post(rail,U*Math.max(0,k-.2)/n,S.z0+run*k);props.push({kind:'handrail',x:rail,y:0,z:S.z0,yaw:0,c:wood});b(.06,.1,S.z1-S.z0,rail,-.5,0,wood);
+  for(let x=-W+.15;x<S.x0;x+=.3)post(x,U,LOFT.z+.06);b(S.x0+W,.06,.09,(S.x0-W)/2,U+.95,LOFT.z+.06,wood);for(let z=LOFT.z+.3;z<S.z1;z+=.3)post(rail,U,z);b(.09,.06,S.z1-LOFT.z,rail,U+.95,(S.z1+LOFT.z)/2,wood);
+  solids.push({x:(S.x0-W)/2,z:LOFT.z+.04,hx:(S.x0+W)/2,hz:.05,lvl:1},{x:rail,z:(S.z0+S.z1)/2,hx:.05,hz:(S.z1-S.z0)/2},{x:(W+S.x0)/2,z:S.z1+.02,hx:(W-S.x0)/2,hz:.05,lvl:0});
+  set('rug',-3.7,-1.2,0,'#a8433a');set('sofa',-3.7,.62,0,cush);set('coffee',-3.7,-.85,0,wood);set('tv',-3.7,-3.3,Math.PI,wood);set('armchair',-W+.75,-1,-R,cush);set('floorlamp',-W+.4,.5,0);set('fishtank',W-.4,-3.6,R);set('chandelier',.6,-2,0,undefined,{y:3.9});set('hatstand',2.2,-D+.45,0,wood);set('shoes',-1.9,-D+.35,Math.PI);
+  set('canvas',W-.07,-3.6,R,'#5f8a4a',{y:2.5,flat:true});set('canvas',-W+.07,-1.1,-R,'#7a6a3a',{y:2.6,flat:true});set('planter',-W+.42,-4.2,R,'#5a6a6c');
+  set('kitchen',-5.2,D-.4,0,rand(['#7fa08a','#6f8fa0']));set('fridge',-3.35,D-.5,0,'#d9e2e2');set('gas',-W+.3,3.9,0);set('dining',-1.4,3.4,0,wood);set('washer',2.6,D-.4,0);set('sink',3.6,D-.36,0);set('bookcase',.7,D-.24,0,wood);set('pendant',-1.4,3.4,0,'#d9a441',{y:2.05});set('pendant',-5,4,0,'#d9a441',{y:2.05});set('aircon',-1.2,D-.14,0,undefined,{y:2.35,flat:true});
+  up('bed',-5.4,D-2.0,0,c);up('lamp',-3.9,D-.32,0,wood);up('wardrobe',-2.55,D-.36,0,wood);up('dresser',-.95,D-.32,0,wood);up('rug',-2.6,3.2,R,c);up('armchair',-.6,3.1,2.4,cush);up('desk',1.5,D-.52,Math.PI,wood);up('officechair',1.5,D-1.45,Math.PI,'#39505a');up('bookcase',3.3,D-.24,0,wood);up('toys',3.4,3.3,0,undefined,{free:true});up('rug',2.6,3.3,0,'#2f6b57',{free:true});up('plant',-W+.4,2.3,0);up('floorlamp',S.x0-.35,2.05,0);
+  set('photos',-2.4,back,0,undefined,{y:U+2.55,flat:true});set('canvas',-5.4,back,0,'#6f8a4a',{y:U+1.95,flat:true});set('calendar',.4,back,0,c,{y:U+1.6,flat:true});set('clockbig',1.9,back,0,undefined,{y:U+1.95,flat:true});set('cat',-3.1,-1.75,.5,undefined,{free:true});
+  for(const s of [-1,1])for(const z of s>0?[-4.4,-1]:[-3.2,3.6])props.push({kind:'window',x:s*(W-.1),y:U+1.6,z,yaw:-s*R,c});
+  people.push({x:-4.25,z:.52,yaw:Math.PI,c:'#d0be81',seated:true,low:-.13},{x:-4.9,z:D-1.25,yaw:0,c:'#c0597d',act:'serve',look:1},{x:1.5,z:D-1.42,yaw:0,c:'#5d8e9b',seated:true,act:'type',low:U-.25});solids.push({x:-4.9,z:D-1.25,hx:.28,hz:.28,lvl:0});
+  spots.push({x:-3.35,z:D-1.7,deed:'water',lvl:0},{x:-3.75,z:D-2.1,deed:'rest',lvl:1},{x:3.3,z:D-1.35,deed:'read',lvl:1});if(stairs){up('ladder',W-.75,D-.24,0);glow(.7,.3,.06,W-.75,U+2.6,D-.1,'#8dffb0');spots.push({x:W-1.5,z:D-1.2,deed:'roof',lvl:1});stairs=null;}}
  // Stairs in the corner beside the door, for houses with more than one storey.
  if(stairs){for(let k=0;k<6;k++){b(.36,.22+k*.36,1.2,W-2.1+k*.36,.11+k*.18,-D+.75,'#c9c0ac');b(.4,.05,1.26,W-2.12+k*.36,.235+k*.36,-D+.75,'#7a5137');}props.push({kind:'banister',x:W-1.2,y:0,z:-D+1.38,yaw:0});solid(W-1.2,-D+.75,1.1,.62);glow(.7,.3,.06,W-1.2,2.75,-D+.16,'#8dffb0');spot(W-2.75,-D+.95,stairs);}
  for(const s of [-1,1]){solid(s*(W+.1),0,.12,D);solid(s*(W/2+.5),-D-.1,W/2-.5,.12);}solid(0,D+.1,W,.12);solid(0,-D-.6,1.4,.1);
  const tall=p=>TALL[p.kind]||(p.flat?1.1:1.2);
  props.push(...fittings({kind,w,d,boxes:boxes.filter(q=>q.h<high-.1).concat(props.filter(p=>!['rug','mat','tube','pendant'].includes(p.kind)).map(p=>{const f=FOOT[p.kind]||[p.flat||p.kind==='sign'?(p.w||WIDE[p.kind]||1.2)/2:.4,.1],t=Math.abs(Math.sin(p.yaw))>.7,h=tall(p);return {x:p.x,y:p.flat||p.kind==='sign'?p.y:(p.y||0)+h/2,z:p.z,w:(t?f[1]:f[0])*2,h:p.kind==='sign'?p.h:h,d:(t?f[0]:f[1])*2};})),glows,high},seed));
- return {kind,w,d,high,floor,wall,boxes,glows,solids,people,spots,props,entry:{x:0,z:-D+1.1}};
+ // The odds and ends of daily life, against the walls wherever there is room for them.
+ {const boxes3=()=>boxes.map(q=>q.h>high-.2?null:q).filter(Boolean).concat(props.filter(p=>!['rug','mat','tube','pendant','chandelier'].includes(p.kind)).map(p=>{const f=FOOT[p.kind]||[(p.w||WIDE[p.kind]||.6)/2,.12],t=Math.abs(Math.sin(p.yaw))>.7,hang=p.flat||p.kind==='sign'||p.kind==='window',h=p.kind==='sign'?p.h:hang?1.6:TALL[p.kind]||1.2;return {x:p.x,y:hang?p.y:p.y+h/2,z:p.z,w:(t?f[1]:f[0])*2,h,d:(t?f[0]:f[1])*2};})),
+  clear=(x,y,z,rx,ry,rz)=>!boxes3().some(q=>Math.abs(q.x-x)<q.w/2+rx&&Math.abs(q.y-y)<q.h/2+ry&&Math.abs(q.z-z)<q.d/2+rz)&&!people.some(p=>y<1.4&&Math.hypot(p.x-x,p.z-z)<.75),
+  place=(item,q)=>{const [wide,tall,y]=SMALL[item];for(let n=0;n<34;n++){const side=Math.floor(rng()*(y===undefined?4:3)),t=rng()*2-1;let x,z,yaw;if(side===0){x=t*(W-wide-.3);z=D-(y===undefined?.3:.05);yaw=0;}else if(side<3){const s=side===1?1:-1;x=s*(W-(y===undefined?.3:.05));z=t*(D-wide-.5);yaw=s*R;}else{x=(t<0?-1:1)*(1.5+Math.abs(t)*(W-2.2));z=-D+.35;yaw=Math.PI;}
+   const deep=y===undefined?.26:.12,turned=side===1||side===2,cy=y===undefined?tall/2:y;if(y===undefined&&spots.some(s=>Math.hypot(s.x-x,s.z-z)<.9))continue;if(!clear(x,cy,z,turned?deep:wide,tall/2,turned?wide:deep))continue;props.push({kind:item,x,y:y||0,z,yaw,flat:y!==undefined});return;}};
+  for(const item of LIVED[kind]||[])place(item);}
+ return {kind,w,d,loft,high,floor,wall,boxes,glows,solids,people,spots,props,entry:{x:0,z:-D+1.1}};
 }
+/** The upper floor of the two-storey house: its height, where its edge runs, and the stairs that climb to it along one wall. */
+export const LOFT={y:3,z:1.6,stair:{x0:5.3,z0:-1.9,z1:3.7}};
+/** How high the floor is under somebody who is already at height y. */
+export function floorAt(room,x,z,y=0){const l=room?.loft;if(!l)return 0;const s=l.stair;if(x>s.x0&&z>s.z0&&z<s.z1)return l.y*(z-s.z0)/(s.z1-s.z0);return y>l.y/2?l.y:0;}
+/** What stands in the way at that height: things on the other storey do not. */
+export const inTheWay=(room,y=0)=>room.loft?room.solids.filter(o=>o.lvl===undefined||o.lvl===(y>room.loft.y/2?1:0)):room.solids;
+/** Half width, height, and height on the wall (none: it stands on the floor). */
+const SMALL={bin:[.18,.42],mop:[.34,1.3],broom:[.3,1.1],gas:[.2,.7],cartons:[.5,.7],shoes:[.45,.55],sandals:[.5,.08],umbrellas:[.18,.9],pedestal:[.26,1.42],toys:[.5,.35],papers:[.2,.24],cat:[.26,.2],switchboard:[.16,.2,1.35],extinguisher:[.14,.55,1.05],wallshelf:[.58,.95,1.6],photos:[.55,.75,1.85],hooks:[.52,.8,1.75],meter:[.27,.55,1.9],bunting:[1.55,.45,2.86],ivy:[.2,.9,2.1]};
+const LIVED={
+ shop:['switchboard','meter','cartons','bin','bunting','broom','ivy'],flat:['switchboard','photos','wallshelf','sandals','shoes','bin','toys','pedestal','cat','hooks','umbrellas'],tin:['switchboard','hooks','broom','sandals','photos','wallshelf','gas','cat'],lobby:['switchboard','extinguisher','umbrellas','papers','ivy','bin'],
+ hospital:['switchboard','extinguisher','bin','mop','bin','ivy','ivy','papers'],thana:['switchboard','meter','extinguisher','bin','papers','cartons','hooks','umbrellas','pedestal'],mall:['extinguisher','extinguisher','bin','bin','ivy','ivy','bunting','cartons'],cinema:['extinguisher','extinguisher','bin','bin','mop'],museum:['extinguisher','switchboard','bin','ivy','umbrellas'],
+ library:['switchboard','extinguisher','papers','bin','papers','ivy','umbrellas','pedestal'],terminal:['switchboard','extinguisher','bin','bin','mop','papers','cartons','meter'],cafe:['switchboard','bin','mop','bunting','gas','photos','ivy','pedestal','cartons'],salon:['switchboard','broom','bin','wallshelf','hooks','ivy','pedestal'],
+ garment:['switchboard','extinguisher','extinguisher','meter','cartons','cartons','bin','broom','pedestal','bunting','hooks'],office:['switchboard','extinguisher','bin','papers','photos','ivy','umbrellas','cartons','hooks'],cyber:['switchboard','meter','bin','cartons','extinguisher','shoes'],canteen:['switchboard','bin','mop','bunting','gas','extinguisher','ivy','pedestal','photos'],
+ classroom:['switchboard','bin','broom','bunting','hooks','papers','photos','umbrellas'],depot:['switchboard','meter','cartons','broom','bin','papers','cat','gas','cartons'],hall:['switchboard','extinguisher','bunting','bunting','bin','ivy','ivy','mop'],prayer:['switchboard','shoes','shoes','sandals','ivy','ivy','pedestal','pedestal'],
+ duplex:['switchboard','umbrellas','bin','ivy','sandals','pedestal','hooks','photos','papers']};
 const TALL={rack:2.1,cooler:2.1,wardrobe:2.45,kitchen:2.25,bookcase:2.2,lockers:2.1,armoury:2,medicine:2.05,stacks:2.4,lift:2.6,shopfront:3,column:3.1,mihrab:3,minbar:2.8,holyshelf:1.9,vanity:2.35,ticket:2.8,vending:2,cell:2.8,fridge:1.9,flag:2.5,kiosk:2.55,screenrail:1.9,armour:2.3,drape:3,arch:2.6,vitrine:1.8,dresser:1.8,floorlamp:1.75,cabinet:1.65,fashion:1.5,rolls:1.5,deg:1.35,buffet:1.6,poster:1.5,drip:1.95,mannequin:1.85,departures:1.3,canvas:1.5,blackboard:1.6},WIDE={canvas:2.3,notice:1.95,menu:2.7,whiteboard:2.3,blackboard:4.7,departures:4.7,map:1.8,poster:1.1,gadgets:2.7,mailbox:1.5,aircon:1.1,calendar:.5,mirror:1.3,curio:.9,eyechart:.7,clockbig:.8,arch:1.8};
 /** Which kind of room an ordinary house in each neighbourhood opens onto. */
 export const houseRoom=(zone,n)=>(HOMES[zone]||HOMES.mid)[n%(HOMES[zone]||HOMES.mid).length];
-const HOMES={mid:['flat','shop','cafe','flat','salon','shop','cyber','office'],old:['flat','shop','cafe','shop','salon','flat'],market:['shop','cafe','depot','shop','cyber','salon','shop'],posh:['lobby','office','lobby','cafe'],industry:['garment','depot','office'],slum:['tin','tin','shop']};
+const HOMES={mid:['flat','shop','cafe','duplex','salon','shop','cyber','office'],old:['flat','shop','cafe','shop','salon','flat'],market:['shop','cafe','depot','shop','cyber','salon','shop'],posh:['lobby','duplex','office','duplex','lobby','cafe'],industry:['garment','depot','office'],slum:['tin','tin','shop']};

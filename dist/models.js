@@ -1,7 +1,9 @@
 import * as THREE from './vendor/three.module.js';
-import {personModel,sunHat,SKINS} from './human.js?v=dhaka-22';
-import {PAINT,lacquer,assemble,flowing,skinOf,label} from './shapes.js?v=dhaka-22';
-import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-22';
+import {bendAt} from './pbr.js?v=dhaka-23';
+import {horseModel,quadModel} from './mounts.js?v=dhaka-23';
+import {personModel,sunHat,SKINS} from './human.js?v=dhaka-23';
+import {PAINT,lacquer,assemble,flowing,skinOf,label} from './shapes.js?v=dhaka-23';
+import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-23';
 export {carModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel,policeModel};
 export {personModel};
 const span=(a,b,n,f)=>Array.from({length:n+1},(_,i)=>f(a+(b-a)*i/n));
@@ -209,18 +211,18 @@ export function bake(root,keep=[],sheen=0){
  root.updateMatrixWorld(true);const skip=new Set(keep),inverse=root.matrixWorld.clone().invert(),solid=[],clear=[];
  // Lettering keeps its own material, and glass is gathered apart because light passes through it.
  (function walk(o){if(skip.has(o))return;if(o.isMesh&&!o.userData.label)(o.material.transparent?clear:solid).push(o);for(const child of o.children)walk(child);})(root);
- const v=new THREE.Vector3(),m=new THREE.Matrix4(),nm=new THREE.Matrix3(),merge=(parts,material)=>{
+ const v=new THREE.Vector3(),n0=new THREE.Vector3(),m=new THREE.Matrix4(),nm=new THREE.Matrix3(),merge=(parts,material)=>{
   let n=0;const flats=parts.map(p=>{const f=p.geometry.index?p.geometry.toNonIndexed():p.geometry;n+=f.attributes.position.count;return f;}),position=new Float32Array(n*3),normal=new Float32Array(n*3),tint=new Float32Array(n*3),shine=new Float32Array(n);let k=0;
   parts.forEach((p,j)=>{m.multiplyMatrices(inverse,p.matrixWorld);nm.getNormalMatrix(m);const flat=flats[j],a=flat.attributes.position,b=flat.attributes.normal,g=flat.attributes.gloss,c=p.material.color,shade=p.material.vertexColors&&flat.attributes.color;
-   for(let i=0;i<a.count;i++,k++){v.fromBufferAttribute(a,i).applyMatrix4(m);position[k*3]=v.x;position[k*3+1]=v.y;position[k*3+2]=v.z;v.fromBufferAttribute(b,i).applyMatrix3(nm).normalize();normal[k*3]=v.x;normal[k*3+1]=v.y;normal[k*3+2]=v.z;tint[k*3]=c.r*(shade?shade.getX(i):1);tint[k*3+1]=c.g*(shade?shade.getY(i):1);tint[k*3+2]=c.b*(shade?shade.getZ(i):1);shine[k]=g?g.getX(i):sheen;}
+   const fx=p.userData.joint&&flat.attributes.flex,jt=p.userData.joint;for(let i=0;i<a.count;i++,k++){v.fromBufferAttribute(a,i);n0.fromBufferAttribute(b,i);if(fx)bendAt(v,n0,fx.getX(i),fx.getY(i),fx.getZ(i),jt.o.rotation.x,jt.side);v.applyMatrix4(m);position[k*3]=v.x;position[k*3+1]=v.y;position[k*3+2]=v.z;v.copy(n0).applyMatrix3(nm).normalize();normal[k*3]=v.x;normal[k*3+1]=v.y;normal[k*3+2]=v.z;tint[k*3]=c.r*(shade?shade.getX(i):1);tint[k*3+1]=c.g*(shade?shade.getY(i):1);tint[k*3+2]=c.b*(shade?shade.getZ(i):1);shine[k]=g?g.getX(i):sheen;}
    if(flat!==p.geometry)flat.dispose();p.removeFromParent();});
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(position,3));geometry.setAttribute('normal',new THREE.BufferAttribute(normal,3));geometry.setAttribute('color',new THREE.BufferAttribute(tint,3));geometry.setAttribute('gloss',new THREE.BufferAttribute(shine,1));
   const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=!material.transparent;mesh.receiveShadow=true;mesh.userData.baked=true;root.add(mesh);return mesh;};
  const glass=clear[0]?.material;const mesh=merge(solid,painted);if(clear.length)merge(clear,glass);return mesh;
 }
 export function vehicleModel(kind,color){
- const m=kind==='heli'?heliModel(color):kind==='plane'?planeModel(color):kind==='gt'||kind==='storm'?supercarModel(color):kind==='cng'?cngModel(color):kind==='rickshaw'?rickshawModel(color):kind==='bike'?bicycleModel(color):kind==='bus'?busModel(color):kind==='moto'?motoModel(color):kind==='superbike'?superbikeModel(color):kind==='leguna'?legunaModel(color):kind==='ambulance'?ambulanceModel(color):kind==='police'||kind==='rab'?policeModel(kind==='rab'):carModel(color);
- const driver=m.driver||m.rider||null;for(const w of m.wheels)bake(w);if(driver)bake(driver.group);
+ const m=kind==='heli'?heliModel(color):kind==='plane'?planeModel(color):kind==='gt'||kind==='storm'?supercarModel(color):kind==='cng'?cngModel(color):kind==='rickshaw'?rickshawModel(color):kind==='bike'?bicycleModel(color):kind==='bus'?busModel(color):kind==='moto'?motoModel(color):kind==='superbike'?superbikeModel(color):kind==='horse'?horseModel(color):kind==='quad'?quadModel(color):kind==='leguna'?legunaModel(color):kind==='ambulance'?ambulanceModel(color):kind==='police'||kind==='rab'?policeModel(kind==='rab'):carModel(color);
+ const driver=m.driver||m.rider||null;for(const w of m.wheels)bake(w);if(m.riders)for(const r of m.riders)bake(r.group);else if(driver)bake(driver.group);if(m.horse){const h=m.horse,bits=[h.neck,h.head,h.tail,...h.legs.flatMap(l=>[l.up,l.low]),driver.group];for(const p of bits.slice(0,-1))bake(p,bits.filter(q=>q!==p));bake(h.trunk,bits);return {...m,driver,dispose(){m.group.removeFromParent();m.group.traverse(o=>{if(o.userData.baked)o.geometry.dispose();});}};}
  bake(m.group,[...m.wheels,...(driver?[driver.group]:[]),...(m.lamps||[]),...(m.spin||[])],m.spin?.5:0);for(const p of m.spin||[])bake(p,[],.5);
  return {...m,driver,dispose(){m.group.removeFromParent();m.group.traverse(o=>{if(o.userData.baked)o.geometry.dispose();});}};
 }

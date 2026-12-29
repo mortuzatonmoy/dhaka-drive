@@ -1,8 +1,8 @@
 // Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
-import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-22';
-import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-22';
-import {readWeapons,GIVEN} from './weapons.js?v=dhaka-22';
-import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-22';
+import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-23';
+import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-23';
+import {readWeapons,GIVEN} from './weapons.js?v=dhaka-23';
+import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-23';
 
 export const VEHICLES={
  gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:.8,price:18000,color:'#f36b35',sound:'sport',radio:true},
@@ -18,11 +18,13 @@ export const VEHICLES={
  bus:{name:'লোকাল বাস',max:15,reverse:5,accel:4.8,brake:11,grip:.15,mass:7000,answer:4.2,lag:.75,slick:.75,hx:1.25,hz:4.2,probe:[-3,-1.5,0,1.5,3],radius:1.2,armor:.35,price:12000,color:'#b8443a',sound:'bus',radio:true},
  police:{name:'পুলিশের গাড়ি',max:25,reverse:8,accel:12,brake:20,grip:.21,mass:1300,hx:.98,hz:1.85,armor:.8,color:'#eef0ea',sound:'car',radio:true},
  rab:{name:'র‍্যাবের গাড়ি',max:30,reverse:8,accel:14,brake:22,grip:.215,mass:1700,hx:.98,hz:1.85,armor:.6,color:'#1b2024',sound:'sport',radio:true},
+ horse:{name:'ঘোড়া',max:13.5,reverse:1.6,accel:6.5,brake:11,grip:.36,mass:480,answer:9,slick:.5,hx:.45,hz:1.15,probe:[-.7,0,.7],radius:.5,armor:.5,color:'#7a4a2c',sound:'bell',alive:true},
+ quad:{name:'বিচ বাইক',max:17,reverse:5,accel:10,brake:15,grip:.27,mass:320,answer:18,slick:1,hx:.6,hz:.95,probe:[-.5,.5],radius:.62,armor:1.2,color:'#e0662a',sound:'moto'},
  heli:{name:'হেলিকপ্টার',max:36,reverse:10,accel:11,brake:18,grip:.2,mass:2400,hx:1.15,hz:3.4,probe:[-1.6,0,1.6],armor:1.1,color:'#c62f36',sound:'car',air:true},
  plane:{name:'ছোট প্লেন',max:46,reverse:4,accel:11,brake:17,grip:.12,mass:1500,hx:1.2,hz:3.6,probe:[-2,0,2],armor:1.3,color:'#e8c14c',sound:'car',air:true}
 };
 // Anything with four wheels and some pace can slide on the handbrake.
-for(const kind of ['gt','storm','car','cng','leguna','ambulance','police','rab'])VEHICLES[kind].drift=true;
+for(const kind of ['gt','storm','car','cng','leguna','ambulance','police','rab','quad'])VEHICLES[kind].drift=true;
 export const PAINTS=['#f36b35','#c62f36','#263a63','#2f7f68','#e8c14c','#e9e6da','#22272c','#8a4f8f'];
 export const money=n=>'৳'+bn(Math.round(n).toLocaleString('en-IN'));
 

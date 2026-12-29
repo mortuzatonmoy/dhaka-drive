@@ -1,7 +1,7 @@
 // A small workshop for smooth shapes: curved hulls, tubes, balls and rounded boxes gathered into a few meshes,
 // with lacquer and glass that mirror the sky.
 import * as THREE from './vendor/three.module.js';
-import {weather} from './surface.js?v=dhaka-22';
+import {weather} from './surface.js?v=dhaka-23';
 let light=false;
 /** Fewer corners for phones. */
 export const plainer=on=>{light=on;};
@@ -56,9 +56,9 @@ const color=new THREE.Color(),cubeFlat=new THREE.BoxGeometry(1,1,1).toNonIndexed
 const made=new Map();
 const share=(key,make)=>{if(!made.has(key)){const g=make(),f=g.index?g.toNonIndexed():g;made.set(key,f);}return made.get(key);};
 export class Kit{
- constructor(){this.lists={paint:[],trim:[],glass:[]};}
+ constructor(){this.lists={paint:[],trim:[],glass:[]};this.sheen=.42;}
  put(geometry,matrix,c,shine=0,shade=null){
-  const list=shine==='glass'?this.lists.glass:c===PAINT?this.lists.paint:this.lists.trim,p=geometry.attributes.position,n=geometry.attributes.normal,base=geometry.attributes.color;nm.getNormalMatrix(matrix);color.set(c===PAINT?'#ffffff':c);const flip=matrix.determinant()<0,g=shine==='glass'?1:shine||(c===PAINT?.42:0);
+  const list=shine==='glass'?this.lists.glass:c===PAINT?this.lists.paint:this.lists.trim,p=geometry.attributes.position,n=geometry.attributes.normal,base=geometry.attributes.color;nm.getNormalMatrix(matrix);color.set(c===PAINT?'#ffffff':c);const flip=matrix.determinant()<0,g=shine==='glass'?1:shine||(c===PAINT?this.sheen:0);
   for(let i=0;i<p.count;i++){const k=flip?i-i%3+[0,2,1][i%3]:i;v.fromBufferAttribute(p,k).applyMatrix4(matrix);const y=v.y,x=v.x,z=v.z;v.fromBufferAttribute(n,k).applyMatrix3(nm).normalize();const s=shade?shade(x,y,z,v):1;list.push(x,y,z,v.x,v.y,v.z,color.r*s*(base?base.getX(k):1),color.g*s*(base?base.getY(k):1),color.b*s*(base?base.getZ(k):1),g);}
   return this;
  }
@@ -87,11 +87,13 @@ export class Kit{
   for(const r of rings)for(const p of r)P.push(...p);
   for(let r=1;r<rings.length;r++)for(let k=0;k<N;k++){const a=(r-1)*N+k,b=(r-1)*N+(k+1)%N;I.push(a,b,a+N,b,b+N,a+N);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const flat=g.toNonIndexed();
-  if(!open)for(const [r,s]of [[0,1],[rings.length-1,-1]]){const ring=rings[r],cy=(stations[r][2]+stations[r][3])/2,z=stations[r][0],pos=[],nor=[];for(let k=0;k<N;k++){const a=ring[k],b=ring[(k+1)%N];const t=s>0?[b,a]:[a,b];pos.push(0,cy,z,...t[0],...t[1]);for(let j=0;j<3;j++)nor.push(0,0,-s);}const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));this.put(e,new THREE.Matrix4(),c,shine,shade);}
+  if(!open)for(const [r,s]of [[0,1],[rings.length-1,-1]]){const ring=rings[r],mid=[0,(stations[r][2]+stations[r][3])/2,stations[r][0]],tip=warp?warp(...mid):mid,pos=[],nor=[];for(let k=0;k<N;k++){const a=ring[k],b=ring[(k+1)%N];const t=s>0?[b,a]:[a,b];pos.push(...tip,...t[0],...t[1]);for(let j=0;j<3;j++)nor.push(0,0,-s);}const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));this.put(e,new THREE.Matrix4(),c,shine,shade);}
   return this.put(flat,new THREE.Matrix4(),c,shine,shade);
  }
  /** Any four corners, seen from both sides. */
  quad(a,b,c0,d,c,{shine=0}={}){const A=new THREE.Vector3(...a),n=new THREE.Vector3(...b).sub(A).cross(new THREE.Vector3(...d).sub(A)).normalize(),pos=[],nor=[];for(const [l,s]of [[[a,b,c0,a,c0,d],1],[[a,c0,b,a,d,c0],-1]])for(const p of l){pos.push(...p);nor.push(n.x*s,n.y*s,n.z*s);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return this.put(g,new THREE.Matrix4(),c,shine);}
+ /** A smooth sheet through rows of points, seen from both sides. */
+ sheet(rows,c,{shine=0}={}){const w=rows[0].length,P=rows.flat(2),I=[];for(let r=1;r<rows.length;r++)for(let k=1;k<w;k++){const a=(r-1)*w+k-1,b=a+1,d=a+w,e=d+1;I.push(a,b,d,b,e,d);}for(const way of [1,-1]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(way>0?I:[...I].reverse());g.computeVertexNormals();this.put(g.toNonIndexed(),new THREE.Matrix4(),c,shine);}return this;}
  mirror(fn){for(const s of [-1,1])fn(s);return this;}
 }
 /** More cross-sections between the given ones, along a curve that never overshoots them. */
@@ -108,10 +110,10 @@ export function skinOf(st,round,warp=null){
   end(x,y,way=1){const z0=st[0][0],z1=st[st.length-1][0];for(let k=0;k<=120;k++){const z=way>0?z1-(z1-z0)*k/240:z0+(z1-z0)*k/240,{m,hh}=cut(z);if(Math.abs(y-m)<=hh&&side(z,y)>=Math.abs(x))return z;}return way>0?z1:z0;}};
 }
 const pack=list=>{const n=list.length/10,pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3),sh=new Float32Array(n);for(let i=0;i<n;i++){for(let k=0;k<3;k++){pos[i*3+k]=list[i*10+k];nor[i*3+k]=list[i*10+3+k];col[i*3+k]=list[i*10+6+k];}sh[i]=list[i*10+9];}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('gloss',new THREE.BufferAttribute(sh,1));return g;};
-const built=new Map();
+const built=new Map(),HAIR=/^(cow|horse|goat|dog|hen|duck)/;
 /** Add a design to a group: the first time it is worked out, after that its shapes are shared. */
 export function assemble(group,key,design,paint='#ffffff'){
- const id=key+(light?'-l':'');if(!built.has(id)){const k=new Kit();design(k);built.set(id,Object.entries(k.lists).filter(([,l])=>l.length).map(([part,l])=>{const g=pack(l);g.userData.key='kit-'+id+'-'+part;g.userData.shared=true;return {part,g};}));}
+ const id=key+(light?'-l':'');if(!built.has(id)){const k=new Kit();if(HAIR.test(key))k.sheen=.04;design(k);built.set(id,Object.entries(k.lists).filter(([,l])=>l.length).map(([part,l])=>{const g=pack(l);g.userData.key='kit-'+id+'-'+part;g.userData.shared=true;return {part,g};}));}
  return built.get(id).map(({part,g})=>{const m=new THREE.Mesh(g,part==='glass'?pane:coat(part==='paint'?paint:'#ffffff'));m.castShadow=part!=='glass';m.receiveShadow=true;group.add(m);return m;});
 }
 /** A signboard with real letters. */

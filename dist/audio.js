@@ -1,5 +1,5 @@
 // Engine and horn are recordings; everything else comes from sfx.js.
-import {Effects} from './sfx.js?v=dhaka-22';
+import {Effects} from './sfx.js?v=dhaka-23';
 const asset=name=>new URL('./audio/'+name,import.meta.url).href;
 export const STATIONS=[];
 /** Made engines laid over the recording, each with its own voice: firing note in Hz at rest, per gear and within a gear. */
@@ -59,7 +59,7 @@ export class GameAudio {
  }
  bark(v){this.play('bark',v);} whistle(v){this.play('whistle',v);} shutter(v){this.play('shutter',v);}
  glass(v){this.play('glass',v);} knock(kind,v){this.play('knock',kind,v);}
- jump(){this.play('jump');} boom(v){this.play('boom',v);} clink(v){this.play('clink',v);} impact(k,v){this.play('impact',k,v);} gun(kind,v){this.play('gun',kind,v);} reload(t){this.play('reload',t);} splash(v){this.play('splash',v);}
+ jump(){this.play('jump');} neigh(){this.play('neigh');} boom(v){this.play('boom',v);} clink(v){this.play('clink',v);} impact(k,v){this.play('impact',k,v);} gun(kind,v){this.play('gun',kind,v);} reload(t){this.play('reload',t);} splash(v){this.play('splash',v);}
  step(on,v){this.play('step',on,v);}
  door(){this.play('hiss_door');}
  distantHorn(){if(!this.fx||!this.on||this.held||!this.buffers.horn)return;const s=this.ctx.createBufferSource(),soft=this.fx.filter('lowpass',700,.5),g=this.ctx.createGain();s.buffer=this.buffers.horn;s.playbackRate.value=.8+Math.random()*.5;g.gain.value=.05+Math.random()*.05;s.connect(soft);soft.connect(g);g.connect(this.master);s.onended=()=>g.disconnect();s.start();}

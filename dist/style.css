@@ -59,7 +59,7 @@
 
 /* Photo mode and borrowing */
 body.photo #game>*:not(#world):not(.photo-bar):not(#photo-flash):not(#toast):not(#error){opacity:0!important;transition:none!important;backdrop-filter:none!important;pointer-events:none!important}body.photo #game>*:not(#world):not(.photo-bar):not(#photo-flash):not(#toast):not(#error) *{pointer-events:none!important}body.photo #world canvas{cursor:grab}
-.photo-bar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;width:max-content;max-width:94vw}.photo-bar.hidden{display:none}.photo-bar p{margin:0;padding:6px 14px;border-radius:8px;background:#122a30d9;font-size:13px;text-align:center}.photo-bar div{display:flex;gap:10px}.photo-bar button{margin:0;min-height:44px;width:auto;padding:10px 22px}.photo-bar .secondary{background:#16353eeb}
+.photo-bar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;width:max-content;max-width:94vw}.photo-bar.hidden{display:none}.photo-bar p{margin:0;padding:6px 14px;border-radius:8px;background:#122a30d9;font-size:13px;text-align:center}.photo-bar div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.photo-bar button.hidden{display:none}.photo-bar button{margin:0;min-height:44px;width:auto;padding:10px 22px}.photo-bar .secondary{background:#16353eeb}
 #photo-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}#photo-flash.go{animation:flash .45s ease-out}@keyframes flash{from{opacity:.85}to{opacity:0}}
 .interaction #force{background:#b8443a;border-color:#ffffff40;color:#fff;padding:8px 16px;font-size:13px}
 @media(pointer:coarse),(max-width:760px){.photo-bar p span{display:none}}
@@ -132,3 +132,4 @@ body.photo #game>*:not(#world):not(.photo-bar):not(#photo-flash):not(#toast):not
 body.aiming:not(.touch) .interaction{opacity:0;pointer-events:none}.interaction{transition:opacity .15s}
 
 @media(pointer:coarse),(max-width:760px){body.seat-gun:not(.walking) #kick{display:block;position:absolute;z-index:3;width:60px;height:60px;padding:0;border-radius:50%;border:1px solid #ffd9a6;background:#8a3b2ee0;color:#fff;font-size:12px;touch-action:none;user-select:none}}
+body.selfie .photo-bar p span{display:none}

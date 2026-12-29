@@ -1,9 +1,9 @@
 // The rest of the city, seen from afar: plain blocks with windows that light up at night, and tree crowns.
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,GRID_SIZE,midOf,blockIndex} from './city-layout.js?v=dhaka-22';
-import {makeBlock} from './city-world.js?v=dhaka-22';
-import {crownOf} from './trees.js?v=dhaka-22';
-import {painted} from './surface.js?v=dhaka-22';
+import {ROAD_CENTERS,GRID_SIZE,midOf,blockIndex} from './city-layout.js?v=dhaka-23';
+import {makeBlock} from './city-world.js?v=dhaka-23';
+import {crownOf} from './trees.js?v=dhaka-23';
+import {painted} from './surface.js?v=dhaka-23';
 /** Only what shows from a distance: big bodies and crowns of trees. */
 export function outline(block){return {bodies:block.cubes.concat(block.glows).filter(c=>c.h>2.4&&Math.max(c.w,c.d)>3&&Math.min(c.w,c.d)>2&&!c.rx).concat(block.cylinders.filter(c=>c.w>.6&&c.h>6).map(c=>({...c,w:c.w*1.7,d:c.d*1.7}))),smokes:block.smokes||[],crowns:block.leaves.filter(l=>l.w>1.3).concat(block.trees.map(crownOf))};}
 const pose=new THREE.Object3D(),tone=new THREE.Color();

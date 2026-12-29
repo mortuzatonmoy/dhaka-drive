@@ -1,14 +1,14 @@
 // Life beyond the city: cycle-vans, tractors, bicycles and walkers on the village roads, and people at the beach.
 import * as THREE from './vendor/three.module.js';
-import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-22';
-import {seededRandom,clamp} from './city-layout.js?v=dhaka-22';
-import {OUTROADS,BANK,BEACH,SHORE,LAND,groundHeight,sideOf} from './outlands.js?v=dhaka-22';
-import {falling,lay,upright} from './fall.js?v=dhaka-22';
-import {thrown} from './crash.js?v=dhaka-22';
-import {toss,stepToss,tossPose} from './physics.js?v=dhaka-22';
-import {pace,stride,stand,halt,cloak} from './human.js?v=dhaka-22';
-import {Batches,inView,isFar} from './batch.js?v=dhaka-22';
-import {personModel,bicycleModel,motoModel,vanModel,tractorModel,beachModel,box,bake} from './models.js?v=dhaka-22';
+import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-23';
+import {seededRandom,clamp} from './city-layout.js?v=dhaka-23';
+import {OUTROADS,BANK,BEACH,SHORE,LAND,groundHeight,sideOf} from './outlands.js?v=dhaka-23';
+import {falling,lay,upright} from './fall.js?v=dhaka-23';
+import {thrown} from './crash.js?v=dhaka-23';
+import {toss,stepToss,tossPose} from './physics.js?v=dhaka-23';
+import {pace,stride,stand,halt,cloak} from './human.js?v=dhaka-23';
+import {Batches,inView,isFar} from './batch.js?v=dhaka-23';
+import {personModel,bicycleModel,motoModel,vanModel,tractorModel,beachModel,box,bake} from './models.js?v=dhaka-23';
 const SPEC={van:{speed:2.6,half:1.7,hx:.8,as:'rickshaw'},tractor:{speed:3.4,half:3,hx:1.1,as:'cng',heavy:true},bike:{speed:3.4,half:1.1,hx:.4,as:'bike'},moto:{speed:8.5,half:1.1,hx:.45,as:'moto'},person:{speed:1.25,half:.32,hx:.3,as:'person'}};
 const ROADS=[0,1,2,3,6,7],NAMES={van:'ভ্যানচালক',tractor:'ট্রাক্টরচালক',bike:'সাইকেল আরোহী',moto:'বাইকার',person:'গ্রামের মানুষ'};
 const LINES={van:['আস্তে ভাই! ভ্যানে মানুষ আছে!'],tractor:['ট্রাক্টরের সাথে লাগতে আসো?'],bike:['আরে! আমার সাইকেল!'],moto:['ও ভাই, গ্রামে এত জোরে চালায়?'],person:['বাবাগো! দেখে চালাও!']};
