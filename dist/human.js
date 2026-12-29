@@ -144,6 +144,8 @@ export function personModel(c='#b8644e',seated=false,{look,skin,pants,shorts,out
  if(seated)sit(m);else g.scale.setScalar((lady?.945:1)*[1,.98,1.02,.99,1.01][n%5]);return m;
 }
 const torso=kind=>shape('torso-'+kind,TORSO[kind]);
+/** What hero.js builds with. `detailed` keeps every corner even on phones, for the one figure always in view. */
+export const kit={loft,egg,shape,skull,brows,lips,crown,nape,sideburns,beard,HAIR,NECK,detailed(make){const was=light;light=false;try{return make();}finally{light=was;}}};
 const neckline=()=>shape('neckline',()=>[loft([[1.18,.155,.106],[1.25,.178,.11],[1.305,.18,.1],[1.34,.142,.084],[1.375,.075,.064],[1.39,.058,.056]],12)]);
 /** A child: big head on a small body. */
 export function childModel(c,n=0){const girl=n%3===0,m=personModel(c,false,girl?{look:1,outfit:'kameez',hair:'girl',pants:'#e8e4d8',build:.92}:{look:0,hair:n%2?'short':'swept',shorts:['#39465a','#5a4636','#2f6b57'][n%3],build:.94});m.face.scale.setScalar(1.24);m.gait.arm=1.25;return m;}

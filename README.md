@@ -13,7 +13,7 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 - **Streets:** islands at some junctions, dug-up lanes, petrol pumps (nitro and a quick repair), car parks with cars to take, and lanes too narrow for cars, where patrol cars cannot follow.
 - **Crashes:** hard hits throw people off their feet and turn vehicles over, yours included. Weight and speed decide the result: bicycles fly, buses barely move, off-centre hits spin a vehicle round, and shoved cars run into the next one. Heavy vehicles need more road to stop and can hit you on foot. Passers-by gather to look.
 - **Neighbourhoods:** Old Dhaka's painted houses and tangled wires, glass towers with gates and hedges, markets with striped awnings and heaped stalls, tin-roofed settlements, and factories and container yards, and the ordinary middle city.
-- **Street life:** dogs trot along and follow you on foot, cows graze or hold up a lane, crows scatter, and jhalmuri sellers serve a ৳20 snack. Animals cannot be hurt: dogs and crows dodge, and a cow simply stops your car.
+- **Street life:** dogs trot along and follow you on foot, cows graze or hold up a lane, crows scatter, and jhalmuri sellers serve a ৳20 snack. Dogs and crows dodge. A cow that is run into is shoved or bowled over, gets up and trots off; a seller's tray goes flying. No animal is killed.
 - **Any vehicle, any time:** V (or the phone) lists all twelve vehicles, free, on the nearest road. Not available while wanted or in a race. Paint and upgrades belong to vehicles you own.
 - **Borrow or take:** next to someone else's vehicle, E borrows it for a small fare with no police; T takes it by force.
 - **Photo mode (O):** freezes the game. Drag to turn, scroll or pinch to zoom, WASD and Q / E to move, then save a JPEG without the HUD.
@@ -38,13 +38,13 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 - **Rides:** board the train at the station and the river launch at the terminal or the beach pier; walk about inside or on the roof.
 - **Beach and village:** a beach with people in beachwear (the player changes too), and cycle-vans, tractors, cyclists and walkers on the village roads.
 - **Damage and traffic:** doors, bumpers and bonnets come off, tyres burst. Traffic turns at junctions, changes lanes, honks and pulls over for sirens.
-- **Weapons:** stick, hockey stick, slingshot and, later in the story, a pistol. Bought on the phone. Six more missions use the new places.
+- **Weapons:** a pistol and a shotgun from the start; stick, hockey stick, slingshot and an automatic rifle on the phone. Blows knock people down; bullets kill. Money lies beside the dead (walk over it), and the police come. Children can never be hit. Six more missions use the new places.
 
 ## Controls
 
-M big map · 1–5 weapon · T roof or inside while riding · In the air: Space up, Shift down, E jump, then Space for the parachute
+M big map · 1–7 weapon · T roof or inside while riding · In the air: Space up, Shift down, E jump, then Space for the parachute
 
-WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake / drift, or jump / climb on foot · Shift (or N) nitro or run · H horn · X or click punch (three in a row make a combo) · Z kick · hold B or the right mouse button to guard, X while guarding to shove · P phone · G talk to someone · V any vehicle · T take by force · O photo · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have their own layout that keeps the road clear: map in the corner (tap for the whole city), steering on the left (a thumb can slide between the two arrows), pedals on the right, nitro level on its button, and actions only when there is something to do. Camera, sound, photo and return-to-road are in the pause menu. Turning the phone sideways gives the widest view.
+WASD / arrows move · E or F get in / out, use a place · G garage while driving · Space handbrake / drift, or jump / climb on foot · Shift (or N) nitro or run · H horn · X or click punch (three in a row make a combo) · Z kick · hold B or the right mouse button to guard, or to aim when a gun is in hand, X while guarding to shove · P phone · G talk to someone · V any vehicle · T take by force · O photo · Q sound on/off · C camera · M map · R back to the nearest road · Esc pause. Touch screens have their own layout that keeps the road clear: map in the corner (tap for the whole city), steering on the left (a thumb can slide between the two arrows), pedals on the right, nitro level on its button, and actions only when there is something to do. Camera, sound, photo and return-to-road are in the pause menu. Turning the phone sideways gives the widest view.
 
 **Mouse look:** move the mouse, with nothing held down, to look all the way round, driving, walking or indoors. In a moving vehicle the view swings back behind it after a moment. On foot, W walks where the camera looks. The pointer is held by the game from the first key or click; Esc releases it and pauses.
 
@@ -85,6 +85,11 @@ WASD / arrows move · E or F get in / out, use a place · G garage while driving
 - **Rooms** (`furnish.js`): sofas, beds, turning fans, television, curtains, and people who look about and talk.
 - **Camera and sound**: the view hangs back with speed, heels in bends and shakes from blows. Buses, three-wheelers and motorcycles each sound different, and footsteps depend on the ground.
 
+## The player
+
+- **Body and gait** (`hero.js`): leather jacket and dark glasses, a waist that bends and feet that roll. Walk and run come from joint curves of real gaits, and the stride is measured so that the standing foot does not slide. Sprint 8.4 m/s.
+- **Guns** (`weapons.js`): magazines, reloading, pellets, a view over the shoulder. Without a mouse a red ring marks who would be hit.
+
 ## Trees, village, driving feel and fights
 
 - **Trees** (`trees.js`): krishnachura, coconut palm, banyan with hanging roots, mango and banana, stirring in the wind.
@@ -113,7 +118,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-178 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
+191 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. Blood is slight and stylised, and can be switched off in settings. People get up again. There is no multiplayer.
 

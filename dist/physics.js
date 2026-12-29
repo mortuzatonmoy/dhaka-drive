@@ -1,6 +1,6 @@
-import {MASS} from './crash.js?v=dhaka-15';
-import {insideWorld} from './outlands.js?v=dhaka-15';
-export {ROAD_CENTERS,roadAt} from './city-layout.js?v=dhaka-15';
+import {MASS} from './crash.js?v=dhaka-16';
+import {insideWorld} from './outlands.js?v=dhaka-16';
+export {ROAD_CENTERS,roadAt} from './city-layout.js?v=dhaka-16';
 export function freshCar(){return {x:-2.5,z:16,yaw:Math.PI,speed:0,steer:0};}
 function approach(value,target,step){return value<target?Math.min(value+step,target):Math.max(value-step,target);}
 const DEFAULT_SPEC={max:19,reverse:7,accel:9.5,brake:15,grip:.21,mass:1200,probe:[-1.12,0,1.12],radius:1};
@@ -33,7 +33,7 @@ export function pointBlocked(x,z,obstacles,radius=.34){if(!insideWorld(x,z,radiu
 export function carObstacle(car){return {x:car.x,z:car.z,hx:car.hx||1.03,hz:car.hz||2.15,yaw:car.yaw,kind:'parked'};}
 export function exitCar(car,obstacles=[]){if(Math.abs(car.speed)>1.2)return null;const reach=(car.hx||1.03)+1.12;for(const side of [-1,1])for(const offset of [0,-1.4,1.4]){const x=car.x+Math.cos(car.yaw)*side*reach+Math.sin(car.yaw)*offset,z=car.z-Math.sin(car.yaw)*side*reach+Math.cos(car.yaw)*offset;if(!pointBlocked(x,z,obstacles.concat(carObstacle(car))))return {x,z,y:.22,yaw:car.yaw,speed:0};}return null;}
 export function canEnterCar(walker,car){return Math.hypot(walker.x-car.x,walker.z-car.z)<=3.5+Math.max(0,(car.hz||2.15)-2.15)&&(walker.y||0)<1;}
-export function walkPlayer(input,controls,dt,obstacles=[]){const p={...input},h=Math.max(0,Math.min(.1,dt));p.yaw+=((controls.left?1:0)-(controls.right?1:0))*2.7*h;const direction=(controls.up?1:0)-(controls.down?1:0);p.speed=direction*(controls.run?5.2:2.7);const steps=Math.max(1,Math.ceil(h/.012));for(let i=0;i<steps;i++){const dx=Math.sin(p.yaw)*p.speed*h/steps,dz=Math.cos(p.yaw)*p.speed*h/steps;if(!pointBlocked(p.x+dx,p.z,obstacles))p.x+=dx;if(!pointBlocked(p.x,p.z+dz,obstacles))p.z+=dz;}return p;}
+export function walkPlayer(input,controls,dt,obstacles=[]){const p={...input},h=Math.max(0,Math.min(.1,dt));p.yaw+=((controls.left?1:0)-(controls.right?1:0))*2.7*h;const direction=(controls.up?1:0)-(controls.down?1:0);p.speed=controls.pace??direction*(controls.run?6:2.2);const steps=Math.max(1,Math.ceil(h/.012));for(let i=0;i<steps;i++){const dx=Math.sin(p.yaw)*p.speed*h/steps,dz=Math.cos(p.yaw)*p.speed*h/steps;if(!pointBlocked(p.x+dx,p.z,obstacles))p.x+=dx;if(!pointBlocked(p.x,p.z+dz,obstacles))p.z+=dz;}return p;}
 
 /** Axis-aligned box around a turned vehicle, for the driving collision test. */
 export function vehicleBounds(car){const s=Math.abs(Math.sin(car.yaw)),c=Math.abs(Math.cos(car.yaw)),hx=car.hx||1.03,hz=car.hz||2.15;return {x:car.x,z:car.z,hx:c*hx+s*hz,hz:s*hx+c*hz,kind:'parked'};}

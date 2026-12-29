@@ -1,20 +1,20 @@
 // Draws everything outside the ordinary streets: village, hills, bridge, airport, launches, trains, rooms and parked cars.
 import * as THREE from './vendor/three.module.js';
-import {zoneAt} from './districts.js?v=dhaka-15';
-import {WORLD_MIN,WORLD_MAX,CITY_SPAN,GRID_SIZE,GAPS,districtType,seededRandom,midOf} from './city-layout.js?v=dhaka-15';
-import {BANK,RIVER,WEST,AIR,RUNWAY,TAXI,BEACH,SHORE,SEA,PIER,JETTIES,ROOM,OUTROADS,TERRAIN,LAND,groundHeight,planeAt} from './outlands.js?v=dhaka-15';
-import {railAt,gateClosed,gateArms,crossingNear,RAIL_X} from './railway.js?v=dhaka-15';
-import {painted,watery} from './surface.js?v=dhaka-15';
-import {makeBlock} from './city-world.js?v=dhaka-15';
-import {launchAt} from './rides.js?v=dhaka-15';
-import {stand,stride} from './human.js?v=dhaka-15';
-import {furniture} from './furnish.js?v=dhaka-15';
-import {Batches} from './batch.js?v=dhaka-15';
-import {makeRoom} from './interiors.js?v=dhaka-15';
-import {Village} from './village.js?v=dhaka-15';
-import {VEHICLES,PAINTS} from './rules.js?v=dhaka-15';
-import {box,bake,railTrain,airliner,launchModel,zooAnimal,porterModel,personModel,cowModel,vehicleModel} from './models.js?v=dhaka-15';
-import {carObstacle} from './physics.js?v=dhaka-15';
+import {zoneAt} from './districts.js?v=dhaka-16';
+import {WORLD_MIN,WORLD_MAX,CITY_SPAN,GRID_SIZE,GAPS,districtType,seededRandom,midOf} from './city-layout.js?v=dhaka-16';
+import {BANK,RIVER,WEST,AIR,RUNWAY,TAXI,BEACH,SHORE,SEA,PIER,JETTIES,ROOM,OUTROADS,TERRAIN,LAND,groundHeight,planeAt} from './outlands.js?v=dhaka-16';
+import {railAt,gateClosed,gateArms,crossingNear,RAIL_X} from './railway.js?v=dhaka-16';
+import {painted,watery} from './surface.js?v=dhaka-16';
+import {makeBlock} from './city-world.js?v=dhaka-16';
+import {launchAt} from './rides.js?v=dhaka-16';
+import {stand,stride} from './human.js?v=dhaka-16';
+import {furniture} from './furnish.js?v=dhaka-16';
+import {Batches} from './batch.js?v=dhaka-16';
+import {makeRoom} from './interiors.js?v=dhaka-16';
+import {Village} from './village.js?v=dhaka-16';
+import {VEHICLES,PAINTS} from './rules.js?v=dhaka-16';
+import {box,bake,railTrain,airliner,launchModel,zooAnimal,porterModel,personModel,cowModel,vehicleModel} from './models.js?v=dhaka-16';
+import {carObstacle} from './physics.js?v=dhaka-16';
 const cube=new THREE.BoxGeometry(1,1,1),drum=new THREE.CylinderGeometry(1,1,1,10),leaf=new THREE.IcosahedronGeometry(1,1),plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9}),pose=new THREE.Object3D(),tint=new Map(),paint=c=>{if(!tint.has(c))tint.set(c,new THREE.Color(c));return tint.get(c);};
 pose.rotation.order='YXZ';
 function still(group,geometry,items,material=plain,shadow=true){if(!items.length)return null;const m=new THREE.InstancedMesh(geometry,material,items.length);items.forEach((p,n)=>{pose.position.set(p.x,p.y,p.z);pose.rotation.set(p.rx||0,p.ry||0,p.rz||0);pose.scale.set(p.w,p.h,p.d);pose.updateMatrix();m.setMatrixAt(n,pose.matrix);m.setColorAt(n,paint(p.c));});m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;group.add(m);return m;}

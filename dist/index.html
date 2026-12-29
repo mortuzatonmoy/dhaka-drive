@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#142b2e"><meta name="description" content="ঢাকার খোলা শহরে 3D অভিযান: যেকোনো গাড়ি চালাও, মিশন করো, পুলিশ এড়াও, বৃষ্টিভেজা রাতের রাস্তায় ঘোরো।">
-  <title>ঢাকা ড্রাইভ — গলির গল্প</title><link rel="stylesheet" href="./style.css?v=dhaka-15">
+  <title>ঢাকা ড্রাইভ — গলির গল্প</title><link rel="stylesheet" href="./style.css?v=dhaka-16">
 </head>
 <body>
   <main id="game" aria-label="ঢাকা ড্রাইভ 3D গেম">
@@ -18,7 +18,7 @@
       <div class="journey-title"><span id="mission-title">খোলা শহর</span> <b id="mission-time"></b></div>
       <p id="objective"></p><p class="meta"><span id="clock"></span><span id="progress">০ / ৫</span></p>
     </section>
-    <div id="cross" class="cross hidden" aria-hidden="true"></div>
+    <div id="cross" class="cross hidden" aria-hidden="true"></div><div id="ammo" class="ammo hidden" aria-hidden="true"></div>
     <div id="race" class="race hidden" aria-label="রেসে তোমার অবস্থান"></div><div id="countdown" class="countdown" aria-live="assertive"></div>
     <div id="combo" class="combo hidden"><span id="combo-label"></span><b id="combo-value"></b></div>
     <div id="fps" class="fps" aria-hidden="true"></div>
@@ -41,10 +41,10 @@
       <div class="bigmap-zoom"><button id="bigmap-in" type="button" aria-label="কাছে আনো">+</button><button id="bigmap-out" type="button" aria-label="দূরে নাও">−</button><button id="bigmap-me" type="button" aria-label="আমি কোথায়">◎</button></div>
       <div class="bigmap-bar"><button id="bigmap-clear" type="button" class="secondary hidden">পথ মোছো</button><button id="bigmap-close" type="button" class="primary">খেলায় ফেরো</button></div></div>
     <div class="overlay hidden" id="down-screen" role="alert"><section class="down-card"><h2 id="down-title"></h2><p id="down-text"></p></section></div>
-    <div class="overlay hidden" id="pause-screen"><section class="pause-card"><h2>খেলা থেমে আছে</h2><button id="resume" class="primary">আবার চালাও</button><div class="toggles"><button id="sound-toggle" class="secondary" aria-pressed="true">শব্দ চালু</button><button id="dialogue-toggle" class="secondary" aria-pressed="true">কথা চালু</button></div><div class="toggles"><button id="photo-open" class="secondary">ছবি তোলো</button><button id="settings-open" class="secondary">সেটিংস</button></div><div class="toggles touch-row"><button id="camera-touch" class="secondary">ক্যামেরা বদলাও</button><button id="reset-touch" class="secondary">রাস্তায় ফেরাও</button></div><p class="keys">মাউস নাড়াও: চারদিকে দেখো · Esc মাউস ছাড়া · E ওঠা-নামা · Shift নাইট্রো / দৌড় · Space ব্রেক / ড্রিফট / লাফ · H হর্ন · X ঘুসি / অস্ত্র (পরপর চাপলে কম্বো) · Z লাথি · B বা ডান মাউস চেপে ঠেকাও · ঠেকিয়ে X ধাক্কা · 1–5 হাতিয়ার · P ফোন · V যেকোনো গাড়ি · T জোর করে নাও · O ছবি · Q শব্দ · C ক্যামেরা · M বড় ম্যাপ · R রাস্তায় ফেরাও</p><button id="restart" class="secondary danger">সব মুছে নতুন খেলা</button></section></div>
+    <div class="overlay hidden" id="pause-screen"><section class="pause-card"><h2>খেলা থেমে আছে</h2><button id="resume" class="primary">আবার চালাও</button><div class="toggles"><button id="sound-toggle" class="secondary" aria-pressed="true">শব্দ চালু</button><button id="dialogue-toggle" class="secondary" aria-pressed="true">কথা চালু</button></div><div class="toggles"><button id="photo-open" class="secondary">ছবি তোলো</button><button id="settings-open" class="secondary">সেটিংস</button></div><div class="toggles touch-row"><button id="camera-touch" class="secondary">ক্যামেরা বদলাও</button><button id="reset-touch" class="secondary">রাস্তায় ফেরাও</button></div><p class="keys">মাউস নাড়াও: চারদিকে দেখো · Esc মাউস ছাড়া · E ওঠা-নামা · Shift নাইট্রো / দৌড় · Space ব্রেক / ড্রিফট / লাফ · H হর্ন · X ঘুসি / অস্ত্র (পরপর চাপলে কম্বো) · Z লাথি · B বা ডান মাউস চেপে ঠেকাও, হাতে বন্দুক থাকলে নিশানা · ঠেকিয়ে X ধাক্কা · 1–7 হাতিয়ার · P ফোন · V যেকোনো গাড়ি · T জোর করে নাও · O ছবি · Q শব্দ · C ক্যামেরা · M বড় ম্যাপ · R রাস্তায় ফেরাও</p><button id="restart" class="secondary danger">সব মুছে নতুন খেলা</button></section></div>
     <div id="photo-flash" aria-hidden="true"></div>
     <div id="photo-bar" class="photo-bar hidden"><p>টেনে ঘোরাও · স্ক্রল বা দুই আঙুলে জুম<span> · WASD সরাও · Q / E নিচে-ওপরে</span></p><div><button id="photo-shot" type="button" class="primary">ছবি তোলো</button><button id="photo-close" type="button" class="secondary">ফিরে যাও</button></div></div>
     <div id="error" class="error hidden" role="alert"></div>
   </main>
-  <script type="module" src="./game.js?v=dhaka-15"></script>
+  <script type="module" src="./game.js?v=dhaka-16"></script>
 </body></html>

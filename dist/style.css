@@ -127,3 +127,6 @@ body.photo #game>*:not(#world):not(.photo-bar):not(#photo-flash):not(#toast):not
 .brawl-touch{display:none}
 @media(pointer:coarse),(max-width:760px){.walking.fighting .brawl-touch{display:block;position:absolute;z-index:3;width:54px;height:54px;padding:0;border-radius:50%;border:1px solid #ffd9a6;background:#8a3b2ee0;font-size:12px;touch-action:none;user-select:none;-webkit-user-select:none}#kick{right:14px;bottom:168px}#guard{right:78px;bottom:168px}.brawl-touch.active{background:#f2c16f;color:#16353e}}
 @media(max-height:550px){#kick{right:14px;bottom:166px}#guard{right:78px;bottom:166px}}
+
+.ammo{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);z-index:2;padding:2px 10px;border-radius:10px;background:#10282f9c;color:#ffe9b8;font-size:12px;pointer-events:none;white-space:nowrap}.ammo.hidden{display:none}
+body.aiming:not(.touch) .interaction{opacity:0;pointer-events:none}.interaction{transition:opacity .15s}

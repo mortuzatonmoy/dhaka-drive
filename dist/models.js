@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {personModel,SKINS} from './human.js?v=dhaka-15';
-import {PAINT,gloss,assemble} from './shapes.js?v=dhaka-15';
-import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-15';
+import {personModel,SKINS} from './human.js?v=dhaka-16';
+import {PAINT,gloss,assemble} from './shapes.js?v=dhaka-16';
+import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-16';
 export {carModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,legunaModel,ambulanceModel,busModel,policeModel};
 export {personModel};
 const materials=new Map(),cube=new THREE.BoxGeometry(1,1,1),headGeometry=new THREE.SphereGeometry(.16,8,6);
@@ -66,7 +66,7 @@ export function crowModel(){
 export function jhalmuriModel(){
  const g=new THREE.Group(),stand=new THREE.Group();g.add(stand);for(const s of [-1,1]){strut(stand,[s*.3,.05,.62],[-s*.3,.85,.4],.025,'#a67c46');strut(stand,[s*.3,.05,.4],[-s*.3,.85,.62],.025,'#a67c46');}box(stand,.86,.1,.6,0,.9,.5,'#c0392f');box(stand,.78,.12,.52,0,.97,.5,'#f0dba6');
  for(const [x,z,c]of [[-.28,.38,'#d5432f'],[0,.36,'#6d9a3b'],[.28,.38,'#e7a52e'],[.3,.62,'#f3ead0']])cyl(stand,.09,.22,x,1.13,z,c,8);box(stand,.5,.3,.02,-.1,1.22,.8,'#f4e6b8');for(let k=0;k<4;k++)box(stand,.08,.16,.08,-.26+k*.13,1.1,.64,'#ece3c8');bake(stand);
- const man=personModel('#7fa36b',false,{look:2,outfit:'lungi',wrap:'#c9473a'});bake(man.legs[0]);bake(man.legs[1]);bake(man.arms[0]);bake(man.arms[1]);bake(man.body,[...man.legs,...man.arms]);g.add(man.group);return {group:g,arms:man.arms};
+ const man=personModel('#7fa36b',false,{look:2,outfit:'lungi',wrap:'#c9473a'});bake(man.legs[0]);bake(man.legs[1]);bake(man.arms[0]);bake(man.arms[1]);bake(man.body,[...man.legs,...man.arms]);g.add(man.group);return {group:g,arms:man.arms,stand,man};
 }
 // --- Big machines and zoo animals ---
 export function railTrain(){
@@ -134,7 +134,16 @@ export function vanModel(n=0){const g=new THREE.Group();box(g,1.3,.1,2,0,.78,-.6
  const rider=personModel('#d9d2ba',true,{look:2,outfit:'lungi',wrap:'#c9473a'});rider.group.position.set(0,.38,.62);g.add(rider.group);if(n%2)for(let k=0;k<6;k++)box(g,1.2-(k>>1)*.22,.34,.9,0,1+(k>>1)*.32,-1.1+(k%2)*.95,k%2?'#d8b45c':'#cfa84e');else for(const [x,z,c]of [[-.5,-.2,'#c0597d'],[.5,-.9,'#5d8e9b'],[-.5,-1.2,'#d0be81']]){const p=personModel(c,true);p.group.position.set(x,.05,z);p.group.rotation.y=x<0?-Math.PI/2:Math.PI/2;p.group.scale.setScalar(.92);g.add(p.group);}return {group:g,wheels,rider};}
 export function tractorModel(c='#c9402f'){const g=new THREE.Group();box(g,.85,.7,1.7,0,1.05,.9,c);box(g,.7,.4,.08,0,1.05,1.78,'#23292c');box(g,1.1,.35,1.1,0,.85,-.35,c);box(g,.5,.1,.5,0,1.2,-.4,'#23292c');cyl(g,.06,.9,.28,1.8,1.1,'#23292c');for(const s of [-1,1])box(g,.34,.1,1.1,s*.78,1.5,-.55,c);const wheels=[tyre(g,-.8,.72,-.55,.7),tyre(g,.8,.72,-.55,.7),tyre(g,-.55,.4,1.45,.38),tyre(g,.55,.4,1.45,.38)];box(g,1.9,.7,2.6,0,1.1,-3.1,'#3f7a4f');box(g,1.7,.5,2.4,0,1.6,-3.1,'#d8b45c');box(g,.1,.1,1.2,0,.7,-1.5,'#23292c');wheels.push(tyre(g,-1.05,.45,-3.2,.44),tyre(g,1.05,.45,-3.2,.44));const rider=personModel('#e6e0cc',true,{look:0,outfit:'lungi',wrap:'#c9473a'});rider.group.position.set(0,.5,-.4);g.add(rider.group);return {group:g,wheels,rider};}
 /** What the player holds. The hand is at the origin, the arm hangs down. */
-export function weaponModel(id){const g=new THREE.Group();if(id==='stick')box(g,.06,.06,1.15,0,0,.45,'#a67c46');else if(id==='hockey'){box(g,.06,.06,1.05,0,0,.42,'#d9b26a');box(g,.07,.24,.1,0,.09,.95,'#d6432f');}else if(id==='sling'){box(g,.05,.05,.24,0,0,.1,'#8a5a36');for(const s of [-1,1]){const p=box(g,.04,.04,.18,s*.06,0,.28,'#8a5a36');p.rotation.y=s*.5;}box(g,.22,.02,.02,0,0,.36,'#1f2426');}else if(id==='pistol'){box(g,.07,.1,.2,0,0,.02,'#2b2f33');box(g,.06,.22,.09,0,-.0,.1,'#3a4043');box(g,.055,.08,.34,0,.09,.18,'#23292c');}bake(g);return g;}
+export function weaponModel(id){const g=new THREE.Group();if(id==='stick')box(g,.06,.06,1.15,0,0,.45,'#a67c46');else if(id==='hockey'){box(g,.06,.06,1.05,0,0,.42,'#d9b26a');box(g,.07,.24,.1,0,.09,.95,'#d6432f');}else if(id==='sling'){box(g,.05,.05,.24,0,0,.1,'#8a5a36');for(const s of [-1,1]){const p=box(g,.04,.04,.18,s*.06,0,.28,'#8a5a36');p.rotation.y=s*.5;}box(g,.22,.02,.02,0,0,.36,'#1f2426');}else if(id==='pistol'){
+ // The barrel runs along +z above the hand; +y is up when the arm is held out.
+ const steel='#30353a',black='#1b1e21';box(g,.034,.05,.25,0,.062,.12,steel);box(g,.028,.026,.22,0,.026,.11,black);box(g,.03,.125,.052,0,-.035,.012,black).rotation.x=.24;box(g,.012,.006,.075,0,-.012,.085,black);box(g,.012,.036,.006,0,.004,.12,black);box(g,.008,.014,.012,0,.094,.235,black);box(g,.02,.012,.012,0,.093,.005,black);box(g,.016,.018,.006,0,.062,.247,'#050607');
+}else if(id==='shotgun'){
+ const wood='#7a4a2a',steel='#2a2e32';box(g,.044,.066,.24,0,.035,.05,steel);cyl(g,.0155,.62,0,.056,.46,steel,9).rotation.x=Math.PI/2;cyl(g,.014,.5,0,.022,.4,'#1d2023',8).rotation.x=Math.PI/2;box(g,.056,.05,.17,0,.02,.36,wood);for(let k=0;k<5;k++)box(g,.058,.052,.008,0,.02,.3+k*.03,'#5e3519');box(g,.036,.07,.13,0,-.005,-.12,wood).rotation.x=.3;box(g,.042,.115,.2,0,-.045,-.26,wood).rotation.x=.12;box(g,.044,.125,.02,0,-.058,-.365,'#1a1c1e');box(g,.012,.04,.006,0,-.02,.03,steel);box(g,.012,.006,.08,0,-.038,-.005,steel);box(g,.008,.012,.01,0,.078,.75,'#c9a24a');
+}else if(id==='rifle'){
+ const steel='#282c2f',wood='#6e4527';box(g,.044,.075,.3,0,.035,.06,steel);cyl(g,.012,.42,0,.05,.5,steel,8).rotation.x=Math.PI/2;cyl(g,.011,.22,0,.078,.36,steel,7).rotation.x=Math.PI/2;box(g,.05,.05,.2,0,.032,.31,wood);for(const [y,z,a]of [[-.05,.13,.12],[-.12,.15,.32],[-.18,.185,.55]])box(g,.03,.085,.062,0,y,z,'#1c1f22').rotation.x=-a;box(g,.03,.1,.045,0,-.045,-.03,'#241d18').rotation.x=.3;box(g,.036,.085,.24,0,-.005,-.21,wood).rotation.x=.1;box(g,.04,.12,.02,0,-.018,-.335,'#1a1c1e');box(g,.01,.05,.012,0,.085,.66,steel);box(g,.018,.02,.03,0,.085,.13,steel);
+}bake(g);return g;}
+/** A folded bundle of notes with its band, for picking up. */
+export function cashModel(){const g=new THREE.Group();for(let k=0;k<4;k++){const n=box(g,.3,.014,.14,(k%2?.05:-.03),.012+k*.015,(k-1.5)*.03,k%2?'#7fa67c':'#9ab88a');n.rotation.y=(k-1.5)*.32;}box(g,.05,.066,.15,0,.035,0,'#e8ddb8').rotation.y=.1;bake(g);return g;}
 const painted=gloss(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.65}));
 /** Merge a model's still parts into one mesh, so a detailed car costs one draw call. */
 export function bake(root,keep=[]){

@@ -1,8 +1,8 @@
 // Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
-import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-15';
-import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-15';
-import {readWeapons} from './weapons.js?v=dhaka-15';
-import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-15';
+import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-16';
+import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-16';
+import {readWeapons,GIVEN} from './weapons.js?v=dhaka-16';
+import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-16';
 
 export const VEHICLES={
  gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:.8,price:18000,color:'#f36b35',sound:'sport',radio:true},
@@ -28,7 +28,7 @@ export const money=n=>'৳'+bn(Math.round(n).toLocaleString('en-IN'));
 // --- Wanted level -------------------------------------------------------------
 /** One slip is forgiven: it takes a second offence soon after to bring the police. */
 export const STAR_HEAT=[40,85,145,220,300];
-export const CRIMES={bump:3,person:22,bike:12,steal:9,stealPolice:50,punch:6,police:24,gun:16};
+export const CRIMES={bump:3,person:22,bike:12,steal:9,stealPolice:50,punch:6,police:24,gun:14,kill:34,killPolice:70};
 export class Wanted{
  constructor(){this.heat=0;this.hidden=0;}
  get stars(){let n=0;while(n<5&&this.heat>=STAR_HEAT[n])n++;return n;}
@@ -78,7 +78,7 @@ export function floodAt(x,z){const ix=roadIndex(x),j=blockIndex(z),cz=midOf(j);r
 
 // --- Save data ----------------------------------------------------------------
 export const SAVE_KEY='dhaka-drive-save-v1';
-export const newSave=()=>({money:1000,health:100,story:0,jobs:0,clock:480,visited:[],owned:[{kind:'gt',color:VEHICLES.gt.color,hp:100}],active:0,sound:true,speech:true,station:0,found:[],daily:null,records:newRecords(),settings:newSettings(),weapons:['fist'],weapon:'fist'});
+export const newSave=()=>({money:1000,health:100,story:0,jobs:0,clock:480,visited:[],owned:[{kind:'gt',color:VEHICLES.gt.color,hp:100}],active:0,sound:true,speech:true,station:0,found:[],daily:null,records:newRecords(),settings:newSettings(),weapons:[...GIVEN],weapon:'fist'});
 export function readSave(text){
  const base=newSave();let raw;try{raw=JSON.parse(text);}catch{return base;}
  if(!raw||typeof raw!=='object')return base;

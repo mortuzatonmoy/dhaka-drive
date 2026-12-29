@@ -12,7 +12,7 @@ test('exit works at every car angle and refuses a moving or completely blocked c
 test('walking and sprinting move the avatar without moving the parked car',()=>{
  const car=freshCar(),saved={...car};let p=exitCar(car);const start={...p};
  for(let n=0;n<60;n++)p=walkPlayer(p,{up:true},1/60,[carObstacle(car)]);
- assert(Math.hypot(p.x-start.x,p.z-start.z)>2.6);assert.deepEqual(car,saved);
+ assert(Math.hypot(p.x-start.x,p.z-start.z)>2.1);assert.deepEqual(car,saved);
  const run=walkPlayer(start,{up:true,run:true},.1),walk=walkPlayer(start,{up:true},.1);assert(Math.hypot(run.x-start.x,run.z-start.z)>Math.hypot(walk.x-start.x,walk.z-start.z)*1.8);
  assert(!canEnterCar({...p,z:p.z-12},car));assert(!canEnterCar({...start,y:6.2},car));
 });

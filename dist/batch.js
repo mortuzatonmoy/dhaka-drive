@@ -1,8 +1,8 @@
 // Draws many people and vehicles in a few calls: every shape they share becomes one batch, and only those in view are sent.
 import * as THREE from './vendor/three.module.js';
-import {gloss,pane} from './shapes.js?v=dhaka-15';
-import {wearing} from './human.js?v=dhaka-15';
-import {FarField} from './low.js?v=dhaka-15';
+import {gloss,pane} from './shapes.js?v=dhaka-16';
+import {wearing} from './human.js?v=dhaka-16';
+import {FarField} from './low.js?v=dhaka-16';
 const cloth=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.82,vertexColors:true}),plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.88}),lacquer=gloss(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.62,vertexColors:true})),glass=gloss(pane.clone(),'glass');
 const dress=m=>m.material.map?m.material:m.material.transparent?glass:m.geometry.attributes.gloss?lacquer:m.geometry.attributes.color?cloth:plain;
 /** Is something at p worth drawing? eye is {x,z,yaw}: near things always are (they cast shadows), far ones only in front. */
@@ -17,6 +17,7 @@ else if(feat<2.5){float low=step(transformed.y,.0885);transformed.y-=low*iFace.y
 else{float inner=1.-clamp(abs(transformed.x)/.052,0.,1.);transformed.y+=iFace.z<0.?iFace.z*(.022*inner-.004):iFace.z*.003;}}`);};faces.customProgramCacheKey=()=>'faces';
 /** What a face shows now, from the state of its owner. out: [blink, mouth, mood]. */
 export function faceOf(a,time,out=[0,0,0]){
+ if(a.dead){out[0]=1;out[1]=.25;out[2]=-.2;return out;}
  const seed=(a.phase0??=Math.random()*20),t=time+seed,c=a.chat,b=(t%(2.6+seed*.17))/.16;out[0]=b<1?Math.sin(b*Math.PI):0;const talking=c&&time<(c.speak||0)||a.speaking>time||a.gossip,cross=a.fight||a.brawl||c?.angry>time||a.gawk?.angry,scared=a.flee>time||a.flee?.until>time||a.crash||a.reel;
  out[1]=scared?.85:talking?Math.max(0,Math.sin(t*13)*.55+Math.sin(t*7.3)*.45):cross?.18:0;out[2]=cross?-1:scared?-.45:c?.wave>time||c?.happy?1:talking?.35:.12+.3*Math.sin(seed*3);return out;
 }

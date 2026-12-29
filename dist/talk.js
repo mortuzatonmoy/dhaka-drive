@@ -1,5 +1,5 @@
 // Talking to people. Everyone has a temper and a mood; what you say moves the mood, and the mood decides what they do next. Pure rules.
-import {bn} from './city-layout.js?v=dhaka-15';
+import {bn} from './city-layout.js?v=dhaka-16';
 const cash=n=>'৳'+bn(Math.round(n));
 /** Temper: 0 friendly, 1 in a hurry, 2 short-fused, 3 a joker, 4 shy. */
 export const TEMPERS=['মিশুক','ব্যস্ত','রাগী','রসিক','লাজুক'];

@@ -1,29 +1,29 @@
 import * as THREE from './vendor/three.module.js';
-import {MASS,TIP,BRAKES,PICKUP,stopping,spinFrom,friction,thrown,touching,exchange} from './crash.js?v=dhaka-15';
-import {stride,stand,halt,cloak,sprawl,pace} from './human.js?v=dhaka-15';
-import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-15';
-import {dressStreet,waterBox} from './streetscape.js?v=dhaka-15';
-import {watery,contact} from './surface.js?v=dhaka-15';
-import {plant} from './trees.js?v=dhaka-15';
-import {balconies,washing} from './facade.js?v=dhaka-15';
-import {treeBanks,pieceBanks,BlockBank,inFront,moved} from './blocks.js?v=dhaka-15';
-import {Batches,inView,isFar} from './batch.js?v=dhaka-15';
-import {ROAD_CENTERS,GAPS,HOUSES,roadAhead,isCircle,roadworkAt,specialAt,LOT,midOf,roadIndex,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=dhaka-15';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-15';
-import {painted,weather} from './surface.js?v=dhaka-15';
-import {dressBlock,BLADES} from './details.js?v=dhaka-15';
-import {isShut} from './shutters.js?v=dhaka-15';
-import {gesture} from './gesture.js?v=dhaka-15';
-import {thingsAt} from './breakables.js?v=dhaka-15';
-import {drawSite,alleyOf,ALLEY_HALF} from './landmarks.js?v=dhaka-15';
-import {houseRoom} from './interiors.js?v=dhaka-15';
-import {RAIL_BLOCK,RAIL_X,mustWait} from './railway.js?v=dhaka-15';
-import {JETTIES} from './outlands.js?v=dhaka-15';
-import {sellerAt,sellerObstacle} from './streetlife.js?v=dhaka-15';
-import {zoneAt,BUILD} from './districts.js?v=dhaka-15';
-import {metroParts} from './metro.js?v=dhaka-15';
-import {signalState,mustStop,lowStreet} from './rules.js?v=dhaka-15';
-import {personModel,supercarModel,bicycleModel,rickshawModel,cngModel,carModel,busModel,motoModel,legunaModel,ambulanceModel} from './models.js?v=dhaka-15';
+import {MASS,TIP,BRAKES,PICKUP,stopping,spinFrom,friction,thrown,touching,exchange} from './crash.js?v=dhaka-16';
+import {stride,stand,halt,cloak,sprawl,pace} from './human.js?v=dhaka-16';
+import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-16';
+import {dressStreet,waterBox} from './streetscape.js?v=dhaka-16';
+import {watery,contact} from './surface.js?v=dhaka-16';
+import {plant} from './trees.js?v=dhaka-16';
+import {balconies,washing} from './facade.js?v=dhaka-16';
+import {treeBanks,pieceBanks,BlockBank,inFront,moved} from './blocks.js?v=dhaka-16';
+import {Batches,inView,isFar} from './batch.js?v=dhaka-16';
+import {ROAD_CENTERS,GAPS,HOUSES,roadAhead,isCircle,roadworkAt,specialAt,LOT,midOf,roadIndex,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=dhaka-16';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-16';
+import {painted,weather} from './surface.js?v=dhaka-16';
+import {dressBlock,BLADES} from './details.js?v=dhaka-16';
+import {isShut} from './shutters.js?v=dhaka-16';
+import {gesture} from './gesture.js?v=dhaka-16';
+import {thingsAt} from './breakables.js?v=dhaka-16';
+import {drawSite,alleyOf,ALLEY_HALF} from './landmarks.js?v=dhaka-16';
+import {houseRoom} from './interiors.js?v=dhaka-16';
+import {RAIL_BLOCK,RAIL_X,mustWait} from './railway.js?v=dhaka-16';
+import {JETTIES} from './outlands.js?v=dhaka-16';
+import {sellerAt,sellerObstacle} from './streetlife.js?v=dhaka-16';
+import {zoneAt,BUILD} from './districts.js?v=dhaka-16';
+import {metroParts} from './metro.js?v=dhaka-16';
+import {signalState,mustStop,lowStreet} from './rules.js?v=dhaka-16';
+import {personModel,supercarModel,bicycleModel,rickshawModel,cngModel,carModel,busModel,motoModel,legunaModel,ambulanceModel} from './models.js?v=dhaka-16';
 const cube=new THREE.BoxGeometry(1,1,1),cylinder=new THREE.CylinderGeometry(1,1,1,8),leaf=new THREE.IcosahedronGeometry(1,1),plane=new THREE.PlaneGeometry(1,1);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const colored=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9}),built=painted(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.92}));
@@ -237,7 +237,7 @@ export class CityWorld{
   if(a.carry==='head'){a.arms[0].rotation.x=-2.75;a.elbows[0].rotation.x=-.45;}else if(a.carry==='bag'){a.arms[1].rotation.x*=.25;a.elbows[1].rotation.x=-.05;}
   if(a.umbrella){const up=this.umbrellas;for(const u of a.umbrella){up?u.scale.copy(u.userData.size):u.scale.setScalar(.0001);}if(up){a.arms[0].rotation.x=-.75;a.elbows[0].rotation.x=-1.5;}}
  }
- restore(actor){actor.crash=actor.reel=actor.peace=null;for(const state of actor.rest||[]){state.o.position.copy(state.p);state.o.quaternion.copy(state.q);state.o.scale.copy(state.s);}}
+ restore(actor){actor.crash=actor.reel=actor.peace=null;actor.dead=0;for(const state of actor.rest||[]){state.o.position.copy(state.p);state.o.quaternion.copy(state.q);state.o.scale.copy(state.s);}}
  spawn(actor,car,far){this.restore(actor);actor.chat=null;actor.asleep=false;actor.errand=null;actor.inside=false;actor.hold=0;actor.dwell=0;actor.served=null;actor.flee=null;actor.fight=null;actor.reel=null;actor.peace=null;actor.offset=null;actor.hp=3;actor.wait=0;actor.pass=0;actor.turn=null;actor.stuck=0;actor.yield=0;actor.shift=0;actor.goal=undefined;actor.v=undefined;actor.swing=0;actor.gawk=null;actor.idle=null;for(let n=0;n<30;n++){const plan=this.manner(makeActorPlan(actor.kind,car,this.rng,far)),stop=far&&n<8&&STOPPERS.has(actor.kind)&&this.stops.length&&this.rng()<.5&&this.stops[Math.floor(this.rng()*this.stops.length)];if(stop&&stop.kinds.includes(actor.kind))Object.assign(plan,{axis:'z',sign:1,road:stop.road,along:Math.max(WORLD_MIN+6,stop.along-70-this.rng()*50)});const pose=actorPose(plan);if(Math.hypot(pose.x-car.x,pose.z-car.z)<9)continue;const e=this.eye;if(far&&e&&n<22){const dx=pose.x-e.x,dz=pose.z-e.z,d=Math.hypot(dx,dz);if(d<150&&(dx*Math.sin(e.yaw)+dz*Math.cos(e.yaw))>d*.55)continue;}if(this.actors.some(a=>a!==actor&&a.pose&&Math.hypot(a.pose.x-pose.x,a.pose.z-pose.z)<(actor.kind==='person'?3:HALF[a.kind]+HALF[actor.kind]+2)))continue;actor.plan=plan;actor.pose=pose;return;}actor.plan=makeActorPlan(actor.kind,car,this.rng,true);actor.pose=actorPose(actor.plan);}
  updateDistrict(x,z){const key=blockIndex(x)+':'+blockIndex(z);if(key===this.key)return false;this.key=key;const visible=visibleBlocks(x,z),keep=new Set(visible.map(b=>b.key));for(const k of this.chunks.keys())if(!keep.has(k))this.chunks.delete(k);for(const b of visible)if(!this.chunks.has(b.key))this.chunks.set(b.key,makeBlock(b.i,b.j));const pools=[],floods=[],neons=[],blades=BLADES.map(()=>[]),signs=shopNames.map(()=>[]);this.obstacles.length=0;this.surfaces.length=0;this.doors.length=0;this.slots.length=0;this.alleys.length=0;this.stats.parks=0;this.stats.ponds=0;this.stats.fields=0;this.stats.bridges=0;for(const b of this.chunks.values()){pools.push(...b.pools);if(b.neons){neons.push(...b.neons);for(const q of b.blades)blades[q.type].push(q);}if(lowStreet(b.i,b.j))floods.push({w:ROAD_WIDTH,h:24,d:1,rx:-Math.PI/2,x:ROAD_CENTERS[b.i],y:.17,z:midOf(b.j)});for(const s of b.signs)signs[s.type].push(s);this.obstacles.push(...b.obstacles);this.surfaces.push(...b.surfaces);this.doors.push(...b.doors);this.slots.push(...b.slots);if(b.alley)this.alleys.push(b.alley);if(b.type==='park')this.stats.parks++;if(b.type==='pond')this.stats.ponds++;if(b.type==='field')this.stats.fields++;this.stats.bridges+=b.bridges;}this.look(true);this.signBanks.forEach((m,i)=>fill(m,signs[i]));fill(this.neons,neons.slice(0,3000));this.bladeBanks.forEach((m,i)=>fill(m,blades[i].slice(0,90)));this.poolList=pools;this.bladeList=blades.flat();this.relight();fill(this.floods,floods);this.placeSignals();this.stats.blocks=visible.length;return true;}
 
@@ -379,6 +379,8 @@ export class CityWorld{
   else target.flee={until:this.time+8,x,z};
   this.panic(x,z,14,5);return {actor:target,down:target.hp<=0};
  }
+ /** A bullet: they fall and stay down until the player has moved on. */
+ kill(a,yaw,power=3){if(a.kind!=='person'||a.dead)return null;a.offset=a.peace=a.chat=a.errand=a.gawk=a.idle=a.fight=a.flee=a.reel=null;if(a.crash)a.crash.age=1;a.hp=0;const c=a.crash;this.impact({obstacle:{actor:a},normal:{x:-Math.sin(yaw),z:-Math.cos(yaw)},speed:2.6,impulse:75*(1.1+power*.55),mass:75,fallen:true});a.dead=this.time||.01;return {actor:a,down:true,again:Boolean(c)};}
  /** Someone nearby comes over to part two people who are fighting. Returns who, or null. */
  mediate(p,foe){
   if(this.actors.filter(a=>a.peace).length>1)return null;let best=null,near=26;for(const a of this.actors){if(a.kind!=='person'||a.crash||a.fight||a.reel||a.inside||a.asleep||a.peace||a===foe||a.gawk?.angry)continue;const d=Math.hypot(a.pose.x-p.x,a.pose.z-p.z);if(d>2.5&&d<near){near=d;best=a;}}
@@ -471,6 +473,7 @@ export class CityWorld{
   for(const actor of this.actors){
    const share=actor.kind==='person'?people:wheels;if(actor.asleep){if(actor.tier<share-.02)this.spawn(actor,focus,true);else continue;}
    const range=Math.hypot(actor.pose.x-focus.x,actor.pose.z-focus.z),c=actor.crash;if(actor.tier>=share&&range>95&&!(actor.gawk&&actor.gawk.angry)){this.sleep(actor);continue;}
+   if(actor.dead&&range<155&&this.time-actor.dead<(range>45?25:70)){this.updateCrash(actor,dt);actor.group.updateMatrixWorld(true);continue;}if(actor.dead)this.spawn(actor,focus,true);
    if(actor.friend&&(range>155||c&&c.age>14&&range>65)){this.restore(actor);actor.flee=actor.fight=actor.gawk=null;actor.hp=3;if(!calm(actor.friend))this.spawn(actor,focus,true);else this.beside(actor,dt);}
    else if(range>155||(c&&c.age>14&&range>65))this.spawn(actor,focus,true);
    else if(c&&actor.kind==='person'&&c.age>8){const p={...actor.pose};this.restore(actor);actor.hp=3;actor.flee={until:this.time+6,x:focus.x,z:focus.z};p.yaw=0;actor.pose=p;}

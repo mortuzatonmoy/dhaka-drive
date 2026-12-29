@@ -21,6 +21,10 @@ export class Effects{
  burst(type,f,q,duration,volume,delay=0){const at=this.ctx.currentTime+delay,s=this.ctx.createBufferSource(),x=this.filter(type,f,q),g=this.envelope(volume,duration,at);s.buffer=this.noise;s.loop=true;s.connect(x);x.connect(g);s.start(at,Math.random());s.stop(at+duration+.02);s.onended=()=>g.disconnect();}
  crash(force){const v=Math.min(1,.25+force/18);this.tone(120,.28,.55*v,'sine',0,42);this.burst('lowpass',900+force*70,.6,.3+v*.25,.6*v);this.burst('bandpass',2600,1.4,.2,.28*v,.02);if(force>9)for(let k=0;k<4;k++)this.tone(2100+Math.random()*2600,.12,.05,'triangle',.05+k*.05);}
  punch(hit){this.burst('bandpass',hit?420:1100,.9,hit?.13:.1,hit?.6:.16);if(hit)this.tone(150,.12,.5,'sine',0,60);}
+ /** A shot: the crack, the thump behind it, and its echo off the houses. */
+ gun(kind,v=1){const big=kind==='shotgun',quick=kind==='rifle';this.burst('highpass',big?1400:2200,.5,.05,.75*v);this.burst('lowpass',big?900:quick?1500:1900,.7,big?.34:.16,.95*v);this.tone(big?95:150,big?.3:.14,.8*v,'sine',0,big?34:52);if(!quick){this.burst('bandpass',620,.6,big?.9:.55,.13*v,.07);this.burst('lowpass',380,.6,1.1,.09*v,.2);}else this.burst('bandpass',700,.7,.3,.08*v,.05);if(big){this.burst('bandpass',1700,3,.05,.2*v,.38);this.burst('bandpass',1200,3,.06,.22*v,.52);}}
+ /** Magazine out, magazine in, slide home. */
+ reload(time=1.2){for(const [at,f,v]of [[.12,1500,.16],[time*.55,1100,.2],[time*.86,2100,.24]]){this.burst('bandpass',f,3.5,.05,v,at);this.tone(f*.4,.04,v*.25,'square',at);}}
  thunder(){this.burst('lowpass',210,.5,2.6,.75,.25);this.burst('lowpass',90,.5,3.6,.8,.5);}
  cash(){this.tone(1320,.09,.12,'square');this.tone(1980,.24,.12,'square',.08);}
  good(){[523,659,784,1047].forEach((f,i)=>this.tone(f,.3,.17,'triangle',i*.1));}
