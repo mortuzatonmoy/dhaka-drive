@@ -81,7 +81,7 @@ export function aimPose(m,kind,{kick=0,pitch=0,load=null,time=0}={}){
 /** Bending down for something on the ground: k runs from 0 to 1. */
 export function stoop(m,k){const s=Math.sin(clamp(k,0,1)*Math.PI);m.chest.rotation.x+=s*.85;m.legs.forEach((l,i)=>{l.rotation.x-=s*(i?.95:.5);m.knees[i].rotation.x+=s*(i?1.35:1.1);if(m.feet)m.feet[i].rotation.x=-l.rotation.x-m.knees[i].rotation.x;});const y=[0,1].map(i=>THIGH*Math.cos(m.legs[i].rotation.x)+(SHIN+SOLE)*Math.cos(m.legs[i].rotation.x+m.knees[i].rotation.x));m.body.position.y=Math.max(...y)-(THIGH+SHIN+SOLE);m.arms[1].rotation.x=-1.15*s;m.elbows[1].rotation.x=-.2;}
 // --- The model ---
-const WAIST=.9,LEATHER='#5a3b2c',JEANS='#33435c',TEE='#e6e2d8',BOOT='#4a3022';
+const WAIST=.9,LEATHER='#6b4632',JEANS='#33435c',TEE='#e6e2d8',BOOT='#4a3022';
 const {loft,egg,shape,skull,brows,lips,crown,nape,sideburns,HAIR,NECK}=kit;
 /** An open skin round the back and sides: rings as for loft, each with the half angle left open in front. */
 function shell(rings,sides=18){const pos=[],col=[],index=[],c=new THREE.Color();for(const [y,rx,rz,gap,z=0,shade='#ffffff']of rings)for(let k=0;k<=sides;k++){const a=gap+(TAU-2*gap)*k/sides;c.set(k===0||k===sides?'#8f8f8f':shade);pos.push(Math.sin(a)*rx,y,z+Math.cos(a)*rz);col.push(c.r,c.g,c.b);}
@@ -91,7 +91,7 @@ function stubble(all){const p=all[1];for(let k=0;k<p.pos.length;k+=3){const y=p.
 const parts={
  jacket:()=>shape('hero-jacket',()=>[shell([[.735,.182,.142,.5,.002,'#9a9a9a'],[.775,.186,.146,.48,.002,'#9a9a9a'],[.785,.194,.152,.47,.002],[.88,.178,.137,.44],[1,.184,.139,.4],[1.1,.202,.147,.4,.004],[1.19,.216,.147,.42,.004],[1.25,.222,.138,.46],[1.295,.21,.122,.54],[1.325,.172,.106,.6],[1.348,.132,.094,.64],[1.372,.1,.088,.7]]),
   // Collar turned up, lapels, pocket flaps.
-  shell([[1.352,.122,.104,.78,-.004],[1.4,.104,.096,.86,-.012,'#d8d8d8'],[1.442,.108,.1,.95,-.018,'#c4c4c4']],14),...[-1,1].flatMap(s=>[loft([[1.13,.006,.012,s*.082,.136,'#b8b8b8'],[1.21,.03,.013,s*.088,.13,'#d0d0d0'],[1.29,.04,.014,s*.088,.108,'#d8d8d8'],[1.345,.026,.014,s*.07,.09,'#c8c8c8']],6),loft([[1.135,.034,.007,s*.135,.114,'#a8a8a8'],[1.15,.034,.007,s*.135,.114,'#a8a8a8']],6),loft([[.85,.006,.006,s*.075,.124,'#e0c98a'],[1.1,.006,.006,s*.075,.138,'#e0c98a']],4)])]),
+  shell([[1.352,.122,.104,.78,-.004],[1.39,.106,.097,1.05,-.01,'#d8d8d8'],[1.428,.106,.098,1.6,-.016,'#c4c4c4']],14),...[-1,1].flatMap(s=>[loft([[1.13,.006,.012,s*.082,.136,'#b8b8b8'],[1.21,.03,.013,s*.088,.13,'#d0d0d0'],[1.29,.04,.014,s*.088,.108,'#d8d8d8'],[1.345,.026,.014,s*.07,.09,'#c8c8c8']],6),loft([[1.135,.034,.007,s*.135,.114,'#a8a8a8'],[1.15,.034,.007,s*.135,.114,'#a8a8a8']],6),loft([[.85,.006,.006,s*.075,.124,'#e0c98a'],[1.1,.006,.006,s*.075,.138,'#e0c98a']],4)])]),
  tee:()=>shape('hero-tee',()=>[loft([[.785,.15,.108,0,0,'#cfcfcf'],[.83,.156,.113],[.94,.152,.108],[1.04,.168,.12],[1.13,.186,.134,0,.004],[1.2,.19,.132,0,.004],[1.26,.182,.114],[1.31,.157,.096],[1.345,.115,.08],[1.372,.08,.068]],16),loft([[1.36,.075,.073,0,.002,'#b8b8b8'],[1.382,.068,.067,0,.004,'#b8b8b8']],12)]),
  belt:()=>shape('hero-belt',()=>[loft([[.762,.153,.113,0,0,'#3b2417'],[.803,.159,.117,0,0,'#4a2e1d']],14),loft([[.766,.024,.01,0,.117,'#cfa953'],[.8,.024,.01,0,.119,'#f0d081']],6)]),
  head:()=>shape('head-hero',()=>[...stubble(skull()),...brows(HAIR),...lips('#a9685a'),crown(HAIR,.014,.002),nape(HAIR,1.488,-.002),...sideburns(HAIR,1.5),

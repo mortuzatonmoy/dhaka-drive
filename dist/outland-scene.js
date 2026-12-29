@@ -13,6 +13,9 @@ import {Batches} from './batch.js?v=dhaka-16';
 import {makeRoom} from './interiors.js?v=dhaka-16';
 import {Village} from './village.js?v=dhaka-16';
 import {VEHICLES,PAINTS} from './rules.js?v=dhaka-16';
+import {FLOORS,WALLS,finish,shadedSheet,patch,glowMap,sunMap} from './finish.js?v=dhaka-16';
+import {FOOT,GLOW} from './decor.js?v=dhaka-16';
+import {label} from './shapes.js?v=dhaka-16';
 import {box,bake,railTrain,airliner,launchModel,zooAnimal,porterModel,personModel,cowModel,vehicleModel} from './models.js?v=dhaka-16';
 import {carObstacle} from './physics.js?v=dhaka-16';
 const cube=new THREE.BoxGeometry(1,1,1),drum=new THREE.CylinderGeometry(1,1,1,10),leaf=new THREE.IcosahedronGeometry(1,1),plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9}),pose=new THREE.Object3D(),tint=new Map(),paint=c=>{if(!tint.has(c))tint.set(c,new THREE.Color(c));return tint.get(c);};
@@ -133,22 +136,37 @@ export class ParkedCars{
 /** The one room that is open at the moment, built far away from the city. */
 const DUSKY=new THREE.Color('#1a2740');
 const LAMPS={hospital:'#e8f6ff',office:'#eef6ff',garment:'#e8f2ff',cyber:'#8fb4ff',cinema:'#7f8fd0',mall:'#fff4e2',salon:'#fff6e6',classroom:'#fff6e0',prayer:'#fff0cc'};
+/** One pane of glass and one screen for every window and set. */
+const PANE=new THREE.PlaneGeometry(1.34,1.2),SET=new THREE.PlaneGeometry(1.38,.78),FLAT=new THREE.PlaneGeometry(1,1);FLAT.rotateX(-Math.PI/2);
 export class RoomScene{
- constructor(scene){this.scene=scene;this.room=null;this.group=null;this.light=new THREE.PointLight('#ffe2b4',0,60,1.1);this.corner=new THREE.PointLight('#ffc98a',0,16,1.6);scene.add(this.light,this.corner);}
- open(kind,seed,stairs){
-  this.close();this.time=0;const room=makeRoom(kind,seed,stairs),g=new THREE.Group();for(const p of room.boxes)box(g,p.w,p.h,p.d,p.x,p.y,p.z,p.c);bake(g);this.cast=[];this.spin=[];this.screens=[];this.panes=[];
+ constructor(scene){this.scene=scene;this.room=null;this.group=null;this.hidden=[];this.own=[];this.light=new THREE.PointLight('#ffe2b4',0,60,1.1);this.corner=new THREE.PointLight('#ffc98a',0,16,1.6);scene.add(this.light,this.corner);}
+ /** keep: what should still be drawn of the world outside while somebody is indoors (the player). */
+ open(kind,seed,stairs,keep=[]){
+  this.close();this.hidden=this.scene.children.filter(o=>o.visible&&!o.isLight&&!keep.includes(o)&&(o.isMesh||o.isGroup||o.isPoints||o.isLine));for(const o of this.hidden)o.visible=false;
+  this.time=0;const room=makeRoom(kind,seed,stairs),g=new THREE.Group();for(const p of room.boxes)box(g,p.w,p.h,p.d,p.x,p.y,p.z,p.c);bake(g);this.shell(g,room);this.cast=[];this.spin=[];this.screens=[];this.panes=[];
   // Everyone in the room is alive: they blink, look about and talk; the staff go on with their work.
-  room.people.forEach((p,n)=>{const m=personModel(p.c,p.seated);m.group.position.set(p.x,p.low??(p.seated?-.05:0),p.z);m.group.rotation.y=p.yaw;if(p.load){const s=new THREE.Mesh(cube,new THREE.MeshStandardMaterial({color:'#c9b083',roughness:1}));s.scale.set(.75,.32,.45);s.position.set(0,1.84,0);m.body.add(s);}this.cast.push({group:m.group,p,m,t:p.x*3+p.z,back:false,n});});
+  room.people.forEach((p,n)=>{const m=personModel(p.c,p.seated,p.look===undefined?{}:{look:p.look});m.group.position.set(p.x,p.low??0,p.z);m.group.rotation.y=p.yaw;if(p.load){const s=new THREE.Mesh(cube,new THREE.MeshStandardMaterial({color:'#c9b083',roughness:1}));s.scale.set(.75,.32,.45);s.position.set(0,1.84,0);m.body.add(s);}this.cast.push({group:m.group,p,m,t:p.x*3+p.z,back:false,n});});
   for(const p of room.glows){const m=new THREE.Mesh(cube,new THREE.MeshBasicMaterial({color:p.c}));m.scale.set(p.w,p.h,p.d);m.position.set(p.x,p.y,p.z);g.add(m);}
   const still=new THREE.Group();g.add(still);for(const p of room.props){const at=(o,to=g)=>{o.position.set(p.x,p.y,p.z);o.rotation.y=p.yaw;to.add(o);return o;};
    if(p.kind==='fan'){at(furniture('rod'),still);this.spin.push(at(furniture('blades',p.c)));}
-   else if(p.kind==='window'){at(furniture('frame'),still);at(furniture('curtain',p.c),still);const s=new THREE.Mesh(new THREE.PlaneGeometry(1.34,1.2),new THREE.MeshBasicMaterial({color:'#cfe6f0'}));at(s);s.translateZ(-.035);this.panes.push(s);}
-   else{at(furniture(p.kind,p.c),still);if(p.kind==='tv'){const s=new THREE.Mesh(new THREE.PlaneGeometry(1.38,.78),new THREE.MeshBasicMaterial({color:'#7fb0ff'}));at(s);s.rotation.y=p.yaw+Math.PI;s.position.y=1.02;s.translateZ(.045);this.screens.push(s);}}}
+   else if(p.kind==='window'){at(furniture('frame'),still);at(furniture('curtain',p.c),still);const s=new THREE.Mesh(PANE,new THREE.MeshBasicMaterial({color:'#cfe6f0'}));at(s);s.translateZ(-.035);this.panes.push(s);}
+   else if(p.kind==='sign'){const o=label(p.text,p.w,p.h,p.fg,p.bg);o.position.set(p.x-Math.sin(p.yaw)*.05,p.y,p.z-Math.cos(p.yaw)*.05);o.rotation.y=p.yaw+Math.PI;g.add(o);}
+   else{at(furniture(p.kind,p.c),still);if(p.kind==='tv'){const s=new THREE.Mesh(SET,new THREE.MeshBasicMaterial({color:'#7fb0ff'}));at(s);s.rotation.y=p.yaw+Math.PI;s.position.y=1.02;s.translateZ(.045);this.screens.push(s);}}}
   if(still.children.length)bake(still);
-  this.batches=new Batches(g,this.cast,a=>a.group);g.position.set(ROOM.x,0,ROOM.z);this.scene.add(g);this.group=g;this.room=room;const warm=LAMPS[kind]||'#ffe2b4';this.light.color.set(warm);this.light.position.set(ROOM.x,room.high+2.2,ROOM.z);this.light.intensity=kind==='cinema'?9:24;this.corner.position.set(ROOM.x+.9,room.high-.9,ROOM.z-.6);this.corner.intensity=['flat','tin','cafe','shop','lobby','salon','canteen','library'].includes(kind)?7:0;this.update(0,{x:ROOM.x,z:ROOM.z-3});return room;}
+  this.batches=new Batches(g,this.cast,a=>a.group);g.position.set(ROOM.x,0,ROOM.z);this.scene.add(g);this.group=g;this.room=room;const warm=LAMPS[kind]||'#ffe2b4';this.light.color.set(warm);this.light.position.set(ROOM.x,room.high+2.2,ROOM.z);this.light.intensity=kind==='cinema'?10:kind==='cyber'?11:15+room.w*.55;this.corner.position.set(ROOM.x+.9,room.high-.9,ROOM.z-.6);this.corner.intensity=['flat','tin','cafe','shop','lobby','salon','canteen','library','museum','prayer','hall'].includes(kind)?8:0;this.update(0,{x:ROOM.x,z:ROOM.z-3});return room;}
+ /** Floor and walls with a surface of their own, darker towards the corners; shade under the furniture, sun on the floor and light round the lamps. */
+ shell(g,room){
+  this.own=[];const {w,d,high,floor,wall,props}=room,W=w/2,D=d/2,own=o=>(this.own.push(o),g.add(o),o),near=v=>Math.min(1,Math.max(0,v)/1.5),soften=t=>.62+.38*t*(2-t);
+  const f=own(new THREE.Mesh(shadedSheet(w,d,FLOORS[floor[0]].size,FLOORS[floor[0]].size,(x,y)=>soften(near(Math.min(W-Math.abs(x),D-y))+.08)),finish('floor',...floor)));f.rotation.x=-Math.PI/2;f.position.y=.004;f.receiveShadow=true;
+  const sheet=(l,x,z,yaw)=>{const m=own(new THREE.Mesh(shadedSheet(l,high,WALLS[wall[0]].size,0,(x,y)=>soften(near(l/2-Math.abs(x))+.12)*(.8+.2*near((y+high/2)*1.6))),finish('wall',...wall)));m.position.set(x,high/2,z);m.rotation.y=yaw;m.receiveShadow=true;};sheet(w,0,D-.004,Math.PI);sheet(d,W-.004,0,-Math.PI/2);sheet(d,-W+.004,0,Math.PI/2);
+  const lay=(list,material)=>{if(!list.length)return null;const m=new THREE.InstancedMesh(FLAT,material,list.length),o=new THREE.Object3D();list.forEach((q,n)=>{o.position.set(q.x,q.y,q.z);o.rotation.set(0,q.yaw||0,0);o.scale.set(q.w,1,q.d);o.updateMatrix();m.setMatrixAt(n,o.matrix);});m.frustumCulled=false;m.userData.mine=true;own(m);return m;};
+  lay(props.filter(p=>FOOT[p.kind]&&!p.flat&&(p.y||0)<.5).map((p,n)=>({x:p.x,y:(p.y||0)+.03+n%5*.0012,z:p.z,yaw:p.yaw,w:FOOT[p.kind][0]*2+.55,d:FOOT[p.kind][1]*2+.55})).concat(room.people.filter(p=>!p.to&&!p.low&&!p.seated).map(p=>({x:p.x,y:.037,z:p.z,w:.85,d:.7}))),new THREE.MeshBasicMaterial({color:'#0d0a08',map:patch(),transparent:true,opacity:.5,depthWrite:false}));
+  this.sun=lay(props.filter(p=>p.kind==='window').map(p=>({x:p.x-Math.sin(p.yaw)*1.5,y:.04,z:p.z-Math.cos(p.yaw)*1.5-.35,yaw:p.yaw,w:1.5,d:2.3})),new THREE.MeshBasicMaterial({color:'#ffe3ad',map:sunMap(),transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending}));
+  const lamps=props.filter(p=>GLOW[p.kind]);if(lamps.length){const pos=new Float32Array(lamps.length*3);lamps.forEach((p,n)=>pos.set([p.x-Math.sin(p.yaw)*.15,(p.y||0)+GLOW[p.kind][0],p.z-Math.cos(p.yaw)*.15],n*3));const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));this.halos=own(new THREE.Points(geo,new THREE.PointsMaterial({color:'#ffcf87',map:glowMap(),size:1.7,transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending})));this.halos.userData.mine=true;this.halos.frustumCulled=false;}
+ }
  /** Staff keep working: hands on a machine, serving at a counter, or walking to and fro. */
  update(dt,eye,night=0){
-  if(!this.group)return;this.time+=dt;for(const [n,f]of this.spin.entries())f.rotation.y+=dt*(7.5+n%3);for(const s of this.panes)s.material.color.set('#cfe6f0').lerp(DUSKY,night);const f=Math.floor(this.time*2.2);for(const s of this.screens)s.material.color.setHSL(((f*47)%100)/100*.35+.5,.5,.5+.2*Math.sin(this.time*21)*Math.sin(this.time*5.3));
+  if(!this.group)return;this.time+=dt;for(const [n,f]of this.spin.entries())f.rotation.y+=dt*(7.5+n%3);for(const s of this.panes)s.material.color.set('#cfe6f0').lerp(DUSKY,night);if(this.sun){this.sun.material.opacity=.3*Math.max(0,1-night*1.6);this.sun.visible=this.sun.material.opacity>.01;}if(this.halos)this.halos.material.opacity=.34+night*.3;const f=Math.floor(this.time*2.2);for(const s of this.screens)s.material.color.setHSL(((f*47)%100)/100*.35+.5,.5,.5+.2*Math.sin(this.time*21)*Math.sin(this.time*5.3));
   for(const a of this.cast){const {p,m}=a;a.t+=dt;const t=a.t,[L,R]=m.arms,[l,r]=m.elbows;a.gossip=!p.act&&Math.sin(t*.5+a.n*2.1)>.25;
   if(!p.act){m.face.rotation.y=Math.sin(t*.43+a.n*2)*.55;m.face.rotation.x=Math.sin(t*.31+a.n)*.08;m.body.position.y=Math.sin(t*1.7)*.004;if(a.gossip){R.rotation.x=(p.seated?-.85:-.45)+Math.sin(t*2.3)*.2;r.rotation.x=-1.05+Math.sin(t*3.1)*.25;}continue;}
   if(p.act==='type'){L.rotation.x=-.85+Math.sin(t*7)*.09;R.rotation.x=-.85+Math.cos(t*6.1)*.09;l.rotation.x=r.rotation.x=-.75;m.face.rotation.x=.22+Math.sin(t*.7)*.08;}
@@ -156,5 +174,5 @@ export class RoomScene{
   else{const to=a.back?p:p.to,q=m.group.position,dx=to.x-q.x,dz=to.z-q.z,d=Math.hypot(dx,dz);if(a.rest>0){a.rest-=dt;stand(m);}else if(d<.1){a.back=!a.back;a.rest=1.5;}else if(Math.hypot(eye.x-ROOM.x-q.x-dx/d*.6,eye.z-ROOM.z-q.z-dz/d*.6)<.75)stand(m);else{q.x+=dx/d*dt*1.05;q.z+=dz/d*dt*1.05;m.group.rotation.y=Math.atan2(dx,dz);stride(m,t*5.4,.4);}if(p.load){L.rotation.x=R.rotation.x=-2.8;l.rotation.x=r.rotation.x=-.4;}}}
   for(const a of this.cast)a.group.updateMatrixWorld(true);this.batches.draw(()=>true,undefined,this.time);}
  obstacles(){return this.room.solids.map(o=>({...o,x:o.x+ROOM.x,z:o.z+ROOM.z}));}
- close(){if(!this.group)return;this.group.traverse(o=>{if(o.userData.baked)o.geometry.dispose();});for(const {mesh}of this.batches.list)mesh.dispose();this.group.removeFromParent();this.group=this.room=null;this.light.intensity=this.corner.intensity=0;}
+ close(){if(!this.group)return;this.group.traverse(o=>{if(o.userData.baked)o.geometry.dispose();});for(const {mesh,face}of this.batches.list){mesh.dispose();if(face)mesh.geometry.dispose();}for(const s of [...this.panes,...this.screens])s.material.dispose();for(const o of this.own){if(o.geometry!==FLAT)o.geometry.dispose();o.dispose?.();if(o.userData.mine)o.material.dispose();}for(const o of this.hidden)o.visible=true;this.hidden=[];this.sun=this.halos=null;this.group.removeFromParent();this.group=this.room=null;this.light.intensity=this.corner.intensity=0;}
 }
