@@ -1,7 +1,8 @@
 // People: rounded bodies in the clothes Dhaka wears, many heads of hair, different builds, and limbs that bend.
 // Shapes are shared and colours are per person, so a crowd of one outfit is drawn in a few calls.
 import * as THREE from './vendor/three.module.js';
-import {textured} from './pbr.js?v=dhaka-21';
+import {textured} from './pbr.js?v=dhaka-22';
+import {womanHead} from './face.js?v=dhaka-22';
 const color=new THREE.Color(),tints=new Map(),shapes=new Map();
 let light=false;
 /** Fewer corners and fewer different heads, for phones. Call before anyone is made. */
@@ -42,7 +43,7 @@ const TORSO={
   loft([[1.13,.1,.03,0,.142,'#c98468'],[1.21,.142,.04,0,.122,'#e0a98c'],[1.3,.162,.055,0,.07,'#e0a98c'],[1.372,.13,.1,0,-.004,'#e0a98c'],[1.402,.076,.078,0,-.004,'#e0a98c']],12),loft([[.86,.034,.012,.09,-.148,'#c98468'],[1.1,.044,.014,.1,-.124,'#e0a98c'],[1.33,.05,.02,.1,-.082,'#e0a98c']],6),loft([[.92,.034,.012,-.09,-.142,'#c98468'],[1.12,.044,.014,-.1,-.124,'#e0a98c'],[1.33,.05,.02,-.1,-.082,'#e0a98c']],6)],
  blouse:()=>[loft([[.95,.137,.102,0,0,'#c98f72'],[1.02,.14,.106,0,0,'#d6d6d6'],[1.1,.154,.122,0,.006],[1.17,.164,.134,0,.012],[1.22,.167,.126,0,.006],[1.28,.168,.104],[1.32,.14,.086],[1.345,.1,.07]],12)],
  // At the seaside: the plain body, its swimwear laid over it.
- swimmer:()=>[loft([[.86,.13,.09],[.94,.12,.086],[1.01,.126,.093],[1.09,.142,.108,0,.003],[1.16,.15,.12,0,.007],[1.21,.154,.117,0,.005],[1.27,.164,.101],[1.31,.147,.087],[1.34,.108,.072],[1.37,.066,.056],[1.392,.052,.05]],14)],
+ swimmer:()=>[loft([[.68,.112,.086],[.72,.133,.099],[.765,.145,.106,0,-.003],[.81,.1445,.103,0,-.002],[.87,.133,.094],[.94,.121,.087],[1.01,.126,.093],[1.09,.142,.108,0,.003],[1.16,.15,.12,0,.007],[1.21,.154,.117,0,.005],[1.27,.164,.101],[1.31,.147,.087],[1.34,.108,.072],[1.37,.066,.056],[1.392,.052,.05]],22)],
  chest:()=>[loft([[.86,.137,.094],[.95,.14,.1],[1.04,.152,.108],[1.13,.169,.121,0,.004],[1.2,.178,.122,0,.004],[1.27,.178,.111],[1.315,.157,.096],[1.345,.115,.078],[1.37,.075,.063],[1.392,.058,.056]],14)],
  burqa:()=>[loft([[.44,.236,.21,0,0,lit],[.62,.215,.182,0,0,lit],[.82,.187,.15,0,0,lit],[.98,.165,.128],[1.1,.17,.134],[1.2,.18,.137],[1.29,.18,.112],[1.34,.142,.09],[1.39,.075,.07]],14)],
 };
@@ -50,7 +51,24 @@ const TORSO={
 const drape=()=>shape('drape',()=>[loft([[.74,.178,.142,0,0,lit],[.84,.168,.13,0,0,lit],[.96,.148,.114,0,.002,FOLD,.03],[1.06,.166,.138,0,.008,'#ffffff',.08],[1.14,.182,.156,0,.012,FOLD,.13],[1.19,.188,.158,0,.01,'#c06a4e',.15]],14),
  loft([[.62,.105,.012,.06,-.2,'#b8543c'],[.66,.107,.014,.06,-.196,'#c06a4e'],[.69,.107,.014,.062,-.192,FOLD],[.95,.092,.016,.085,-.156],[1.2,.075,.02,.11,-.126,FOLD],[1.33,.064,.045,.122,-.055],[1.36,.056,.06,.12,.01,FOLD],[1.372,.03,.03,.12,.01]],8)]);
 /** Swimwear: a bikini top with straps, or the upper part of a one-piece. */
-const swimtop=whole=>shape('swimtop'+whole,()=>[loft(whole?[[.84,.142,.1],[.94,.126,.091],[1.01,.131,.098],[1.09,.147,.113,0,.003],[1.16,.155,.125,0,.007],[1.215,.158,.121,0,.005,FOLD]]:[[1.095,.147,.113,0,.003,FOLD],[1.11,.149,.117,0,.004],[1.16,.155,.126,0,.007],[1.205,.157,.123,0,.006],[1.218,.157,.12,0,.005,FOLD]],14),...[-1,1].flatMap(s=>[loft([[1.2,.012,.006,s*.082,.107],[1.27,.011,.006,s*.088,.09],[1.318,.011,.02,s*.09,.055],[1.336,.011,.024,s*.088,.01]],5),loft([[1.2,.01,.006,s*.075,-.1],[1.28,.01,.006,s*.084,-.087],[1.336,.011,.03,s*.088,-.02]],5)])]);
+const swimtop=whole=>shape('swimtop'+whole,()=>[loft(whole?[[.8,.1475,.107,0,-.002],[.84,.143,.1],[.94,.126,.091],[1.01,.131,.098],[1.09,.147,.113,0,.003],[1.16,.155,.125,0,.007],[1.215,.158,.121,0,.005,FOLD]]:[[1.095,.147,.113,0,.003,FOLD],[1.11,.149,.117,0,.004],[1.16,.155,.126,0,.007],[1.205,.157,.123,0,.006],[1.218,.157,.12,0,.005,FOLD]],14),...[-1,1].flatMap(s=>[loft([[1.2,.012,.006,s*.082,.107],[1.27,.011,.006,s*.088,.09],[1.318,.011,.02,s*.09,.055],[1.336,.011,.024,s*.088,.01]],5),loft([[1.2,.01,.006,s*.075,-.1],[1.28,.01,.006,s*.084,-.087],[1.336,.011,.03,s*.088,-.02]],5)])]);
+/** A wide straw hat with a ribbon. */
+export function sunHat(m,ribbon){const put=(g,c)=>{const o=new THREE.Mesh(g,tint(c));o.castShadow=true;o.position.y=NECK;m.face.add(o);o.position.y=0;return o;};put(shape('straw',()=>[loft([[1.612,.2,.21,0,-.004,'#cfa868'],[1.622,.215,.226,0,-.004,(a,k)=>k%2?'#e6cc94':'#d3b274'],[1.634,.14,.15,0,-.004,(a,k)=>k%2?'#ecd6a4':'#dcc088'],[1.645,.108,.122,0,-.004],[1.7,.099,.112,0,-.004,(a,k)=>k%2?'#ecd6a4':'#dcc088'],[1.738,.08,.09,0,-.004,'#e2c890'],[1.75,.03,.034,0,-.004,'#e2c890']],26)],NECK),'#f3e2b8');put(shape('strawband',()=>[loft([[1.642,.111,.125,0,-.004],[1.668,.108,.121,0,-.004]],24)],NECK),ribbon);return m;}
+/** A real hand: palm, four fingers that curl, and a thumb. The palm faces the thigh. s: which side. */
+const realHand=s=>shape('real-hand'+s,()=>[loft([[-.262,.024,.028],[-.278,.0225,.027],[-.295,.021,.032],[-.32,.02,.0385],[-.345,.0185,.041,-s*.001],[-.362,.016,.039,-s*.002],[-.37,.009,.032,-s*.003]],12),
+  ...[[-.029,.052,.0082],[-.0098,.06,.0088],[.0098,.063,.009],[.0285,.056,.0087]].flatMap(([z,l,r])=>{const y=-.36,a=y-l*.46,b=y-l*.82;return [loft([[y+.006,r*1.12,r*1.12,-s*.002,z],[y-l*.2,r*1.02,r,-s*.004,z],[a,r*1.06,r*1.03,-s*.009,z],[b,r*.95,r*.94,-s*.019,z*.97],[y-l,r*.8,r*.8,-s*.027,z*.95],[y-l-.005,r*.35,r*.4,-s*.03,z*.95]].reverse(),7),loft([[y-l-.001,r*.5,r*.5,-s*.0225,z*.95,'#f4ddd0'],[y-l*.86,r*.5,r*.62,-s*.0165+s*.0045,z*.96,'#f4ddd0']],5)];}),
+  loft([[-.366,.005,.006,-s*.02,.053],[-.358,.0085,.0095,-s*.018,.052],[-.34,.0095,.011,-s*.014,.049],[-.32,.0105,.013,-s*.009,.043],[-.302,.012,.016,-s*.004,.032],[-.288,.009,.014,0,.02]],8)]);
+/** Smooth bare legs and forearms, and bare feet with toes. */
+const swimThigh=()=>shape('swimThigh',()=>[loft([[-.445,.037,.041],[-.415,.0435,.048],[-.37,.0465,.053],[-.27,.0555,.064],[-.16,.0655,.0755],[-.1,.066,.0765],[-.06,.0625,.0735],[-.02,.053,.065],[.02,.036,.048],[.04,.012,.016]],18)]);
+const swimShin=s=>shape('swimShin'+s,()=>[loft([[-.352,.0245,.0305,0,-.002],[-.29,.0275,.033,0,-.003],[-.21,.037,.0445,0,-.008],[-.13,.0445,.0525,0,-.01],[-.05,.0425,.049,0,-.004],[0,.0435,.049],[.035,.0425,.0475],[.055,.03,.034],[.062,.01,.012]],18),
+ loft([[-.409,.029,.096,-s*.002,.038],[-.399,.0335,.104,-s*.002,.041],[-.386,.0335,.1,-s*.001,.038],[-.372,.031,.078,0,.024],[-.355,.0275,.049,0,.006],[-.33,.0245,.0325,0,-.002]],16),...[[-.021,.143,.0115],[-.006,.146,.0085],[.0065,.141,.0078],[.0175,.133,.0072],[.027,.123,.0066]].map(([x,z,q])=>egg(s*x,-.4,z,q,q*.9,q*1.5,'#ffe9e2',7,5))]);
+const swimFore=()=>shape('swimFore',()=>[loft([[-.27,.021,.0255],[-.21,.0245,.0285],[-.11,.0325,.036],[-.04,.0355,.0395],[.01,.035,.0385],[.035,.0265,.029],[.045,.008,.01]],16)]);
+/** The lower half of a bikini or a one-piece, cut like any other. */
+const brief=()=>shape('brief',()=>[loft([[.677,.113,.088],[.7,.127,.0965],[.735,.1415,.1055,0,-.001],[.775,.149,.109,0,-.003],[.806,.148,.107,0,-.002],[.814,.1465,.105,0,-.002,FOLD]],22)]);
+/** Swimming shorts at the hips, wide enough to take both legs. */
+const trunk=()=>shape('trunk',()=>[loft([[.635,.15,.1,0,.002,FOLD],[.67,.168,.112,0,.002],[.72,.174,.117],[.77,.17,.115],[.815,.16,.108],[.838,.154,.103,0,0,FOLD]],22),loft([[.832,.157,.106,0,0,'#e8e8e8'],[.856,.15,.1,0,0,'#e8e8e8']],22)]);
+/** A bare arm whose head leans into the shoulder. */
+const swimArm=s=>shape('swimArm'+s,()=>[loft([[-.31,.0345,.038],[-.2,.0385,.042],[-.09,.0405,.045],[-.03,.0425,.049,-s*.003],[.004,.044,.052,-s*.011],[.028,.041,.049,-s*.024],[.046,.033,.041,-s*.044],[.058,.02,.028,-s*.066],[.064,.008,.012,-s*.084]],16)]);
 const hips=()=>shape('hips',()=>[loft([[.69,.118,.09],[.75,.142,.104],[.8,.144,.102],[.86,.134,.092],[.9,.12,.08]],12)]);
 // --- Heads. Hair is dark enough to stay dark on any skin. ---
 const skull=()=>[loft([[1.33,.06,.058,0,-.004],[1.43,.053,.055,0,.002]],10),
@@ -73,11 +91,11 @@ const HEADS={
  bald:()=>[...skull(),...brows(GREY),...lips('#9a5a4c'),loft([[1.48,.066,.026,0,-.082,GREY],[1.53,.095,.05,0,-.066,GREY],[1.575,.1,.07,0,-.045,GREY],[1.6,.092,.06,0,-.048,GREY]],12),moustache(GREY,.035)],
  beard:()=>[...skull(),...brows(HAIR),...lips('#9a5a4c'),crown(HAIR,.008),nape(HAIR),...beard(HAIR),moustache(HAIR)],
  tupi:()=>[...skull(),...brows(WHITE),...lips('#9a5a4c'),nape(GREY,1.49),...beard(WHITE,.045),loft([[1.622,.097,.111,0,-.002],[1.64,.096,.11,0,-.002,'#dcdcdc'],[1.69,.09,.103,0,-.002],[1.712,.07,.082,0,-.002],[1.716,.02,.02]],14)],
- bun:()=>[...skull(),...brows(HAIR),...lips('#b04a4c'),crown(HAIR,0,.002),nape(HAIR,1.455,.006),...sideburns(HAIR,1.47),egg(0,1.53,-.142,.052,.05,.046,HAIR,9,5),egg(.05,1.555,-.142,.02,.02,.016,'#ffffff',6,3),egg(0,1.592,.112,.0065,.0065,.004,'#c03a3a',6,3)],
- loose:()=>[...skull(),...brows(HAIR),...lips('#b04a4c'),crown(HAIR,.008,.005),loft([[1.12,.075,.02,0,-.125,HAIR],[1.2,.098,.032,0,-.118,HAIR],[1.35,.102,.044,0,-.098,HAIR],[1.48,.104,.052,0,-.078,HAIR],[1.6,.103,.064,0,-.05,HAIR]],12),...sideburns(HAIR,1.4)],
- braid:()=>[...skull(),...brows(HAIR),...lips('#b04a4c'),crown(HAIR,0,.003),nape(HAIR,1.44,.008),...sideburns(HAIR,1.47),...[0,1,2,3,4].map(k=>egg(0,1.42-k*.066,-.112-Math.min(k,2)*.016,.032-k*.003,.04,.026,HAIR,7,4)),egg(0,1.09,-.144,.022,.018,.02,'#c03a3a',6,3)],
+ bun:()=>[loft([[1.33,.052,.05,0,-.004],[1.43,.047,.05,0,.002]],14),...womanHead('bun',!light)],
+ loose:()=>[loft([[1.33,.052,.05,0,-.004],[1.43,.047,.05,0,.002]],14),...womanHead('loose',!light)],
+ braid:()=>[loft([[1.33,.052,.05,0,-.004],[1.43,.047,.05,0,.002]],14),...womanHead('braid',!light)],
  girl:()=>[...skull(),...brows(HAIR),...lips('#b04a4c'),crown(HAIR,0,.003),nape(HAIR,1.46,.004),...[-1,1].flatMap(s=>[egg(s*.108,1.52,-.05,.026,.026,.026,'#c03a3a',6,3),...[0,1,2].map(k=>egg(s*(.112+k*.004),1.47-k*.062,-.045,.025-k*.003,.038,.024,HAIR,6,3))])],
- face:()=>[...skull(),...brows(HAIR),...lips('#b04a4c')],
+ face:()=>[loft([[1.33,.052,.05,0,-.004],[1.43,.047,.05,0,.002]],14),...womanHead('face',!light)],
 };
 const head=kind=>shape('head-'+kind,()=>HEADS[kind](),NECK);
 /** Cloth round the head: a hijab, or a full veil that leaves the eyes. */
@@ -114,7 +132,7 @@ const shin=kind=>shape('shin'+kind,()=>kind==='bare'?[loft([[-.34,.031,.038],[-.
  kind==='baggy'?[loft([[-.375,.038,.044,0,0,'#cfcfcf'],[-.35,.04,.046,0,0,'#cfcfcf'],[-.34,.058,.066],[-.16,.063,.073],[0,.06,.068],[.04,.052,.058]],12),...sandal()]:
  [loft([[-.375,.045,.053,0,0,'#c4c4c4'],[-.3,.043,.052],[-.14,.052,.062,0,-.005],[0,.054,.06],[.035,.05,.054]],12),...shoe(DARK)]);
 const foot=()=>shape('foot',()=>[...sandal()]);
-const shortsShape=()=>shape('shorts',()=>[loft([[-.25,.085,.095,0,0,FOLD],[-.1,.092,.102],[.02,.09,.101],[.065,.06,.07]],12)]);
+const shortsShape=()=>shape('shorts',()=>[loft([[-.25,.085,.095,0,0,FOLD],[-.1,.09,.1],[.0,.084,.096],[.045,.05,.06]],12)]);
 export const SKINS=['#b98560','#9c6b49','#c99670','#80563a','#ab7752'],PANTS=['#39465a','#4d4437','#2b2f36','#6a604e','#56616b'];
 const LUNGI=['#3f6f8f','#7d4a63','#4b7a55','#8a6a3c','#5a5a86'],VEILS=['#23262e','#332c40','#3a2f2a','#1f3436'],TRIM=['#c9a24a','#7a2f45','#2f6b57','#39465a','#a34a3a'];
 /** Clothes by look: 0 man, 1 woman, 2 bearded man, 3 older man. */
@@ -135,23 +153,23 @@ export function personModel(c='#b8644e',seated=false,{look,skin,pants,shorts,out
  const add=(to,s,c,wx=1,wz=wx)=>{const m=new THREE.Mesh(s,tint(c));m.castShadow=true;m.receiveShadow=true;if(wx!==1||wz!==1)m.scale.set(wx,1,wz);to.add(m);return m;};
  const top=outfit==='saree'?'blouse':outfit==='hijab'?'kameez':outfit==='lungi'?n%3===0?'vest':'shirt':outfit==='uniform'?'shirt':bathing?outfit==='trunks'?'chest':'swimmer':outfit,deep=1+(build-1)*1.25;
  add(body,torso(top==='shirt'&&stout?'belly':top),outfit==='saree'?TRIM[(n*3)%5]:top==='vest'?'#e9e4d4':bathing?skin:c,build,top==='shirt'&&stout?1.02:deep);if(outfit==='saree')add(body,drape(),c,build,deep);
- add(body,hips(),outfit==='bikini'||outfit==='swimsuit'?c:shorts||pants,build,deep);if(outfit==='bikini'||outfit==='swimsuit')add(body,swimtop(outfit==='swimsuit'),c,build,deep);if(top==='vest')add(body,neckline(),skin,build);
+ add(body,outfit==='bikini'||outfit==='swimsuit'?brief():outfit==='trunks'?trunk():hips(),outfit==='bikini'||outfit==='swimsuit'?c:shorts||pants,build,deep);if(outfit==='bikini'||outfit==='swimsuit')add(body,swimtop(outfit==='swimsuit'),c,build,deep);if(top==='vest')add(body,neckline(),skin,build);
  const face=add(body,head(hair),skin);face.position.y=NECK;if(veiled)add(face,veil(full),outfit==='burqa'?c:['#7a2f45','#2f6b57','#39465a','#a8574b','#cfc4b4'][(n*3)%5]);if(wrap)add(face,wrap==='cap'?cap():gamcha(),wrap==='cap'?c:wrap);
  const cover=outfit==='panjabi'||outfit==='burqa'||outfit==='hijab'||outfit==='uniform'||outfit==='kameez'&&n%2||outfit==='shirt'&&n%3===0,wide=outfit==='burqa'||outfit==='panjabi',limb=1+(build-1)*.8;
  for(const s of [-1,1]){
   const leg=new THREE.Group(),knee=new THREE.Group(),arm=new THREE.Group(),elbow=new THREE.Group(),cloth=outfit==='lungi'?'check':'skirt';leg.position.set(s*.083*(1+(build-1)*.6),.82,0);knee.position.y=-.41;leg.add(knee);body.add(leg);
   if(long){for(const q of [add(leg,thigh(cloth),pants,limb),add(knee,shin(cloth),pants,limb)])q.position.x=-s*.03;add(knee,foot(),skin);}
-  else{add(leg,thigh('plain'),shorts||bathing?skin:pants,limb);add(knee,shin(shorts||bathing?'bare':outfit==='panjabi'||lady?'baggy':'plain'),shorts||bathing?skin:pants,Math.min(limb,1.1));if(shorts)add(leg,shortsShape(),shorts);}
+  else{if(bathing){add(leg,swimThigh(),skin,limb);add(knee,swimShin(s),skin,Math.min(limb,1.08));}else{add(leg,thigh('plain'),shorts?skin:pants,limb);add(knee,shin(shorts?'bare':outfit==='panjabi'||lady?'baggy':'plain'),shorts?skin:pants,Math.min(limb,1.1));}if(shorts)add(leg,shortsShape(),shorts);}
   legs.push(leg);knees.push(knee);
   arm.position.set(s*((lady?.19:.21)+(build-1)*.17),1.268,0);arm.rotation.z=s*(.09+Math.max(0,build-1)*.45);elbow.position.y=-.285;arm.add(elbow);body.add(arm);
-  add(arm,top==='vest'||bathing?bareArm():sleeve(wide?'wide':'plain'),top==='vest'||bathing?skin:outfit==='saree'?TRIM[(n*3)%5]:c,limb);if(cover){add(elbow,cuff(wide),c,limb);add(elbow,palm(),skin);}else add(elbow,forearm(),skin,Math.min(limb,1.08));arms.push(arm);elbows.push(elbow);
+  add(arm,bathing&&lady?swimArm(s):top==='vest'||bathing?bareArm():sleeve(wide?'wide':'plain'),top==='vest'||bathing?skin:outfit==='saree'?TRIM[(n*3)%5]:c,limb);if(cover){add(elbow,cuff(wide),c,limb);add(elbow,palm(),skin);}else if(bathing){add(elbow,swimFore(),skin,Math.min(limb,1.08));add(elbow,realHand(s),skin,lady?.86:1);}else add(elbow,forearm(),skin,Math.min(limb,1.08));arms.push(arm);elbows.push(elbow);
  }
  const old=look===3||hair==='bald',m={group:g,legs,arms,knees,elbows,body,face,look,outfit,build,tones:{top:top==='vest'?'#e9e4d4':outfit==='trunks'?skin:c,low:outfit==='bikini'||outfit==='swimsuit'?skin:shorts||pants,skin,long},gait:{long,step:long?.62:old?.8:1,sway:lady?1.5:stout?1.9:.9,arm:old?.55:lady?.85:1,lean:old?.09:0}};
  if(seated)sit(m);else g.scale.setScalar((lady?.945:1)*[1,.98,1.02,.99,1.01][n%5]);return m;
 }
 const torso=kind=>shape('torso-'+kind,TORSO[kind]);
 /** What hero.js builds with. `detailed` keeps every corner even on phones, for the one figure always in view. */
-export const kit={loft,egg,shape,skull,brows,lips,crown,nape,sideburns,beard,HAIR,NECK,detailed(make){const was=light;light=false;try{return make();}finally{light=was;}}};
+export const kit={hand:realHand,loft,egg,shape,skull,brows,lips,crown,nape,sideburns,beard,HAIR,NECK,detailed(make){const was=light;light=false;try{return make();}finally{light=was;}}};
 const neckline=()=>shape('neckline',()=>[loft([[1.18,.155,.106],[1.25,.178,.11],[1.305,.18,.1],[1.34,.142,.084],[1.375,.075,.064],[1.39,.058,.056]],12)]);
 /** A child: big head on a small body. */
 export function childModel(c,n=0){const girl=n%3===0,m=personModel(c,false,girl?{look:1,outfit:'kameez',hair:'girl',pants:'#e8e4d8',build:.92}:{look:0,hair:n%2?'short':'swept',shorts:['#39465a','#5a4636','#2f6b57'][n%3],build:.94});m.face.scale.setScalar(1.24);m.gait.arm=1.25;return m;}

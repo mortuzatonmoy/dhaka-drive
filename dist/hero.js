@@ -1,8 +1,8 @@
 // The player's own body: a leather jacket and dark glasses, a waist that bends, feet that roll, and a walk and a run drawn
 // from how people really move. The rules for speed and stride are pure; only `hero` builds meshes.
 import * as THREE from './vendor/three.module.js';
-import {textured} from './pbr.js?v=dhaka-21';
-import {kit,personModel,tint} from './human.js?v=dhaka-21';
+import {textured} from './pbr.js?v=dhaka-22';
+import {kit,personModel,tint} from './human.js?v=dhaka-22';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,RAD=Math.PI/180;
 export const WALK=2.2,RUN=6,SPRINT=8.4;
 /** Speed after dt: quick off the mark, then a longer pull up to full sprint; stopping takes a step or two. */
@@ -101,10 +101,7 @@ const parts={
  shades:()=>shape('hero-shades',()=>[...[-1,1].flatMap(s=>[loft([[1.526,.017,.006,s*.0385,.116,'#ffffff'],[1.537,.0275,.0075,s*.0395,.1175,'#ffffff'],[1.556,.031,.0075,s*.039,.1175,'#ffffff'],[1.5685,.0285,.0065,s*.0375,.1165,'#ffffff']],12),egg(s*.0915,1.561,.052,.0045,.005,.05,'#ffffff',5,4),egg(s*.079,1.561,.1,.014,.0045,.006,'#ffffff',5,3)]),loft([[1.559,.013,.004,0,.119,'#ffffff'],[1.564,.013,.004,0,.119,'#ffffff']],6)],NECK),
  // The sleeve head leans in under the yoke, so that arm and shoulder read as one.
  sleeve:s=>shape('hero-sleeve'+s,()=>[loft([[-.305,.05,.054],[-.2,.053,.058,0,0,'#e2e2e2'],[-.1,.058,.064],[-.04,.062,.07,-s*.004],[0,.063,.072,-s*.012],[.026,.058,.068,-s*.026],[.044,.048,.058,-s*.046],[.056,.034,.044,-s*.068],[.064,.016,.022,-s*.09]],14)]),
- /** A real hand: palm, four fingers that curl, and a thumb. The palm faces the thigh. */
- fist:s=>shape('hero-hand'+s,()=>[loft([[-.262,.024,.028],[-.278,.0225,.027],[-.295,.021,.032],[-.32,.02,.0385],[-.345,.0185,.041,-s*.001],[-.362,.016,.039,-s*.002],[-.37,.009,.032,-s*.003]],12),
-  ...[[-.029,.052,.0082],[-.0098,.06,.0088],[.0098,.063,.009],[.0285,.056,.0087]].flatMap(([z,l,r])=>{const y=-.36,a=y-l*.46,b=y-l*.82;return [loft([[y+.006,r*1.12,r*1.12,-s*.002,z],[y-l*.2,r*1.02,r,-s*.004,z],[a,r*1.06,r*1.03,-s*.009,z],[b,r*.95,r*.94,-s*.019,z*.97],[y-l,r*.8,r*.8,-s*.027,z*.95],[y-l-.005,r*.35,r*.4,-s*.03,z*.95]].reverse(),7),loft([[y-l-.001,r*.5,r*.5,-s*.0225,z*.95,'#f4ddd0'],[y-l*.86,r*.5,r*.62,-s*.0165+s*.0045,z*.96,'#f4ddd0']],5)];}),
-  loft([[-.366,.005,.006,-s*.02,.053],[-.358,.0085,.0095,-s*.018,.052],[-.34,.0095,.011,-s*.014,.049],[-.32,.0105,.013,-s*.009,.043],[-.302,.012,.016,-s*.004,.032],[-.288,.009,.014,0,.02]],8)]),
+ fist:s=>kit.hand(s),
  cuff:()=>shape('hero-cuff',()=>[loft([[-.262,.042,.047,0,0,'#a8a8a8'],[-.236,.043,.048,0,0,'#a8a8a8'],[-.23,.047,.052],[-.12,.05,.055,0,0,'#e6e6e6'],[0,.052,.057],[.035,.044,.049]],12)]),
  shin:()=>shape('hero-shin',()=>[loft([[-.345,.05,.058,0,.002,'#bdbdbd'],[-.3,.049,.058],[-.16,.055,.066,0,-.006],[0,.056,.063],[.036,.052,.057]],12)]),
  boot:()=>shape('hero-boot',()=>[loft([[-.058,.043,.106,0,.046,'#4a4a4a'],[-.04,.045,.109,0,.046,'#4a4a4a'],[-.036,.043,.106,0,.045],[-.01,.041,.092,0,.036],[.018,.039,.056,0,.006,'#dadada'],[.052,.04,.047,0,0]],12)]),
@@ -122,6 +119,8 @@ export function hero(){return kit.detailed(()=>{
  m.knees.forEach((k,i)=>{k.clear();add(k,parts.shin(),tint(JEANS));const f=new THREE.Group();f.position.y=-SHIN;add(f,parts.boot(),tint(BOOT));k.add(f);m.feet.push(f);m.legs[i].children.forEach(o=>{if(o!==k)o.scale.set(1.08,1,1.06);});});
  waist(m);m.group.scale.setScalar(1.06);m.hero=true;return m;
 });}
+/** The same man on the sand: swimming trunks and the dark glasses. */
+export function heroAtSea(){return kit.detailed(()=>{const skin='#b07a54',m=personModel('#2f6f92',false,{look:0,outfit:'trunks',hair:'short',build:1,skin,shorts:'#2f6f92'}),add=(g,mat)=>{const o=new THREE.Mesh(g,mat);o.castShadow=o.receiveShadow=true;return o;};m.body.remove(m.face);m.face=add(parts.head(),tint(skin));m.face.position.y=NECK;m.body.add(m.face);m.shades=add(parts.shades(),new THREE.MeshStandardMaterial({color:'#101316',roughness:.12,metalness:.6}));m.face.add(m.shades);waist(m);m.group.scale.setScalar(1.06);m.hero=true;return m;});}
 /** Blend from the pose a body has now into the one `pose` gives it: 0 leaves it, 1 takes it whole. */
 export function raise(m,k,pose){const parts=[...m.arms,...m.elbows,m.chest,m.face],was=parts.map(p=>[p.rotation.x,p.rotation.y,p.rotation.z]);pose();if(k<1)parts.forEach((p,n)=>p.rotation.set(...['x','y','z'].map((a,j)=>was[n][j]+(p.rotation[a]-was[n][j])*k)));}
 /** Where the hips point when the chest faces one way and the feet go another: {twist, back}. */

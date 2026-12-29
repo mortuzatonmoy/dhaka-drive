@@ -1,17 +1,17 @@
 // Life on Dhaka's pavements: tea-stall talk, hawkers, shoppers, bus queues, football, people crossing the road.
-import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-21';
+import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-22';
 import * as THREE from './vendor/three.module.js';
-import {HOUSES,ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,seededRandom,GRID_SIZE,blockIndex} from './city-layout.js?v=dhaka-21';
-import {alleyOf} from './landmarks.js?v=dhaka-21';
-import {zoneAt} from './districts.js?v=dhaka-21';
-import {sellerAt} from './streetlife.js?v=dhaka-21';
-import {sideOf} from './outlands.js?v=dhaka-21';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-21';
-import {falling,lay,upright} from './fall.js?v=dhaka-21';
-import {thrown} from './crash.js?v=dhaka-21';
-import {gesture} from './gesture.js?v=dhaka-21';
-import {cloak,personModel,childModel,sit,stand,stride,sprawl,pace} from './human.js?v=dhaka-21';
-import {Batches,inView,isFar} from './batch.js?v=dhaka-21';
+import {HOUSES,ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,seededRandom,GRID_SIZE,blockIndex} from './city-layout.js?v=dhaka-22';
+import {alleyOf} from './landmarks.js?v=dhaka-22';
+import {zoneAt} from './districts.js?v=dhaka-22';
+import {sellerAt} from './streetlife.js?v=dhaka-22';
+import {sideOf} from './outlands.js?v=dhaka-22';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-22';
+import {falling,lay,upright} from './fall.js?v=dhaka-22';
+import {thrown} from './crash.js?v=dhaka-22';
+import {gesture} from './gesture.js?v=dhaka-22';
+import {cloak,personModel,childModel,sit,stand,stride,sprawl,pace} from './human.js?v=dhaka-22';
+import {Batches,inView,isFar} from './batch.js?v=dhaka-22';
 const pick=(r,l)=>l[Math.floor(r()*l.length)],near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 /** Scenes by neighbourhood; a name listed twice is twice as common. */
 const MIX={old:['tea','tea','chat','fruit','veg','cobbler','paper','sweep'],market:['browse','browse','browse','browse','phone'],slum:['tea','veg','chat','chat','sweep','paper'],mid:['tea','fruit','chat','shop','paper','phone','sweep','cobbler'],posh:['chat','phone','phone','paper','sweep'],industry:['tea','tea','chat','fruit','phone']};

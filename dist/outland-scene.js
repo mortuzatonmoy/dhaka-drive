@@ -1,23 +1,24 @@
 // Draws everything outside the ordinary streets: village, hills, bridge, airport, launches, trains, rooms and parked cars.
 import * as THREE from './vendor/three.module.js';
-import {zoneAt} from './districts.js?v=dhaka-21';
-import {WORLD_MIN,WORLD_MAX,CITY_SPAN,GRID_SIZE,GAPS,districtType,seededRandom,midOf} from './city-layout.js?v=dhaka-21';
-import {BANK,RIVER,WEST,AIR,RUNWAY,TAXI,BEACH,SHORE,SEA,PIER,JETTIES,ROOM,OUTROADS,TERRAIN,LAND,groundHeight,planeAt} from './outlands.js?v=dhaka-21';
-import {railAt,gateClosed,gateArms,crossingNear,RAIL_X} from './railway.js?v=dhaka-21';
-import {painted,watery} from './surface.js?v=dhaka-21';
-import {makeBlock} from './city-world.js?v=dhaka-21';
-import {launchAt} from './rides.js?v=dhaka-21';
-import {stand,stride} from './human.js?v=dhaka-21';
-import {furniture} from './furnish.js?v=dhaka-21';
-import {Batches} from './batch.js?v=dhaka-21';
-import {makeRoom} from './interiors.js?v=dhaka-21';
-import {Village} from './village.js?v=dhaka-21';
-import {VEHICLES,PAINTS} from './rules.js?v=dhaka-21';
-import {FLOORS,WALLS,finish,shadedSheet,patch,glowMap,sunMap} from './finish.js?v=dhaka-21';
-import {FOOT,GLOW} from './decor.js?v=dhaka-21';
-import {label} from './shapes.js?v=dhaka-21';
-import {box,bake,railTrain,airliner,launchModel,zooAnimal,porterModel,personModel,cowModel,vehicleModel} from './models.js?v=dhaka-21';
-import {carObstacle} from './physics.js?v=dhaka-21';
+import {zoneAt} from './districts.js?v=dhaka-22';
+import {WORLD_MIN,WORLD_MAX,CITY_SPAN,GRID_SIZE,GAPS,districtType,seededRandom,midOf} from './city-layout.js?v=dhaka-22';
+import {BANK,RIVER,WEST,AIR,RUNWAY,TAXI,BEACH,SHORE,SEA,PIER,JETTIES,ROOM,OUTROADS,TERRAIN,LAND,groundHeight,planeAt} from './outlands.js?v=dhaka-22';
+import {railAt,gateClosed,gateArms,crossingNear,RAIL_X} from './railway.js?v=dhaka-22';
+import {painted,watery} from './surface.js?v=dhaka-22';
+import {makeBlock} from './city-world.js?v=dhaka-22';
+import {launchAt} from './rides.js?v=dhaka-22';
+import {stand,stride} from './human.js?v=dhaka-22';
+import {furniture} from './furnish.js?v=dhaka-22';
+import {Batches} from './batch.js?v=dhaka-22';
+import {makeRoom} from './interiors.js?v=dhaka-22';
+import {Village} from './village.js?v=dhaka-22';
+import {VEHICLES,PAINTS} from './rules.js?v=dhaka-22';
+import {FLOORS,WALLS,finish,shadedSheet,patch,glowMap,sunMap} from './finish.js?v=dhaka-22';
+import {sandy,breakers,furnish} from './shore.js?v=dhaka-22';
+import {FOOT,GLOW} from './decor.js?v=dhaka-22';
+import {label} from './shapes.js?v=dhaka-22';
+import {box,bake,railTrain,airliner,launchModel,zooAnimal,porterModel,personModel,cowModel,vehicleModel} from './models.js?v=dhaka-22';
+import {carObstacle} from './physics.js?v=dhaka-22';
 const cube=new THREE.BoxGeometry(1,1,1),drum=new THREE.CylinderGeometry(1,1,1,10),leaf=new THREE.IcosahedronGeometry(1,1),plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9}),pose=new THREE.Object3D(),tint=new Map(),paint=c=>{if(!tint.has(c))tint.set(c,new THREE.Color(c));return tint.get(c);};
 pose.rotation.order='YXZ';
 function still(group,geometry,items,material=plain,shadow=true){if(!items.length)return null;const m=new THREE.InstancedMesh(geometry,material,items.length);items.forEach((p,n)=>{pose.position.set(p.x,p.y,p.z);pose.rotation.set(p.rx||0,p.ry||0,p.rz||0);pose.scale.set(p.w,p.h,p.d);pose.updateMatrix();m.setMatrixAt(n,pose.matrix);m.setColorAt(n,paint(p.c));});m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;group.add(m);return m;}
@@ -43,20 +44,17 @@ function buildWest(group){
  [[130,-60],[200,-240],[330,-190],[290,-290],[170,-330],[430,-80]].forEach(([u,z],n)=>{const m=cowModel(['#efe9dc','#8a5a3a','#3b3532','#c9a27c'][n%4]);m.head.rotation.x=.9;m.group.position.set(BANK-u,groundHeight(BANK-u,z),z);m.group.rotation.y=n*1.9;group.add(m.group);});
  [[124,-20],[141,-40],[205,-262],[318,-292],[383,-200],[338,-90],[236,-32],[160,-352]].forEach(([u,z],n)=>{const m=personModel(['#c0597d','#5d8e9b','#d0be81','#579782'][n%4]);bake(m.group);m.group.position.set(BANK-u+4,.05,z);m.group.rotation.y=n*2.3;group.add(m.group);});
 }
-function buildBeach(group){
+function buildBeach(group,compact=false){
  const boxes=[],drums=[],leaves=[],b=(w,h,d,x,y,z,c,ry=0,rx=0,rz=0)=>boxes.push({w,h,d,x,y,z,c,ry,rx,rz}),x0=BEACH.x0-260,x1=BANK-6,cx=(x0+x1)/2;
  // Sand that dips under the sea.
- const zs=[-404,-430,-470,-500,-530,SHORE+6,SHORE-6,SHORE-20,SHORE-44,SHORE-90,SHORE-160],pos=[],col=[],index=[],c=new THREE.Color(),dry=new THREE.Color('#e6d3a0'),grass=new THREE.Color('#9fae68'),damp=new THREE.Color('#b99f70'),n=36;
+ const zs=[-404,-430,-470,-500,-530,SHORE+6,SHORE-6,SHORE-20,SHORE-44,SHORE-90,SHORE-160],pos=[],col=[],index=[],c=new THREE.Color(),dry=new THREE.Color('#dcc795'),grass=new THREE.Color('#9fae68'),damp=new THREE.Color('#b99f70'),n=36;
  zs.forEach((z,j)=>{for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=z<SHORE-20?-1.2-(SHORE-20-z)*.03:(z<SHORE+6?-(SHORE+6-z)*.017:0)-(z>-411?.03:0);pos.push(x,y,z);c.copy(z>-440?grass:z>SHORE?dry:damp);const s=.95+((i*31+j*17)%11)/11*.1;col.push(c.r*s,c.g*s,c.b*s);if(i<n&&j){const k=j*(n+1)+i,q=k-n-1;index.push(k,q,k+1,k+1,q,q+1);}}});
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(index);g.computeVertexNormals();const sand=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));sand.receiveShadow=true;group.add(sand);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(index);g.computeVertexNormals();const sand=new THREE.Mesh(g,sandy());sand.receiveShadow=true;group.add(sand,breakers(!compact),furnish(LAND.beach,!compact));
  for(const r of OUTROADS.slice(6))ribbon(group,r.line,r.width,'#6a706a',.06);
  for(const h of LAND.beach.hotels){const floors=Math.floor(h.h/3.4);b(h.w,h.h,14,h.x,h.h/2,h.z,h.c);b(h.w+1,.6,15,h.x,h.h+.2,h.z,'#2f7f9c');for(let f=0;f<floors;f++)for(const s of [-1,1]){b(h.w-2,.18,1.2,h.x,f*3.4+3.3,h.z+s*7.4,'#f4ead0');for(let k=0;k<h.w/4-1;k++)b(2.4,1.9,.1,h.x-h.w/2+3+k*4,f*3.4+(f?1.7:2.1),h.z+s*7.03,k%3?'#3f7f8f':'#8a6f48');}b(4,2.8,.3,h.x,1.4,h.z-7.1,'#4a3a2c');b(7,.25,3,h.x,3.1,h.z-8.4,'#d6432f');b(14,2,.3,h.x,h.h+1.6,h.z-6.6,'#d6432f');}
  const tones=['#d6432f','#2f9fb3','#f4c64e','#e95f8c','#6bbf6a'];
- LAND.beach.umbrellas.forEach(u=>{const y=groundHeight(u.x,u.z);drums.push({w:.05,h:2.5,d:.05,x:u.x,y:y+1.25,z:u.z,c:'#f4efe0'});for(let k=0;k<8;k++){const a=k*Math.PI/4;b(1.02,.05,1.35,u.x+Math.sin(a)*.72,y+2.35,u.z+Math.cos(a)*.72,k%2?'#fff6e2':tones[u.tint],a,.32);}b(.9,.05,1.9,u.x+.7,y+.12,u.z,tones[(u.tint+2)%5]);b(.8,.32,.8,u.x-.9,y+.18,u.z,'#c79f64');});
  for(const s of LAND.beach.stalls){b(4,1,2.4,s.x,.5,s.z,'#c79f64');for(const q of [-1,1])for(const e of [-1,1])b(.12,2.6,.12,s.x+q*2,1.3,s.z+e*1.3,'#8a5a36');for(let k=0;k<6;k++)b(.8,.1,3.4,s.x-2+k*.8,2.75,s.z,k%2?'#fff1ce':'#d6432f',0,-.08);for(let k=0;k<7;k++)leaves.push({w:.17,h:.2,d:.17,x:s.x-1.5+k*.5,y:1.18,z:s.z-.6,c:'#5f9a3f'});}
- for(let k=0;k<9;k++){const x=BANK-90-k*47;b(.5,.12,2.3,x,.55,-527,tones[k%5],0,1.2);}
- // Fishing boats drawn up on the sand, and the long pier.
- for(let k=0;k<4;k++){const x=BANK-150-k*96,z=-560;b(1.5,.6,5,x,.35,z,['#2f6f92','#d6432f','#3f8a55','#f4c64e'][k],.4*k);b(1.1,.5,1.6,x+Math.sin(.4*k)*3,.6,z+Math.cos(.4*k)*3,'#8a4a32',.4*k);}
+ // The long pier.
  const len=PIER.x1-PIER.x0,mx=(PIER.x0+PIER.x1)/2;b(len,.2,10,mx,.06,PIER.z,'#a67c50');for(let k=0;k<len/2;k++)b(.06,.02,10,PIER.x0+k*2,.17,PIER.z,'#6f5238');for(let k=0;k<=len/5;k++)for(const s of [-1,1]){drums.push({w:.2,h:3,d:.2,x:PIER.x0+k*5,y:-.4,z:PIER.z+s*4.8,c:'#5f4c36'});if(k<len/5)b(5,.08,.08,PIER.x0+k*5+2.5,1.05,PIER.z+s*4.8,'#f4efe0');}b(.2,4.4,.2,PIER.x1-8,2.2,PIER.z+3.6,'#d6432f');b(6,.24,8,PIER.x1-7,4.4,PIER.z,'#2f9fb3');b(.2,4.4,.2,PIER.x1-8,2.2,PIER.z-3.6,'#d6432f');
  still(group,cube,boxes);still(group,drum,drums);still(group,leaf,leaves);
 }
@@ -96,7 +94,7 @@ function buildGhat(group){
 export class OutScene{
  constructor(scene,compact=false){
   this.scene=scene;this.time=0;this.zone={west:new THREE.Group(),east:new THREE.Group(),ghat:new THREE.Group(),beach:new THREE.Group(),far:new THREE.Group()};for(const g of Object.values(this.zone)){g.visible=false;scene.add(g);}
-  buildWest(this.zone.west);this.village=new Village(this.zone.west,compact);this.glow=buildEast(this.zone.east);buildGhat(this.zone.ghat);buildBeach(this.zone.beach);this.sea=buildBackdrop(this.zone.far);this.zone.far.visible=true;this.far=null;
+  buildWest(this.zone.west);this.village=new Village(this.zone.west,compact);this.glow=buildEast(this.zone.east);buildGhat(this.zone.ghat);buildBeach(this.zone.beach,compact);this.sea=buildBackdrop(this.zone.far);this.zone.far.visible=true;this.far=null;
   this.launches=['#e7e2d2','#dfe6e6','#ecdcc0'].map((c,n)=>{const m=launchModel(c);if(n===1){m.position.set(WORLD_MIN-28,-.6,JETTIES[1]+11);m.rotation.y=-Math.PI/2;this.zone.ghat.add(m);}else if(n===2){m.position.set(BANK-420,-.6,-800);m.rotation.y=.7;this.zone.beach.add(m);}else scene.add(m);return m;});this.ferry=this.launches[0];
   for(const s of LAND.slots)if(s.kind==='heli'){const w=new THREE.Mesh(new THREE.CircleGeometry(5.4,28),new THREE.MeshStandardMaterial({color:'#6b7472',roughness:1}));w.rotation.x=-Math.PI/2;w.position.set(s.x,groundHeight(s.x,s.z)+.1,s.z);const h=[];for(const q of [-1,1])h.push({w:.5,h:.03,d:4,x:s.x+q*1.3,y:groundHeight(s.x,s.z)+.13,z:s.z,c:'#fff6e2'});h.push({w:2.6,h:.03,d:.5,x:s.x,y:groundHeight(s.x,s.z)+.13,z:s.z,c:'#fff6e2'});const g=this.zone[s.x>0?'east':'beach'];g.add(w);still(g,cube,h);}
   this.porters=Array.from({length:compact?5:9},(_,n)=>{const m=porterModel(['#bd684f','#5d8e9b','#d0be81','#7fa36b'][n%4]);this.zone.ghat.add(m.group);return m;});

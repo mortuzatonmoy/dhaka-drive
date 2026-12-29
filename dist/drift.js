@@ -1,6 +1,6 @@
 // Petals and dry leaves that come down from the trees near the player.
 import * as THREE from './vendor/three.module.js';
-import {CROWN} from './trees.js?v=dhaka-21';
+import {CROWN} from './trees.js?v=dhaka-22';
 const pose=new THREE.Object3D(),tone=new THREE.Color();
 export class Drift{
  constructor(scene,compact=false,rng=Math.random){
