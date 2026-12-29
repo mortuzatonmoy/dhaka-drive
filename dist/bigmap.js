@@ -1,9 +1,9 @@
 // The full-screen map: drag, zoom, and tap anywhere to set a destination.
-import {ROAD_CENTERS,ROAD_WIDTH,GAPS,GRID_SIZE,WORLD_MIN,WORLD_MAX,SPECIAL,clamp,midOf,roadIndex,blockIndex,districtType,specialAt} from './city-layout.js?v=dhaka-20';
-import {BANK,WEST,BEACH,SHORE,PIER,AIR,RUNWAY,TAXI,JETTIES,OUTROADS,LAND,nearestOutroad,sideOf} from './outlands.js?v=dhaka-20';
-import {ZONES,zoneAt} from './districts.js?v=dhaka-20';
-import {RAIL_X} from './railway.js?v=dhaka-20';
-import {STATIONS,METRO_X} from './metro.js?v=dhaka-20';
+import {ROAD_CENTERS,ROAD_WIDTH,GAPS,GRID_SIZE,WORLD_MIN,WORLD_MAX,SPECIAL,clamp,midOf,roadIndex,blockIndex,districtType,specialAt} from './city-layout.js?v=dhaka-21';
+import {BANK,WEST,BEACH,SHORE,PIER,AIR,RUNWAY,TAXI,JETTIES,OUTROADS,LAND,nearestOutroad,sideOf} from './outlands.js?v=dhaka-21';
+import {ZONES,zoneAt} from './districts.js?v=dhaka-21';
+import {RAIL_X} from './railway.js?v=dhaka-21';
+import {STATIONS,METRO_X} from './metro.js?v=dhaka-21';
 export const EDGE={x0:WEST.x0-60,x1:AIR.x1+60,z0:WORLD_MIN-60,z1:WORLD_MAX+60},CLOSEST=3.2;
 /** The nearest point on any road, so a destination can always be driven to. */
 export function snapToRoad(p){

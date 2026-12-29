@@ -1,6 +1,6 @@
 // What fills the rooms: stocked shelves, counters, beds, machines, cookers and all the small things people leave lying about.
 // Every piece faces -z, towards the way in, and stands on y 0. PAINT is the colour chosen for the piece.
-import {PAINT} from './shapes.js?v=dhaka-20';
+import {PAINT} from './shapes.js?v=dhaka-21';
 const WOOD='#7a5137',DARK='#3d2a1f',PALE='#c69a68',STEEL='#aab2b4',GREY='#6f787b',IRON='#33393c',CREAM='#efe6d2',WHITE='#f6f3ea',GOLD='#d2a544',LEAF='#4f8a3f',CLAY='#b06a42',RED='#c8402f',GLASS='#a9c6cc';
 const GOODS=['#d5432f','#e7a52e','#2f8a5c','#3678c2','#efe8d4','#8a4f9f','#e06a9a','#2fa7b0'],COVERS=['#a8433a','#2f6f92','#3f8a55','#d9b35a','#7a4f86','#c9c0a8','#39465a'];
 /** A steady stream of small differences, the same each time. */

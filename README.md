@@ -37,7 +37,7 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 - **Big map:** M (or a tap on the round map) opens the whole world. Drag, zoom, and tap anywhere for a yellow route, inside or outside the city.
 - **Flying:** a helicopter and a small plane, roof landings, and a parachute that opens by itself if you forget.
 - **Rides:** board the train at the station and the river launch at the terminal or the beach pier; walk about inside or on the roof.
-- **Beach and village:** a beach with people in beachwear (the player changes too), and cycle-vans, tractors, cyclists and walkers on the village roads.
+- **Beach and village:** a beach where grown-ups wear bikinis, swimsuits and trunks (the player changes too), and cycle-vans, tractors, cyclists and walkers on the village roads.
 - **Damage and traffic:** doors, bumpers and bonnets come off, tyres burst. Traffic turns at junctions, changes lanes, honks and pulls over for sirens.
 - **Weapons:** a pistol and a shotgun from the start; stick, hockey stick, slingshot and an automatic rifle on the phone. Blows knock people down; bullets kill. Money lies beside the dead (walk over it), and the police come. Children can never be hit. Six more missions use the new places.
 
@@ -124,7 +124,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-210 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
+211 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. Blood is slight and stylised, and can be switched off in settings. People get up again. There is no multiplayer.
 

@@ -1,7 +1,7 @@
 // Opponents for street races. They follow the race line in the gaps between traffic lanes.
-import {clamp,skirt} from './city-layout.js?v=dhaka-20';
-import {VEHICLES} from './rules.js?v=dhaka-20';
-import {vehicleModel} from './models.js?v=dhaka-20';
+import {clamp,skirt} from './city-layout.js?v=dhaka-21';
+import {VEHICLES} from './rules.js?v=dhaka-21';
+import {vehicleModel} from './models.js?v=dhaka-21';
 const CORNER=9,GAPS=[0,5.2,-5.2],SKILL=[.95,.87,.77];
 export const RIVAL_NAMES=['টাইগার রনি','বুলেট মিতু','তুফান শাকিল'];
 const COLORS=['#e8c14c','#8a4f8f','#2f7f68'];

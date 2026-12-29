@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {drifted} from '../dist/pbr.js?v=dhaka-20';import {relief,finish,FLOORS,WALLS} from '../dist/finish.js?v=dhaka-20';import {coat,clearCoats} from '../dist/shapes.js?v=dhaka-20';
+import {drifted} from '../dist/pbr.js?v=dhaka-21';import {relief,finish,FLOORS,WALLS} from '../dist/finish.js?v=dhaka-21';import {coat,clearCoats} from '../dist/shapes.js?v=dhaka-21';
 const calm={night:0,dusk:0,rain:0,mist:0,gold:0,sun:.2};
 test('the sky is pictured again only when it has really changed',()=>{assert.equal(drifted(calm,calm),0);assert.ok(drifted({...calm,sun:.25},calm)<1);assert.ok(drifted({...calm,sun:.4},calm)>1);assert.ok(drifted({...calm,night:.1},calm)>1);assert.ok(drifted({...calm,rain:.2},calm)>1);});
 test('a flat sheet has no bumps and a dark joint makes slopes that face each other',()=>{

@@ -1,7 +1,7 @@
 // A small workshop for smooth shapes: curved hulls, tubes, balls and rounded boxes gathered into a few meshes,
 // with lacquer and glass that mirror the sky.
 import * as THREE from './vendor/three.module.js';
-import {weather} from './surface.js?v=dhaka-20';
+import {weather} from './surface.js?v=dhaka-21';
 let light=false;
 /** Fewer corners for phones. */
 export const plainer=on=>{light=on;};

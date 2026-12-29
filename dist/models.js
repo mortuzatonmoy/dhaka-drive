@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {personModel,SKINS} from './human.js?v=dhaka-20';
-import {PAINT,lacquer,assemble,flowing,skinOf,label} from './shapes.js?v=dhaka-20';
-import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-20';
+import {personModel,childModel,SKINS} from './human.js?v=dhaka-21';
+import {PAINT,lacquer,assemble,flowing,skinOf,label} from './shapes.js?v=dhaka-21';
+import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-21';
 export {carModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel,policeModel};
 export {personModel};
 const span=(a,b,n,f)=>Array.from({length:n+1},(_,i)=>f(a+(b-a)*i/n));
@@ -167,13 +167,12 @@ export function planeModel(c='#e8c14c'){
 }
 /** A striped canopy with cords; the jumper hangs at the origin. */
 export function chuteModel(){const g=new THREE.Group();for(let k=0;k<9;k++){const a=(k-4)*.22,p=box(g,1.02,.12,2.3,Math.sin(a)*4.4,1.7+Math.cos(a)*4.4,0,k%2?'#fff1ce':'#d6432f');p.rotation.z=-a;if(k%2===0)for(const z of [-.9,.9])strut(g,[Math.sin(a)*4.4,1.7+Math.cos(a)*4.4,z],[Math.sign(k-4)*.24,1.45,0],.012,'#e9e6da');}bake(g);return g;}
-/** People at the seaside: shorts and tee, flowered shirt and cap, or a sundress and wide hat. */
+/** Grown-ups at the seaside: bikinis, swimsuits, trunks, or a flowered shirt with a straw hat. Children (`small`) always wear their everyday clothes. */
 export function beachModel(n=0,small=false){
- const style=n%3,top=['#2f9fb3','#f08a5d','#e95f8c','#f4c64e','#6bbf6a'][n%5],shorts=['#f4c64e','#2f6f92','#d6432f','#3f8a55'][n%4],m=personModel(top,false,{look:style===2?1:n%4===1?2:0,skin:SKINS[n%4],shorts:style===2?top:shorts}),g=m.group;
- if(style===0){box(m.body,.3,.09,.34,0,1.67,.05,shorts);}
- else if(style===1){for(let k=0;k<6;k++)box(m.body,.08,.08,.01,-.12+(k%3)*.12,.95+(k>>1)*.14,.131,'#fff1ce');box(m.body,.5,.04,.5,0,1.66,0,'#e8d29a');box(m.body,.28,.14,.28,0,1.72,0,'#e8d29a');}
- else{box(m.body,.64,.04,.64,0,1.66,0,'#f0dfb0');box(m.body,.28,.14,.28,0,1.72,0,'#f0dfb0');box(m.body,.29,.05,.29,0,1.69,0,'#d6432f');}
- if(small)g.scale.setScalar(.68);return m;
+ const tone=['#2f9fb3','#f08a5d','#d63d6e','#f4c64e','#3f8f6a'][n%5];if(small){const m=childModel(tone,n);m.group.scale.setScalar(.68);return m;}
+ const style=['bikini','shirt','swimsuit','bikini','trunks','bikini'][n%6],shorts=['#f4c64e','#2f6f92','#d6432f','#3f8a55'][n%4],skin=SKINS[(n*2+(n>>2))%5],lady=style==='bikini'||style==='swimsuit',m=personModel(tone,false,lady?{look:1,outfit:style,hair:['loose','bun','braid'][n%3],skin,pants:skin,build:[1,1.08,.95][(n>>1)%3]}:style==='trunks'?{look:n%4===2?2:0,outfit:'trunks',skin,shorts,build:[1,1.1][(n>>2)%2]}:{look:0,skin,shorts}),hat=(c,band)=>{box(m.body,.5,.03,.5,0,1.655,0,c);box(m.body,.27,.13,.27,0,1.72,0,c);box(m.body,.28,.04,.28,0,1.685,0,band);};
+ if(style==='shirt'){for(let k=0;k<6;k++)box(m.body,.08,.08,.01,-.12+(k%3)*.12,.95+(k>>1)*.14,.131,'#fff1ce');hat('#e8d29a','#c9a35c');}else if(lady&&n%4===0)hat('#f0dfb0',tone);
+ return m;
 }
 /** The village's flat cycle-van, with passengers or straw. */
 export function vanModel(n=0){const g=new THREE.Group();box(g,1.3,.1,2,0,.78,-.6,'#a67c46');for(const s of [-1,1])box(g,.06,.1,2,s*.64,.86,-.6,'#6f4f30');const wheels=[tyre(g,-.74,.44,-.7,.43,true),tyre(g,.74,.44,-.7,.43,true),tyre(g,0,.44,1.4,.43,true)];strut(g,[0,.74,.4],[0,.5,1.4],.04,'#3f5f66');strut(g,[0,.5,1.4],[0,1.45,1.1],.035,'#899582');box(g,.7,.05,.06,0,1.45,1.1,'#a9b19b');box(g,.28,.1,.3,0,1.14,.6,'#3c4b46');strut(g,[0,.7,.6],[0,1.1,.6],.04,'#3f5f66');
