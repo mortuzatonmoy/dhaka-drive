@@ -1,16 +1,16 @@
 // Life on Dhaka's pavements: tea-stall talk, hawkers, shoppers, bus queues, football, people crossing the road.
-import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-18';
+import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-19';
 import * as THREE from './vendor/three.module.js';
-import {HOUSES,ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,seededRandom,GRID_SIZE,blockIndex} from './city-layout.js?v=dhaka-18';
-import {alleyOf} from './landmarks.js?v=dhaka-18';
-import {zoneAt} from './districts.js?v=dhaka-18';
-import {sellerAt} from './streetlife.js?v=dhaka-18';
-import {sideOf} from './outlands.js?v=dhaka-18';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-18';
-import {thrown} from './crash.js?v=dhaka-18';
-import {gesture} from './gesture.js?v=dhaka-18';
-import {cloak,personModel,childModel,sit,stand,stride,sprawl,pace} from './human.js?v=dhaka-18';
-import {Batches,inView,isFar} from './batch.js?v=dhaka-18';
+import {HOUSES,ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,seededRandom,GRID_SIZE,blockIndex} from './city-layout.js?v=dhaka-19';
+import {alleyOf} from './landmarks.js?v=dhaka-19';
+import {zoneAt} from './districts.js?v=dhaka-19';
+import {sellerAt} from './streetlife.js?v=dhaka-19';
+import {sideOf} from './outlands.js?v=dhaka-19';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-19';
+import {thrown} from './crash.js?v=dhaka-19';
+import {gesture} from './gesture.js?v=dhaka-19';
+import {cloak,personModel,childModel,sit,stand,stride,sprawl,pace} from './human.js?v=dhaka-19';
+import {Batches,inView,isFar} from './batch.js?v=dhaka-19';
 const pick=(r,l)=>l[Math.floor(r()*l.length)],near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 /** Scenes by neighbourhood; a name listed twice is twice as common. */
 const MIX={old:['tea','tea','chat','fruit','veg','cobbler','paper','sweep'],market:['browse','browse','browse','browse','phone'],slum:['tea','veg','chat','chat','sweep','paper'],mid:['tea','fruit','chat','shop','paper','phone','sweep','cobbler'],posh:['chat','phone','phone','paper','sweep'],industry:['tea','tea','chat','fruit','phone']};

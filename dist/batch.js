@@ -1,16 +1,17 @@
 // Draws many people and vehicles in a few calls: every shape they share becomes one batch, and only those in view are sent.
 import * as THREE from './vendor/three.module.js';
-import {gloss,pane} from './shapes.js?v=dhaka-18';
-import {wearing} from './human.js?v=dhaka-18';
-import {FarField} from './low.js?v=dhaka-18';
-const cloth=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.82,vertexColors:true}),plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.88}),lacquer=gloss(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.62,vertexColors:true})),glass=gloss(pane.clone(),'glass');
+import {gloss,lacquer as varnish,pane} from './shapes.js?v=dhaka-19';
+import {textured} from './pbr.js?v=dhaka-19';
+import {wearing} from './human.js?v=dhaka-19';
+import {FarField} from './low.js?v=dhaka-19';
+const cloth=textured(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.86,vertexColors:true}),'cloth',26,.006),plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.88}),lacquer=varnish({color:'#ffffff'}),glass=gloss(pane.clone(),'glass');
 const dress=m=>m.material.map?m.material:m.material.transparent?glass:m.geometry.attributes.gloss?lacquer:m.geometry.attributes.color?cloth:plain;
 /** Is something at p worth drawing? eye is {x,z,yaw}: near things always are (they cast shadows), far ones only in front. */
 export function inView(p,eye,reach=150){if(!eye)return true;const dx=p.x-eye.x,dz=p.z-eye.z,d=Math.hypot(dx,dz);return d<34||d<reach&&dx*Math.sin(eye.yaw)+dz*Math.cos(eye.yaw)>d*.42;}
 /** Far enough for a stand-in? People shrink sooner than vehicles; `near` is the distance for a person. */
 export const isFar=(p,eye,near)=>Boolean(eye)&&Math.hypot(p.x-eye.x,p.z-eye.z,(eye.h||0))>near;
 /** A living face: eyes that blink, lips that move, brows that show the mood. iFace is (blink, mouth, mood). */
-const faces=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.82,vertexColors:true});
+const faces=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.58,vertexColors:true});
 faces.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float feat;attribute vec3 iFace;').replace('#include <begin_vertex>',`#include <begin_vertex>
 if(feat>.5){if(feat<1.5){float y=.173;transformed.y=y+(transformed.y-y)*(1.-.93*iFace.x)*(1.-.22*abs(iFace.z));transformed.z-=.006*iFace.x;}
 else if(feat<2.5){float low=step(transformed.y,.0885);transformed.y-=low*iFace.y*.017;transformed.y+=abs(transformed.x)*iFace.z*.3-.0025*iFace.z;transformed.x*=1.+.16*max(iFace.z,0.)-.2*iFace.y;}

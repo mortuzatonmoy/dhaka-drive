@@ -1,12 +1,13 @@
 // People: rounded bodies in the clothes Dhaka wears, many heads of hair, different builds, and limbs that bend.
 // Shapes are shared and colours are per person, so a crowd of one outfit is drawn in a few calls.
 import * as THREE from './vendor/three.module.js';
+import {textured} from './pbr.js?v=dhaka-19';
 const color=new THREE.Color(),tints=new Map(),shapes=new Map();
 let light=false;
 /** Fewer corners and fewer different heads, for phones. Call before anyone is made. */
 export const simplify=on=>{light=on;};
 /** A material whose colour tints the shades already painted on a shape. */
-export function tint(c){if(!tints.has(c))tints.set(c,new THREE.MeshStandardMaterial({color:c,roughness:.82,vertexColors:true}));return tints.get(c);}
+export function tint(c){if(!tints.has(c))tints.set(c,SKINS.includes(c)||c==='#b07a54'?new THREE.MeshStandardMaterial({color:c,roughness:.55,vertexColors:true}):textured(new THREE.MeshStandardMaterial({color:c,roughness:.86,vertexColors:true}),'cloth',26,.006));return tints.get(c);}
 /** A closed skin through oval rings from bottom to top: [y, half width, half depth, x, z, shade, tilt]. Shade may depend on the angle; tilt lifts the left side. */
 function loft(rings,sides=8){
  if(light)sides=Math.max(4,Math.round(sides*.6));

@@ -1,6 +1,6 @@
 // Shops keep hours: the shutters roll down one after another in the evening and go up again in the morning.
 import * as THREE from './vendor/three.module.js';
-import {assemble,PAINT} from './shapes.js?v=dhaka-18';
+import {assemble,PAINT} from './shapes.js?v=dhaka-19';
 const SHOPS=new Set(['shop','cafe','salon','cyber','depot','office']),COLORS=['#7f8f8c','#5f7f94','#8d6f5a','#6f8a6c','#9aa3a0'],M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),S=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0),C=new THREE.Color();
 export const keepsHours=d=>SHOPS.has(d.room)&&!d.site&&!d.lane;
 /** Opening and closing time of one shop, in hours. Eating places stay open longest. */

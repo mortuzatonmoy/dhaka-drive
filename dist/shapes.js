@@ -1,7 +1,7 @@
 // A small workshop for smooth shapes: curved hulls, tubes, balls and rounded boxes gathered into a few meshes,
 // with lacquer and glass that mirror the sky.
 import * as THREE from './vendor/three.module.js';
-import {weather} from './surface.js?v=dhaka-18';
+import {weather} from './surface.js?v=dhaka-19';
 let light=false;
 /** Fewer corners for phones. */
 export const plainer=on=>{light=on;};
@@ -16,14 +16,25 @@ vGloss=gloss;{vec4 wp=vec4(transformed,1.);
 wp=instanceMatrix*wp;
 #endif
 vAt=(modelMatrix*wp).xyz;}`);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uSky;uniform float uNight;varying float vGloss;varying vec3 vAt;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(vGloss>.05&&vGloss<1.5)roughnessFactor=mix(roughnessFactor,.22,min(1.,vGloss*1.6));').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uSky;uniform float uNight;varying float vGloss;varying vec3 vAt;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(vGloss>.05&&vGloss<1.5){roughnessFactor=mix(roughnessFactor,.22,min(1.,vGloss*1.6));}').replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+if(vGloss>.05&&vGloss<1.5){vec3 c=diffuseColor.rgb;float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b));
+#ifndef GLASS
+ // Shiny and grey is chrome or steel; the rest is paint under a clear coat.
+ steel=smoothstep(.55,.64,vGloss)*(1.-smoothstep(.16,.4,(hi-lo)/max(hi,.02)))*step(.02,hi);metalnessFactor=max(steel,.38*smoothstep(.1,.4,vGloss)*smoothstep(.12,.4,(hi-lo)/max(hi,.02)));roughnessFactor=mix(roughnessFactor,.34-.2*vGloss,steel);
+#endif
+}`).replace('void main() {','void main() {\nfloat steel=0.;').replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+#ifdef USE_CLEARCOAT
+if(vGloss>.05&&vGloss<1.5){float on=smoothstep(.1,.4,vGloss)*(1.-steel);material.clearcoat=on;material.clearcoatRoughness=.06;material.roughness=mix(material.roughness,.36,on);}else material.clearcoat=0.;
+#endif`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 if(vGloss>1.5)totalEmissiveRadiance+=diffuseColor.rgb*(.12+uNight*1.3);
 else if(vGloss>.05){vec3 n=normalize(normal),v=normalize(vViewPosition);float fr=pow(1.-clamp(dot(n,v),0.,1.),4.);
  vec3 r=(vec4(reflect(-v,n),0.)*viewMatrix).xyz;
  // Sky above, a dark street below, and soft streaks that slide along as things move.
  float up=smoothstep(-.12,.16,r.y),wave=.86+.24*sin(r.x*7.+vAt.x*.33)*sin(r.z*6.+vAt.z*.31);
+ #ifndef USE_ENVMAP
  vec3 env=mix(uSky*.16+.015,uSky*(.72+.45*max(0.,r.y))*wave,up);
  totalEmissiveRadiance+=env*vGloss*(.13+.75*fr);
+#endif
 #ifdef GLASS
  diffuseColor.a=clamp(diffuseColor.a+fr*.6+up*.1,0.,1.);
 #endif
@@ -32,10 +43,15 @@ else if(vGloss>.05){vec3 n=normalize(normal),v=normalize(vViewPosition);float fr
  };
  material.customProgramCacheKey=()=>'gloss-'+name;return material;
 }
+const lacquers=[];let deep=true;
+/** Paint under a clear coat, as on cars. */
+export function lacquer(o){const m=gloss(new THREE.MeshPhysicalMaterial({roughness:.62,vertexColors:true,clearcoat:deep?1:0,...o}));lacquers.push(m);return m;}
+/** The clear coat costs the graphics card a little more, so weak ones do without. */
+export function clearCoats(on){deep=on;for(const m of lacquers)if((m.clearcoat>0)!==on){m.clearcoat=on?1:0;m.needsUpdate=true;}}
 const coats=new Map();
 /** Lacquer of one colour, laid over the shades already in a shape. */
-export function coat(c){if(!coats.has(c))coats.set(c,gloss(new THREE.MeshStandardMaterial({color:c,roughness:.62,vertexColors:true})));return coats.get(c);}
-export const pane=gloss(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.12,vertexColors:true,transparent:true,opacity:.5,depthWrite:false}),'glass');
+export function coat(c){if(!coats.has(c))coats.set(c,lacquer({color:c}));return coats.get(c);}
+export const pane=gloss(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.05,vertexColors:true,transparent:true,opacity:.5,depthWrite:false}),'glass');
 const color=new THREE.Color(),cubeFlat=new THREE.BoxGeometry(1,1,1).toNonIndexed(),v=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),place=new THREE.Matrix4(),q=new THREE.Quaternion(),nm=new THREE.Matrix3();
 const made=new Map();
 const share=(key,make)=>{if(!made.has(key)){const g=make(),f=g.index?g.toNonIndexed():g;made.set(key,f);}return made.get(key);};

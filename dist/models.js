@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {personModel,SKINS} from './human.js?v=dhaka-18';
-import {PAINT,gloss,assemble} from './shapes.js?v=dhaka-18';
-import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-18';
+import {personModel,SKINS} from './human.js?v=dhaka-19';
+import {PAINT,lacquer,assemble} from './shapes.js?v=dhaka-19';
+import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-19';
 export {carModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel,policeModel};
 export {personModel};
 const materials=new Map(),cube=new THREE.BoxGeometry(1,1,1),headGeometry=new THREE.SphereGeometry(.16,8,6);
@@ -141,19 +141,19 @@ export function weaponModel(id){const g=new THREE.Group();if(id==='stick')box(g,
  const wood='#7a4a2a',steel='#2a2e32';box(g,.044,.066,.24,0,.035,.05,steel);cyl(g,.0155,.62,0,.056,.46,steel,9).rotation.x=Math.PI/2;cyl(g,.014,.5,0,.022,.4,'#1d2023',8).rotation.x=Math.PI/2;box(g,.056,.05,.17,0,.02,.36,wood);for(let k=0;k<5;k++)box(g,.058,.052,.008,0,.02,.3+k*.03,'#5e3519');box(g,.036,.07,.13,0,-.005,-.12,wood).rotation.x=.3;box(g,.042,.115,.2,0,-.045,-.26,wood).rotation.x=.12;box(g,.044,.125,.02,0,-.058,-.365,'#1a1c1e');box(g,.012,.04,.006,0,-.02,.03,steel);box(g,.012,.006,.08,0,-.038,-.005,steel);box(g,.008,.012,.01,0,.078,.75,'#c9a24a');
 }else if(id==='rifle'){
  const steel='#282c2f',wood='#6e4527';box(g,.044,.075,.3,0,.035,.06,steel);cyl(g,.012,.42,0,.05,.5,steel,8).rotation.x=Math.PI/2;cyl(g,.011,.22,0,.078,.36,steel,7).rotation.x=Math.PI/2;box(g,.05,.05,.2,0,.032,.31,wood);for(const [y,z,a]of [[-.05,.13,.12],[-.12,.15,.32],[-.18,.185,.55]])box(g,.03,.085,.062,0,y,z,'#1c1f22').rotation.x=-a;box(g,.03,.1,.045,0,-.045,-.03,'#241d18').rotation.x=.3;box(g,.036,.085,.24,0,-.005,-.21,wood).rotation.x=.1;box(g,.04,.12,.02,0,-.018,-.335,'#1a1c1e');box(g,.01,.05,.012,0,.085,.66,steel);box(g,.018,.02,.03,0,.085,.13,steel);
-}bake(g);return g;}
+}bake(g,[],.62);return g;}
 /** A folded bundle of notes with its band, for picking up. */
 export function cashModel(){const g=new THREE.Group();for(let k=0;k<4;k++){const n=box(g,.3,.014,.14,(k%2?.05:-.03),.012+k*.015,(k-1.5)*.03,k%2?'#7fa67c':'#9ab88a');n.rotation.y=(k-1.5)*.32;}box(g,.05,.066,.15,0,.035,0,'#e8ddb8').rotation.y=.1;bake(g);return g;}
-const painted=gloss(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.65}));
+const painted=lacquer({roughness:.65});
 /** Merge a model's still parts into one mesh, so a detailed car costs one draw call. */
-export function bake(root,keep=[]){
+export function bake(root,keep=[],sheen=0){
  root.updateMatrixWorld(true);const skip=new Set(keep),inverse=root.matrixWorld.clone().invert(),solid=[],clear=[];
  // Lettering keeps its own material, and glass is gathered apart because light passes through it.
  (function walk(o){if(skip.has(o))return;if(o.isMesh&&!o.userData.label)(o.material.transparent?clear:solid).push(o);for(const child of o.children)walk(child);})(root);
  const v=new THREE.Vector3(),m=new THREE.Matrix4(),nm=new THREE.Matrix3(),merge=(parts,material)=>{
   let n=0;const flats=parts.map(p=>{const f=p.geometry.index?p.geometry.toNonIndexed():p.geometry;n+=f.attributes.position.count;return f;}),position=new Float32Array(n*3),normal=new Float32Array(n*3),tint=new Float32Array(n*3),shine=new Float32Array(n);let k=0;
   parts.forEach((p,j)=>{m.multiplyMatrices(inverse,p.matrixWorld);nm.getNormalMatrix(m);const flat=flats[j],a=flat.attributes.position,b=flat.attributes.normal,g=flat.attributes.gloss,c=p.material.color,shade=p.material.vertexColors&&flat.attributes.color;
-   for(let i=0;i<a.count;i++,k++){v.fromBufferAttribute(a,i).applyMatrix4(m);position[k*3]=v.x;position[k*3+1]=v.y;position[k*3+2]=v.z;v.fromBufferAttribute(b,i).applyMatrix3(nm).normalize();normal[k*3]=v.x;normal[k*3+1]=v.y;normal[k*3+2]=v.z;tint[k*3]=c.r*(shade?shade.getX(i):1);tint[k*3+1]=c.g*(shade?shade.getY(i):1);tint[k*3+2]=c.b*(shade?shade.getZ(i):1);if(g)shine[k]=g.getX(i);}
+   for(let i=0;i<a.count;i++,k++){v.fromBufferAttribute(a,i).applyMatrix4(m);position[k*3]=v.x;position[k*3+1]=v.y;position[k*3+2]=v.z;v.fromBufferAttribute(b,i).applyMatrix3(nm).normalize();normal[k*3]=v.x;normal[k*3+1]=v.y;normal[k*3+2]=v.z;tint[k*3]=c.r*(shade?shade.getX(i):1);tint[k*3+1]=c.g*(shade?shade.getY(i):1);tint[k*3+2]=c.b*(shade?shade.getZ(i):1);shine[k]=g?g.getX(i):sheen;}
    if(flat!==p.geometry)flat.dispose();p.removeFromParent();});
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(position,3));geometry.setAttribute('normal',new THREE.BufferAttribute(normal,3));geometry.setAttribute('color',new THREE.BufferAttribute(tint,3));geometry.setAttribute('gloss',new THREE.BufferAttribute(shine,1));
   const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=!material.transparent;mesh.receiveShadow=true;mesh.userData.baked=true;root.add(mesh);return mesh;};
@@ -162,6 +162,6 @@ export function bake(root,keep=[]){
 export function vehicleModel(kind,color){
  const m=kind==='heli'?heliModel(color):kind==='plane'?planeModel(color):kind==='gt'||kind==='storm'?supercarModel(color):kind==='cng'?cngModel(color):kind==='rickshaw'?rickshawModel(color):kind==='bike'?bicycleModel(color):kind==='bus'?busModel(color):kind==='moto'?motoModel(color):kind==='superbike'?superbikeModel(color):kind==='leguna'?legunaModel(color):kind==='ambulance'?ambulanceModel(color):kind==='police'||kind==='rab'?policeModel(kind==='rab'):carModel(color);
  const driver=m.driver||m.rider||null;for(const w of m.wheels)bake(w);if(driver)bake(driver.group);
- bake(m.group,[...m.wheels,...(driver?[driver.group]:[]),...(m.lamps||[]),...(m.spin||[])]);for(const p of m.spin||[])bake(p);
+ bake(m.group,[...m.wheels,...(driver?[driver.group]:[]),...(m.lamps||[]),...(m.spin||[])],m.spin?.5:0);for(const p of m.spin||[])bake(p,[],.5);
  return {...m,driver,dispose(){m.group.removeFromParent();m.group.traverse(o=>{if(o.userData.baked)o.geometry.dispose();});}};
 }

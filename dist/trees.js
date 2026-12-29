@@ -1,9 +1,9 @@
 // Trees of Bangladesh: mango, krishnachura, coconut palm, banyan and banana. Each has a leafy shape for close by and a
 // plain one for far away; the crown takes its colour from the instance and stirs a little in the wind.
 import * as THREE from './vendor/three.module.js';
-import {Rough,OWN,TOP} from './low.js?v=dhaka-18';
-import {weather} from './surface.js?v=dhaka-18';
-import {seededRandom} from './city-layout.js?v=dhaka-18';
+import {Rough,OWN,TOP} from './low.js?v=dhaka-19';
+import {weather} from './surface.js?v=dhaka-19';
+import {seededRandom} from './city-layout.js?v=dhaka-19';
 export const TREES=['mango','krishna','palm','banyan','banana','kadam'];
 /** Crown radius and height at size 1, used by the skyline and by anyone who must keep clear. */
 export const CROWN={mango:{r:2.2,y:4.2,h:2.1},krishna:{r:3,y:5.1,h:1},palm:{r:1.8,y:7.6,h:.7},banyan:{r:4.6,y:5.6,h:2.3},banana:{r:1,y:2,h:1},kadam:{r:2.1,y:5,h:1.9}};
@@ -63,11 +63,11 @@ export function treeShape(kind,near=true){const key=kind+near;if(!made.has(key))
 /** Bark keeps its own colour, the crown takes the instance's, and high parts sway. */
 export const treeMaterial=(()=>{
  const m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.92,vertexColors:true});
- m.onBeforeCompile=s=>{s.uniforms.uTime=weather.uTime;s.uniforms.uWind=weather.uWind;s.uniforms.uKadam=weather.uKadam;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float role;uniform float uTime,uWind,uKadam;').replace('#include <color_vertex>',`#include <color_vertex>
+ m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vLeaf;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.96,.6,vLeaf);');s.uniforms.uTime=weather.uTime;s.uniforms.uWind=weather.uWind;s.uniforms.uKadam=weather.uKadam;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float role;varying float vLeaf;uniform float uTime,uWind,uKadam;').replace('#include <color_vertex>',`#include <color_vertex>
 #ifdef USE_INSTANCING_COLOR
 vColor=role<.5||role>2.5?color:color*instanceColor;
 #endif`).replace('#include <begin_vertex>',`#include <begin_vertex>
-if(role>2.5)transformed*=step(.5,uKadam);
+vLeaf=step(.5,role);if(role>2.5)transformed*=step(.5,uKadam);
 #ifdef USE_INSTANCING
 {float ph=instanceMatrix[3].x*.21+instanceMatrix[3].z*.17,hi=max(0.,position.y-1.2);transformed.x+=hi*hi*.0022*uWind*sin(uTime*1.3+ph);transformed.z+=hi*hi*.0017*uWind*sin(uTime*1.7+ph*1.7);if(role>.5)transformed.y+=.03*uWind*sin(uTime*3.1+position.x*2.3+position.z*1.9+ph);}
 #endif`);};

@@ -1,7 +1,8 @@
 // The player's own body: a leather jacket and dark glasses, a waist that bends, feet that roll, and a walk and a run drawn
 // from how people really move. The rules for speed and stride are pure; only `hero` builds meshes.
 import * as THREE from './vendor/three.module.js';
-import {kit,personModel,tint} from './human.js?v=dhaka-18';
+import {textured} from './pbr.js?v=dhaka-19';
+import {kit,personModel,tint} from './human.js?v=dhaka-19';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,RAD=Math.PI/180;
 export const WALK=2.2,RUN=6,SPRINT=8.4;
 /** Speed after dt: quick off the mark, then a longer pull up to full sprint; stopping takes a step or two. */
@@ -104,7 +105,7 @@ const parts={
  boot:()=>shape('hero-boot',()=>[loft([[-.058,.043,.106,0,.046,'#4a4a4a'],[-.04,.045,.109,0,.046,'#4a4a4a'],[-.036,.043,.106,0,.045],[-.01,.041,.092,0,.036],[.018,.039,.056,0,.006,'#dadada'],[.052,.04,.047,0,0]],12)]),
  watch:()=>shape('hero-watch',()=>[loft([[-.272,.034,.038,0,0,'#d8b45f'],[-.252,.034,.038,0,0,'#f2d58c']],10)])
 };
-let polish=null;const shine=c=>new THREE.MeshStandardMaterial({color:c,roughness:.46,metalness:.05,vertexColors:true,side:THREE.DoubleSide});
+let polish=null;const shine=c=>textured(new THREE.MeshStandardMaterial({color:c,roughness:.42,vertexColors:true,side:THREE.DoubleSide}),'leather',30,.005,210);
 /** Give a person a waist, so that the chest can lean and turn over the hips. */
 export function waist(m){m.arms.forEach(a=>a.rotation.order='YXZ');const chest=new THREE.Group();chest.position.y=WAIST;m.body.add(chest);for(const o of [...m.body.children]){if(o===chest||m.legs.includes(o)||o.geometry?.userData.key==='human-hips'||o.userData.low)continue;o.position.y-=WAIST;chest.add(o);}m.chest=chest;return m;}
 export function hero(){return kit.detailed(()=>{

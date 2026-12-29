@@ -1,8 +1,8 @@
 // Furniture and fittings for the rooms: soft sofas, beds with nets of cloth, fans that turn, sets that flicker, windows
 // with curtains, lamps and plants. Each is modelled once and shared.
 import * as THREE from './vendor/three.module.js';
-import {assemble,PAINT} from './shapes.js?v=dhaka-18';
-import {DECOR} from './decor.js?v=dhaka-18';
+import {assemble,PAINT} from './shapes.js?v=dhaka-19';
+import {DECOR} from './decor.js?v=dhaka-19';
 const WOOD='#6d4a33',DARK='#3d2c22',CREAM='#efe6d2';
 const DRAW={
  sofa(k){k.soft(2.5,.34,.95,0,.3,0,PAINT,{r:.1});k.soft(2.5,.72,.26,0,.62,.4,PAINT,{r:.11,rx:.12});for(const s of [-1,1]){k.soft(.26,.52,.95,s*1.24,.42,0,PAINT,{r:.11});k.soft(1.08,.18,.74,s*.56,.53,-.08,PAINT,{r:.08});k.soft(.4,.38,.14,s*.86,.76,.2,s>0?'#e8d7a0':'#c9564a',{r:.07,rx:.3,rz:s*.15});}for(const x of [-1.1,1.1])for(const z of [-.36,.36])k.tube([x,.14,z],[x,0,z],.04,DARK);},

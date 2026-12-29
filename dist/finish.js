@@ -27,10 +27,19 @@ export const WALLS={
  cloth:{size:.8,at(u,v,a,b,x,y){if(v<.28)return dim(b,(.88+.12*cloud(u*60,v*8,60))*((u*4)%1<.05?.7:1));const f=(u*4)%1;return dim(a,(.8+.3*Math.sin(f*Math.PI))*(.9+.16*hash(x,y)));}}
 };
 const kept=new Map();
-function sheet(design,a,b,w,h){const data=new Uint8Array(w*h*4),A=hex(a),B=hex(b);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=design.at((x+.5)/w,(y+.5)/h,A,B,x,y),k=(y*w+x)*4;data[k]=Math.max(0,Math.min(255,c[0]));data[k+1]=Math.max(0,Math.min(255,c[1]));data[k+2]=Math.max(0,Math.min(255,c[2]));data[k+3]=255;}const t=new THREE.DataTexture(data,w,h);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t;}
+function sheet(design,a,b,w,h){const data=new Uint8Array(w*h*4),A=hex(a),B=hex(b);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=design.at((x+.5)/w,(y+.5)/h,A,B,x,y),k=(y*w+x)*4;data[k]=Math.max(0,Math.min(255,c[0]));data[k+1]=Math.max(0,Math.min(255,c[1]));data[k+2]=Math.max(0,Math.min(255,c[2]));data[k+3]=255;}const t=new THREE.DataTexture(data,w,h);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;t.userData={data,w,h};return t;}
+/** How deep the joints of each surface are. */
+const DEEP={planks:.7,tiles:1.1,fancy:.22,marble:.12,mosaic:.1,cement:.7,red:.3,carpet:.7,saf:.4,plaster:.5,paper:.16,brick:1.7,tin:1.6,panel:.8,ceramic:.9,cloth:.7};
+/** Bumps read off a picture whose joints are dark: x and y lean, and how rough it is, as two more pictures. */
+export function relief(data,w,h,deep,rough){
+ const lum=new Float32Array(w*h),n=new Uint8Array(w*h*4),r=new Uint8Array(w*h*4);let mean=0;for(let k=0;k<w*h;k++){lum[k]=(data[k*4]*.3+data[k*4+1]*.59+data[k*4+2]*.11)/255;mean+=lum[k]/(w*h);}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=y*w+x,dx=(lum[y*w+(x+1)%w]-lum[y*w+(x+w-1)%w])*deep*1.6,dy=(lum[((y+1)%h)*w+x]-lum[((y+h-1)%h)*w+x])*deep*1.6,l=Math.hypot(dx,dy,1);n[k*4]=127.5-dx/l*127.5;n[k*4+1]=127.5-dy/l*127.5;n[k*4+2]=127.5+127.5/l;n[k*4+3]=255;const v=Math.max(.06,Math.min(1,rough+Math.max(0,mean-lum[k])*.9*Math.min(1,deep)));r[k*4]=r[k*4+2]=0;r[k*4+1]=v*255;r[k*4+3]=255;}
+ return {n,r};
+}
+const plate=(data,w,h)=>{const t=new THREE.DataTexture(data,w,h);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t;};
 /** A material for a floor or a wall; made once and kept, a dozen at most. */
 export function finish(kind,type,a,b,fine=256){
- const key=[kind,type,a,b].join();if(!kept.has(key)){const d=(kind==='floor'?FLOORS:WALLS)[type],map=sheet(d,a,b,fine,fine);kept.set(key,new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:d.shine??.85,metalness:0}));if(kept.size>14){const [old,m]=kept.entries().next().value;m.map.dispose();m.dispose();kept.delete(old);}}
+ const key=[kind,type,a,b].join();if(!kept.has(key)){const d=(kind==='floor'?FLOORS:WALLS)[type],map=sheet(d,a,b,fine,fine);const q=relief(map.userData.data,fine,fine,DEEP[type]??.4,d.shine??.85);map.userData={};kept.set(key,new THREE.MeshStandardMaterial({map,normalMap:plate(q.n,fine,fine),roughnessMap:plate(q.r,fine,fine),vertexColors:true,roughness:1,metalness:type==='tin'?.55:0}));if(kept.size>14){const [old,m]=kept.entries().next().value;for(const t of [m.map,m.normalMap,m.roughnessMap])t.dispose();m.dispose();kept.delete(old);}}
  return kept.get(key);
 }
 /** A flat sheet w by h with the corners in shade: `dark` gives the light 0-1 at a point from its middle. */
