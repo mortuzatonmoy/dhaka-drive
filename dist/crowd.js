@@ -1,16 +1,16 @@
 // Life on Dhaka's pavements: tea-stall talk, hawkers, shoppers, bus queues, football, people crossing the road.
-import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-16';
+import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-17';
 import * as THREE from './vendor/three.module.js';
-import {HOUSES,ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,seededRandom,GRID_SIZE,blockIndex} from './city-layout.js?v=dhaka-16';
-import {alleyOf} from './landmarks.js?v=dhaka-16';
-import {zoneAt} from './districts.js?v=dhaka-16';
-import {sellerAt} from './streetlife.js?v=dhaka-16';
-import {sideOf} from './outlands.js?v=dhaka-16';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-16';
-import {thrown} from './crash.js?v=dhaka-16';
-import {gesture} from './gesture.js?v=dhaka-16';
-import {cloak,personModel,childModel,sit,stand,stride,sprawl,pace} from './human.js?v=dhaka-16';
-import {Batches,inView,isFar} from './batch.js?v=dhaka-16';
+import {HOUSES,ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,seededRandom,GRID_SIZE,blockIndex,rampAt,roadIndex} from './city-layout.js?v=dhaka-17';
+import {alleyOf} from './landmarks.js?v=dhaka-17';
+import {zoneAt} from './districts.js?v=dhaka-17';
+import {sellerAt} from './streetlife.js?v=dhaka-17';
+import {sideOf} from './outlands.js?v=dhaka-17';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-17';
+import {thrown} from './crash.js?v=dhaka-17';
+import {gesture} from './gesture.js?v=dhaka-17';
+import {cloak,personModel,childModel,sit,stand,stride,sprawl,pace} from './human.js?v=dhaka-17';
+import {Batches,inView,isFar} from './batch.js?v=dhaka-17';
 const pick=(r,l)=>l[Math.floor(r()*l.length)],near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 /** Scenes by neighbourhood; a name listed twice is twice as common. */
 const MIX={old:['tea','tea','chat','fruit','veg','cobbler','paper','sweep'],market:['browse','browse','browse','browse','phone'],slum:['tea','veg','chat','chat','sweep','paper'],mid:['tea','fruit','chat','shop','paper','phone','sweep','cobbler'],posh:['chat','phone','phone','paper','sweep'],industry:['tea','tea','chat','fruit','phone']};
@@ -115,7 +115,7 @@ export class Crowd{
  /** Decide which scenes are near enough to people, and fill them from the pool. */
  cast(p,walls,hour,rain,friday){
   const all=visibleBlocks(p.x,p.z).flatMap(b=>this.at(b.i,b.j)).map(s=>({s,d:near(s,p)})).filter(o=>o.d<this.reach+45&&!o.s.broken&&isOn(o.s.kind,hour,rain,friday)).sort((a,b)=>a.d-b.d);
-  for(const {s}of all)s.ok??=!pointBlocked(s.x,s.z,walls.filter(o=>o.kind!=='person'),s.kind==='cross'||s.kind==='jog'||s.kind==='tag'?0:.25)||s.kind==='fishing'||s.kind==='jog';
+  for(const {s}of all)s.ok??=!(s.kind==='cross'&&rampAt(roadIndex(s.x),blockIndex(s.z)))&&(!pointBlocked(s.x,s.z,walls.filter(o=>o.kind!=='person'),s.kind==='cross'||s.kind==='jog'||s.kind==='tag'?0:.25)||s.kind==='fishing'||s.kind==='jog');
   const scenes=all.filter(o=>o.s.ok),free=[],want=new Map();let grown=0,small=0;const adults=this.list.filter(a=>!a.child).length,kids=this.list.length-adults;this.scenes=scenes.map(o=>o.s);
   for(const {s,d}of scenes){if(d>this.reach)break;s.people.forEach((q,n)=>{if(q.child?small<kids:grown<adults){q.child?small++:grown++;want.set(s.id+'/'+n,{s,q,d});}});}
   for(const a of this.list){if(a.crash||this.time<a.flee){if(a.slot)want.delete(a.slot.key);continue;}if(a.slot&&want.has(a.slot.key))want.delete(a.slot.key);else free.push(a);}

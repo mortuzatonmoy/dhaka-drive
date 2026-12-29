@@ -1,9 +1,10 @@
 // Police cars chase along the street grid; an officer continues on foot when the player does.
-import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-16';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-16';
-import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-16';
-import {stride,stand,sprawl} from './human.js?v=dhaka-16';
-import {vehicleModel,personModel,bake} from './models.js?v=dhaka-16';
+import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-17';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-17';
+import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-17';
+import {stride,stand,sprawl} from './human.js?v=dhaka-17';
+import {rampLift} from './ramps.js?v=dhaka-17';
+import {vehicleModel,personModel,bake} from './models.js?v=dhaka-17';
 const onRoad=v=>{const i=roadIndex(v);return Math.abs(v-ROAD_CENTERS[i])<13?i:-1;};
 /** Where should a car at p steer next to reach t without cutting through a block? */
 /** Between the city and the land outside, everyone goes through the same two gates on the middle street. */
@@ -38,7 +39,7 @@ export function stepPursuit(u,t,dt,max,obstacles=[],ram=false){
  u.yaw+=clamp(d,-3.1*dt,3.1*dt);let goal=Math.abs(d)>.5?6:max;if(!w.final&&gap<18)goal=Math.min(goal,10);
  if(w.final&&range<16&&!ram)goal=Math.min(goal,Math.max(Math.abs(t.speed||0),(range-4.6)*1.4));if((range<4.4||w.final&&gap<2.5)&&!ram)goal=0;
  u.speed+=clamp(goal-u.speed,-22*dt,11*dt);u.speed=Math.max(0,u.speed);
- const x=u.x+Math.sin(u.yaw)*u.speed*dt,z=u.z+Math.cos(u.yaw)*u.speed*dt;let moved=false;if(obstacles.some(o=>o.kind==='island'||o.kind==='divider'))obstacles=obstacles.filter(o=>o.kind!=='island'&&o.kind!=='divider');
+ const x=u.x+Math.sin(u.yaw)*u.speed*dt,z=u.z+Math.cos(u.yaw)*u.speed*dt;let moved=false;if(obstacles.some(o=>o.kind==='island'||o.kind==='divider'||o.kind==='ramp'))obstacles=obstacles.filter(o=>o.kind!=='island'&&o.kind!=='divider'&&o.kind!=='ramp');
  if(!pointBlocked(x,u.z,obstacles,1)){moved=moved||Math.abs(x-u.x)>.001;u.x=x;}if(!pointBlocked(u.x,z,obstacles,1)){moved=moved||Math.abs(z-u.z)>.001;u.z=z;}
  const round=sideOf(u)==='city'&&skirt(u.x,u.z,2);if(round){u.x=round.x;u.z=round.z;}
  if(strip&&Math.abs(u.x-strip.x)<strip.hx+1.05&&Math.abs(u.z-strip.z)<strip.hz+1.05)u.x=strip.x+way*(strip.hx+1.05);
@@ -131,7 +132,7 @@ export class PoliceForce{
   this.bust=grabbing?this.bust+dt:Math.max(0,this.bust-dt*1.5);if(this.bust>(t.onFoot?2.2:3.6)){this.bust=0;out.busted=true;}
   out.grabbing=grabbing;return out;
  }
- draw(u,stars){const g=u.model.group;const pose=u.air?tossPose(u.air,1.7):{y:0,roll:0,pitch:0},hill=sideOf(u)==='west';g.position.set(u.x,groundHeight(u.x,u.z)+pose.y,u.z);g.rotation.order='YXZ';g.rotation.set(pose.pitch-(hill?Math.atan(gradeAt(u.x,u.z,u.yaw)):0),u.yaw,pose.roll);u.model.wheels.forEach(w=>w.rotation.x+=u.speed*.045);
+ draw(u,stars){const g=u.model.group;const pose=u.air?tossPose(u.air,1.7):{y:0,roll:0,pitch:0},hill=sideOf(u)==='west';g.position.set(u.x,groundHeight(u.x,u.z)+pose.y+rampLift(u.x,u.z,99),u.z);g.rotation.order='YXZ';g.rotation.set(pose.pitch-(hill?Math.atan(gradeAt(u.x,u.z,u.yaw)):0),u.yaw,pose.roll);u.model.wheels.forEach(w=>w.rotation.x+=u.speed*.045);
   const on=stars&&Math.floor(this.time*2.6)%2;u.model.lamps[0].material.color.set(on?'#ff4a3d':'#6b2623');u.model.lamps[1].material.color.set(stars&&!on?'#4a8cff':'#23406e');
   const o=u.officer,f=u.foot;o.group.visible=Boolean(f);if(f){o.group.position.set(f.x,sideOf(f)==='city'?.22:groundHeight(f.x,f.z)+.03,f.z);o.group.rotation.set(0,f.yaw,0);if(f.dead){const k=Math.min(1,(this.time-f.dead)*3.2),e=k*k;o.group.rotation.z=f.side*e*Math.PI/2;o.group.position.y+=.2*e;stand(o);sprawl(o,e,f.side);}else if(f.stun>0||f.phase===f.last){stand(o);if(f.stun>0)o.arms.forEach(a=>a.rotation.x=-2.4);}else stride(o,f.phase,.8);f.last=f.phase;}if(u.model.driver)u.model.driver.group.visible=!f;
  }

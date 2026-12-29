@@ -1,10 +1,10 @@
 // Nitro, drifting, near misses and the combo chain. Pure rules: no DOM or Three.js.
-import {clamp} from './city-layout.js?v=dhaka-16';
+import {clamp} from './city-layout.js?v=dhaka-17';
 export const MAX_MULT=5,MAX_POINTS=600;
 export const DRIFT_SLIP=.2,DRIFT_SPEED=7;
 export const isDrifting=car=>Math.abs(car.slip||0)>DRIFT_SLIP&&Math.abs(car.speed)>DRIFT_SPEED;
 /** The specification while nitro is burning. */
-export const boosted=spec=>({...spec,max:spec.max*1.28,accel:spec.accel*2.1});
+export const boosted=spec=>({...spec,max:Math.min(spec.top||Infinity,spec.max*1.28),accel:spec.accel*2.1});
 /** Did the car just squeeze past another vehicle? Both use {x,z}; velocity is optional. */
 export function nearMiss(car,other){
  const speed=Math.abs(car.speed);if(speed<Math.max(7,car.spec.max*.5))return false;

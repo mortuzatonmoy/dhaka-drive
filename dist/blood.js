@@ -1,6 +1,6 @@
 // A little stylised blood when somebody is run over: a few drops in the air and a small stain that fades.
 import * as THREE from './vendor/three.module.js';
-import {groundHeight,sideOf} from './outlands.js?v=dhaka-16';
+import {groundHeight,sideOf} from './outlands.js?v=dhaka-17';
 /** How much: nothing for a stumble, a few drops for a knock, at most a small stain. */
 export const bleeding=speed=>speed<4?null:{drops:Math.min(12,3+Math.round(speed*.55)),stain:Math.min(.62,.16+speed*.024)};
 const LAST=32;

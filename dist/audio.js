@@ -1,11 +1,11 @@
 // Engine and horn are recordings; everything else comes from sfx.js.
-import {Effects} from './sfx.js?v=dhaka-16';
+import {Effects} from './sfx.js?v=dhaka-17';
 const asset=name=>new URL('./audio/'+name,import.meta.url).href;
 export const STATIONS=[];
 /** Made engines laid over the recording, each with its own voice: firing note in Hz at rest, per gear and within a gear. */
-export const VOICES={bus:{idle:31,gear:3,rise:25,pull:5,span:3.6,tone:240,open:9,chop:.34,volume:.4},cng:{idle:58,gear:9,rise:52,pull:12,span:4.2,tone:820,open:42,chop:.7,beat:17,volume:.13},moto:{idle:52,gear:13,rise:96,pull:20,span:6,tone:620,open:58,chop:.55,volume:.17},car:{idle:40,gear:6,rise:44,pull:8,span:5,tone:380,open:16,chop:.16,volume:.1}};
+export const VOICES={bus:{idle:31,gear:3,rise:25,pull:5,span:3.6,tone:240,open:9,chop:.34,volume:.4},cng:{idle:58,gear:9,rise:52,pull:12,span:4.2,tone:820,open:42,chop:.7,beat:17,volume:.13},moto:{idle:52,gear:13,rise:96,pull:20,span:6,tone:620,open:58,chop:.55,volume:.17},super:{idle:66,gear:15,rise:150,pull:30,span:9,tone:880,open:46,chop:.3,volume:.17},car:{idle:40,gear:6,rise:44,pull:8,span:5,tone:380,open:16,chop:.16,volume:.1}};
 /** How much of the recording is left under them, and how it is pitched. */
-const MIX={bus:{rate:.5,level:.62},cng:{rate:1.42,level:.3},moto:{rate:1.36,level:.34},car:{rate:.9,level:.85}};
+const MIX={bus:{rate:.5,level:.62},cng:{rate:1.42,level:.3},moto:{rate:1.36,level:.34},super:{rate:1.62,level:.42},car:{rate:.9,level:.85}};
 export class GameAudio {
  constructor({contextFactory,fetcher=(...args)=>globalThis.fetch(...args),onStatus=()=>{}}={}){
   this.on=true;this.held=false;this.station=0;this.status='locked';this.buffers={};this.hornCount=0;this.isEngineActive=false;this.fetcher=fetcher;this.onStatus=onStatus;

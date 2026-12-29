@@ -1,8 +1,8 @@
 // Everything on wheels, drawn smooth: curved bodies, clear glass with seats and a steering wheel behind it,
 // and the painted panels, tassels and flowers that Dhaka's rickshaws and buses wear. All designs are our own.
 import * as THREE from './vendor/three.module.js';
-import {personModel} from './human.js?v=dhaka-16';
-import {assemble,label,PAINT} from './shapes.js?v=dhaka-16';
+import {personModel} from './human.js?v=dhaka-17';
+import {assemble,label,PAINT} from './shapes.js?v=dhaka-17';
 const DARK='#1c2427',SEAT='#3b3f45',CHROME='#c9cfce',GLASS='#4d666c',LAMP='#fff3cf',RED='#d8352c',AMBER='#f2a02c',TAU=Math.PI*2;
 const sill=(x,y)=>y<.4?.3:y<.5?.3+(y-.4)*7:1;
 /** A wheel that turns about its own middle. thin: spokes and a narrow tyre. */
@@ -133,6 +133,37 @@ export function motoModel(c='#b5342f'){
   k.pipe([[.14,.48,.24],[.17,.3,.05],[.18,.34,-.4],[.18,.46,-1]],.04,CHROME,{shine:.7});k.ball(0,1.04,.66,.11,.11,.09,LAMP,{shine:2});k.hoop(0,1.04,.69,.115,.014,CHROME,{turn:'z',sides:12});k.hoop(0,.36,.78,.41,.035,PAINT,{arc:1.7,from:.8});k.hoop(0,.36,-.7,.41,.035,PAINT,{arc:1.5,from:.9});k.soft(.16,.06,.05,0,.92,-1.02,RED,{r:.02,shine:2});k.box(.22,.13,.01,0,.74,-1.05,'#f4f1e2');k.disc(0,1.13,.56,.05,.03,'#1b1f21',{turn:'y'});},c);
  const r=rider(g,.22,-.3,{c:'#3d5a73',outfit:'shirt',hair:'short',pants:'#2b2f36'},.2,true),helmet=new THREE.Group();helmet.position.y=.17;r.face.add(helmet);assemble(helmet,'helmet',k=>{k.ball(0,0,-.005,.142,.15,.158,PAINT,{sides:12});k.ball(0,-.02,.075,.115,.075,.095,'#10181b',{shine:.9,sides:10});},c);
  return {group:g,wheels,rider:r};
+}
+/** A racing motorcycle: full fairing, twin lamps, a high tail, gold forks, and a rider lying over the tank. */
+export function superbikeModel(c='#d3202e'){
+ const g=new THREE.Group(),r=.33,black='#14181b',carbon='#23282c',gold='#d2a544',white='#f2f4f1',tyreOn=(z,wide)=>{const w=new THREE.Group();w.position.set(0,r+.07,z);g.add(w);
+  assemble(w,'racer'+wide,k=>{k.hoop(0,0,0,r-wide*.36,wide*.36,black,{sides:26,thick:9});for(const s of [-1,1]){k.hoop(s*.028,0,0,r-wide*.72,.011,PAINT,{sides:24,shine:.5});for(let n=0;n<5;n++){const a=n*TAU/5;k.tube([0,0,0],[s*.02,Math.sin(a+.16*s)*(r-wide*.7),Math.cos(a+.16*s)*(r-wide*.7)],.014,carbon,{shine:.4});}k.hoop(s*.075,0,0,r*.42,.018,'#c9d0d2',{sides:20,thick:3,shine:.7});k.disc(s*.08,0,0,r*.2,.012,gold,{shine:.6});k.soft(.05,.12,.07,s*.09,.1,-r*.36,gold,{r:.02,shine:.5});}k.tube([-.1,0,0],[.1,0,0],.026,CHROME,{shine:.7});},c);return w;};
+ const wheels=[tyreOn(-.68,.19),tyreOn(.74,.14)];
+ assemble(g,'superbike',k=>{
+  // Belly, side fairings and nose, drawn as curved hulls that narrow towards the front.
+  k.hull([[-.34,.1,.3,.62],[-.18,.17,.2,.8],[.08,.2,.17,.9],[.3,.19,.24,.98],[.46,.15,.42,1.02],[.56,.1,.6,1]],PAINT,{round:.72,sides:22,shade:(x,y,z)=>y<.5-.42*z?.1:1});
+  k.hull([[.36,.15,.72,1.06],[.56,.175,.7,1.08],[.76,.13,.7,1.0],[.9,.05,.75,.9]],PAINT,{round:.7,sides:22,shade:(x,y,z)=>y<.8?.12:1});
+  k.hull([[-.34,.07,.8,.98],[-.14,.165,.78,1.08],[.1,.18,.8,1.13],[.28,.12,.86,1.08]],PAINT,{round:.8,sides:18});
+  // Seat and the tail that rises behind it.
+  k.hull([[-.66,.09,.84,.93],[-.5,.13,.76,.9],[-.3,.12,.76,.89]],black,{round:.6,sides:14});k.hull([[-1.02,.03,1.0,1.06],[-.86,.085,.92,1.07],[-.66,.12,.84,1.02],[-.56,.1,.8,.96]],PAINT,{round:.65,sides:16,shade:(x,y,z)=>y<.93-.09*(z+.6)?.12:1});
+  k.mirror(s=>{
+   // Stripes, vents and number boards on the sides.
+   k.quad([s*.203,.62,-.14],[s*.206,.86,.18],[s*.19,.94,.34],[s*.206,.7,.12],white);k.quad([s*.2,.52,-.16],[s*.206,.6,.0],[s*.203,.68,.1],[s*.2,.58,-.12],black);for(let n=0;n<3;n++)k.quad([s*.205,.36+n*.08,.02],[s*.205,.38+n*.08,.2],[s*.2,.42+n*.08,.2],[s*.204,.4+n*.08,.02],black);
+   k.quad([s*.122,.92,-.6],[s*.09,.98,-.86],[s*.085,1.03,-.86],[s*.115,.98,-.6],white);
+   k.quad([s*.03,.9,.905],[s*.15,.965,.735],[s*.152,.885,.755],[s*.035,.845,.91],'#0d1012');k.quad([s*.045,.893,.912],[s*.135,.943,.77],[s*.135,.9,.775],[s*.05,.862,.915],LAMP,{shine:2});k.pipe([[s*.035,.925,.9],[s*.155,.985,.73]],.008,'#bfe9ff',{shine:2,sides:5});
+   k.tube([s*.105,.33,.74],[s*.095,.98,.5],.03,gold,{shine:.6});k.tube([s*.105,.33,.74],[s*.103,.6,.64],.037,carbon,{shine:.3});k.pipe([[0,1.0,.48],[s*.2,.98,.46],[s*.33,.95,.34]],.017,black);k.tube([s*.31,.957,.37],[s*.38,.935,.25],.022,'#0d1012');k.tube([s*.3,.98,.42],[s*.4,.95,.4],.007,CHROME,{shine:.7,sides:5});
+   k.tube([s*.15,1.06,.62],[s*.29,1.17,.56],.011,black);k.hull([[.5,.04,1.14,1.2],[.56,.055,1.13,1.21],[.61,.02,1.15,1.19]].map(q=>q),black,{round:.7,sides:8});k.ball(s*.31,1.185,.55,.07,.04,.035,PAINT,{sides:12});k.ball(s*.31,1.185,.527,.058,.031,.018,'#a9c6d0',{shine:.95,sides:10});
+   k.pipe([[s*.1,.33,-.68],[s*.12,.4,-.3],[s*.1,.46,-.12]],.034,carbon,{shine:.4});k.tube([s*.15,.44,-.24],[s*.24,.44,-.26],.014,CHROME,{shine:.6});k.ball(s*.075,1.015,-1.01,.022,.014,.012,AMBER,{shine:2,sides:6});k.quad([s*.06,1.06,-.9],[s*.17,1.1,-1.02],[s*.17,1.12,-.98],[s*.06,1.08,-.84],PAINT);});
+  // Smoked screen, dials, engine, exhaust, chain, hugger, plate.
+  k.hull([[.34,.115,1.03,1.2],[.5,.125,1.03,1.19],[.68,.09,1.02,1.1],[.78,.04,.99,1.03]],'#3d5058',{round:.75,sides:16,shine:'glass'});k.box(.17,.07,.02,0,1.075,.45,'#0d1012',{rx:-.7});k.box(.14,.045,.012,0,1.083,.44,'#7dffb0',{rx:-.7,shine:2});
+  k.soft(.3,.3,.34,0,.42,.04,'#5b6367',{r:.05,shine:.3});for(let n=0;n<5;n++)k.box(.32,.012,.28,0,.34+n*.045,.06,'#7f888b');k.disc(.16,.4,.02,.09,.03,gold,{shine:.4});k.disc(-.16,.4,.02,.09,.03,gold,{shine:.4});
+  for(const x of [-.06,0,.06])k.pipe([[x,.5,.24],[x,.3,.32],[x*.6,.2,.14],[-.04,.2,-.2]],.02,'#b98a5a',{shine:.6});k.pipe([[-.04,.2,-.2],[-.13,.26,-.36],[-.17,.4,-.56]],.034,'#8d9698',{shine:.6});k.tube([-.17,.4,-.54],[-.19,.6,-.96],.06,carbon,{r2:.052,sides:14,shine:.5});k.tube([-.189,.59,-.94],[-.192,.612,-.985],.054,CHROME,{r2:.046,sides:14,shine:.7});k.disc(-.192,.612,-.99,.03,.01,'#0b0d0e',{turn:'z'});
+  k.hoop(0,r,-.68,.37,.035,carbon,{arc:1.3,from:.7});k.hoop(0,r,.74,.365,.04,PAINT,{arc:1.7,from:.75});k.pipe([[.09,.37,-.68],[.09,.47,-.12]],.011,'#3a4042');k.pipe([[.09,.28,-.68],[.09,.36,-.12]],.011,'#3a4042');k.disc(.09,r,-.68,.12,.012,gold,{shine:.5});k.tube([0,.5,-.4],[0,.8,-.26],.03,RED);k.box(.17,.03,.012,0,1.035,-1.03,RED,{shine:2});k.pipe([[0,.94,-.92],[0,.74,-1.1]],.012,black);k.box(.18,.11,.01,0,.72,-1.11,'#f4f1e2',{rx:.3});
+  k.disc(0,.98,.2,.045,.02,CHROME,{turn:'y',shine:.7});},c);
+ const p=personModel('#2a3036',true,{look:0,outfit:'uniform',hair:'short',pants:'#1c2126',build:1.02});p.group.position.set(0,.2,-.34);p.body.rotation.x=.7;p.body.position.set(0,.16,-.5);p.legs.forEach((l,i)=>{l.rotation.x=-1.72;l.rotation.z=(i?1:-1)*.2;});p.knees.forEach(k=>k.rotation.x=1.95);p.arms.forEach((a,i)=>{a.rotation.x=-1.5;a.rotation.z=(i?1:-1)*.1;});p.elbows.forEach(e=>e.rotation.x=-.22);p.face.rotation.x=-.5;g.add(p.group);
+ const helmet=new THREE.Group();helmet.position.y=.175;helmet.scale.setScalar(1.09);p.face.add(helmet);assemble(helmet,'racehelmet',k=>{k.ball(0,.005,-.005,.142,.152,.162,PAINT,{sides:16,shine:.5});k.hull([[.04,.1,-.1,-.02],[.13,.08,-.1,-.02],[.175,.03,-.085,-.035]],PAINT,{round:.7,sides:12});k.ball(0,-.005,.07,.122,.062,.1,'#10181b',{shine:.95,sides:14});k.quad([-.02,.158,-.06],[.02,.158,-.06],[.02,.14,.08],[-.02,.14,.08],white);k.hull([[-.19,.02,.02,.07],[-.13,.05,.02,.12],[-.06,.05,.09,.15]],PAINT,{round:.7,sides:10});},c);
+ const pads=new THREE.Group();p.body.add(pads);assemble(pads,'racesuit',k=>{k.hull([[-.15,.09,1.08,1.3],[-.12,.12,.95,1.34],[-.09,.1,.9,1.36]],PAINT,{round:.7,sides:12});k.mirror(s=>k.quad([s*.05,.8,.128],[s*.12,.8,.12],[s*.15,1.2,.13],[s*.08,1.2,.14],PAINT));},c);
+ return {group:g,wheels,rider:p};
 }
 /** A small pickup with a roofed passenger bench behind: the Dhaka leguna. */
 export function legunaModel(c='#2d6f9e'){

@@ -1,5 +1,5 @@
 // Upgrades, hidden keepsakes and the daily challenge. Pure rules: no DOM or Three.js.
-import {ROAD_CENTERS,midOf,districtType,seededRandom,clamp,bn} from './city-layout.js?v=dhaka-16';
+import {ROAD_CENTERS,midOf,districtType,seededRandom,clamp,bn} from './city-layout.js?v=dhaka-17';
 // --- Garage upgrades ----------------------------------------------------------
 export const UPGRADES={
  engine:{name:'ইঞ্জিন',hint:'বেশি গতি ও টান'},
@@ -11,7 +11,7 @@ export const MAX_LEVEL=3;
 export const newUpgrades=()=>({engine:0,brake:0,body:0,nitro:0});
 export function readUpgrades(raw){const up=newUpgrades();for(const k of Object.keys(up)){const n=raw?.[k];if(Number.isInteger(n))up[k]=clamp(n,0,MAX_LEVEL);}return up;}
 export function upgradeCost(price,level){return level>=MAX_LEVEL?0:Math.round([1500,3500,7000][level]*clamp(price/18000,.25,1.5)/50)*50;}
-export function tuned(spec,up){if(!up)return spec;return {...spec,max:spec.max*(1+.05*up.engine),accel:spec.accel*(1+.12*up.engine),brake:spec.brake*(1+.18*up.brake),grip:spec.grip*(1+.04*up.brake),armor:(spec.armor||1)*(1-.2*up.body),tank:1+.4*up.nitro};}
+export function tuned(spec,up){if(!up)return spec;return {...spec,max:Math.min(spec.top||Infinity,spec.max*(1+.05*up.engine)),accel:spec.accel*(1+.12*up.engine),brake:spec.brake*(1+.18*up.brake),grip:spec.grip*(1+.04*up.brake),armor:(spec.armor||1)*(1-.2*up.body),tank:1+.4*up.nitro};}
 // --- Hidden keepsakes ---------------------------------------------------------
 export const KEEPSAKES=[
  {name:'রিকশা আর্ট',color:'#f0527a'},{name:'পুরোনো ডাকটিকিট',color:'#6cc4e8'},{name:'কাঠের লাটিম',color:'#e8a13c'},

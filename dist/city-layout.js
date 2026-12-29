@@ -30,11 +30,18 @@ export const CIRCLES=[[21,20],[19,23],[16,18],[24,18],[25,24],[12,22],[14,13],[2
 const CIRCLE_KEYS=new Set(CIRCLES.map(c=>c.join(':')));export const isCircle=(i,j)=>CIRCLE_KEYS.has(i+':'+j),ISLAND=3.6;
 /** Stretches of north–south street where the southbound outer lane is dug up. */
 export const roadworkAt=(i,j)=>i>0&&HOUSES[j]>=3&&j>0&&j<GRID_SIZE-2&&![17,18,19,20,22].includes(i)&&((i*2671+j*911)%97)<4;
+/** Which side of north-south street i has a ramp beside block j: 1 for northbound traffic, -1 for southbound, 0 for none. */
+const NO_RAMP=new Set(['17:18','24:23','25:17']);
+export function rampAt(i,j){
+ if(i<1||j<1||i>GRID_SIZE-2||j>GRID_SIZE-3||GAPS[j]<44||i===23||roadworkAt(i,j)||isCircle(i,j)||isCircle(i,j+1)||(i*7+j*3)%31===0||i===20&&j===19||NO_RAMP.has(i+':'+j))return 0;
+ if(i===20&&j===18)return -1;const h=(i*1913+j*701+i*j*37)%97;const s=h<15?(h%2?1:-1):0;return s>0&&specialAt(i,j)?0:s;
+}
 const bump=(d,reach)=>d<reach?Math.cos(d/reach*Math.PI/2)**2:0;
 /** How far from the centre line a lane runs at this point of its street. */
 export function laneAt(p,along=p.along){
  let lane=p.lane;const k=roadIndex(along);if(lane>0&&lane<6.6&&(p.axis==='z'?isCircle(p.road,k):isCircle(k,p.road)))lane+=(6.7-lane)*bump(Math.abs(along-ROAD_CENTERS[k]),15);
  if(p.axis==='z'&&p.sign<0&&lane>5.4&&lane<11){const j=blockIndex(along);if(roadworkAt(p.road,j))lane-=(lane-5.1)*Math.min(1,bump(Math.max(0,Math.abs(along-midOf(j))-7),11));}
+ if(p.axis==='z'&&lane>5.4&&lane<11){const j=blockIndex(along);if(rampAt(p.road,j)===p.sign)lane-=(lane-5.1)*Math.min(1,bump(Math.max(0,Math.abs(along-midOf(j))-6),12));}
  return lane;
 }
 /** Steer a free-moving car around a junction island instead of through it. */

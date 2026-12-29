@@ -11,10 +11,12 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 - **Landmarks:** a floodlit stadium, an old fort, a university, a zoo, a neon mall, a cinema, a railway station, a hospital and a police station, plus an industrial quarter.
 - **Go inside:** almost every house, shop and landmark has a door (E). Eat, sleep, read, see a film, or hide until stars fade.
 - **Streets:** islands at some junctions, dug-up lanes, petrol pumps (nitro and a quick repair), car parks with cars to take, and lanes too narrow for cars, where patrol cars cannot follow.
+- **Ramps** (`ramps.js`): wooden ramps by the kerb, orange arrows on the round map. Hit one fast and you fly; time in the air pays. Walkers can climb them, traffic goes round.
+- **Superbike:** a racing motorcycle with a top speed of 190 km/h; nitro and upgrades make it quicker off the mark, not faster.
 - **Crashes:** hard hits throw people off their feet and turn vehicles over, yours included. Weight and speed decide the result: bicycles fly, buses barely move, off-centre hits spin a vehicle round, and shoved cars run into the next one. Heavy vehicles need more road to stop and can hit you on foot. Passers-by gather to look.
 - **Neighbourhoods:** Old Dhaka's painted houses and tangled wires, glass towers with gates and hedges, markets with striped awnings and heaped stalls, tin-roofed settlements, and factories and container yards, and the ordinary middle city.
 - **Street life:** dogs trot along and follow you on foot, cows graze or hold up a lane, crows scatter, and jhalmuri sellers serve a ৳20 snack. Dogs and crows dodge. A cow that is run into is shoved or bowled over, gets up and trots off; a seller's tray goes flying. No animal is killed.
-- **Any vehicle, any time:** V (or the phone) lists all twelve vehicles, free, on the nearest road. Not available while wanted or in a race. Paint and upgrades belong to vehicles you own.
+- **Any vehicle, any time:** V (or the phone) lists every vehicle, free, on the nearest road. Not available while wanted or in a race. Paint and upgrades belong to vehicles you own.
 - **Borrow or take:** next to someone else's vehicle, E borrows it for a small fare with no police; T takes it by force.
 - **Photo mode (O):** freezes the game. Drag to turn, scroll or pinch to zoom, WASD and Q / E to move, then save a JPEG without the HUD.
 - **Drive anything:** walk up to a car, CNG, rickshaw, bicycle, motorcycle, leguna, ambulance, bus or an empty police car. Each has its own speed, weight, handling and damage.
@@ -82,7 +84,7 @@ WASD / arrows move · E or F get in / out, use a place · G garage while driving
 - **Light and water** (`sky.js`, `surface.js`): golden evenings, soft shade under buildings, moving water that mirrors the sky.
 - **Streets and ground** (`streetscape.js`): covers, drains, bills, planted dividers, windows on plain walls, grass, wild flowers, lilies and reeds.
 - **Faces** (`batch.js`, `human.js`): people blink, move their lips and show their mood; walking turns into running smoothly.
-- **Rooms** (`furnish.js`): sofas, beds, turning fans, television, curtains, and people who look about and talk.
+- **Rooms** (`furnish.js`, `decor.js`, `finish.js`): 21 kinds, each with its own floor, walls, light and furniture: stocked shelves, kitchens, wards, a gaming den, a bookshop's worth of books. About a hundred modelled pieces; the city is not drawn while you are indoors.
 - **Camera and sound**: the view hangs back with speed, heels in bends and shakes from blows. Buses, three-wheelers and motorcycles each sound different, and footsteps depend on the ground.
 
 ## The player
@@ -118,7 +120,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-191 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
+201 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. Blood is slight and stylised, and can be switched off in settings. People get up again. There is no multiplayer.
 

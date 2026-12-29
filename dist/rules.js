@@ -1,8 +1,8 @@
 // Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
-import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-16';
-import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-16';
-import {readWeapons,GIVEN} from './weapons.js?v=dhaka-16';
-import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-16';
+import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-17';
+import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-17';
+import {readWeapons,GIVEN} from './weapons.js?v=dhaka-17';
+import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-17';
 
 export const VEHICLES={
  gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:.8,price:18000,color:'#f36b35',sound:'sport',radio:true},
@@ -12,6 +12,7 @@ export const VEHICLES={
  rickshaw:{name:'রিকশা',max:7.5,reverse:2,accel:3.4,brake:8,grip:.3,mass:240,answer:9,slick:.5,hx:.85,hz:1.45,probe:[-.6,.6],radius:.75,armor:1.8,price:900,color:'#43957c',sound:'bell'},
  bike:{name:'সাইকেল',max:9,reverse:1.5,accel:4.5,brake:9,grip:.34,mass:90,answer:28,slick:.6,hx:.4,hz:1.15,probe:[-.7,0,.7],radius:.42,armor:2,price:500,color:'#5d8e9b',sound:'bell'},
  moto:{name:'মোটরসাইকেল',max:25,reverse:2.5,accel:13.5,brake:17,grip:.29,mass:210,answer:26,slick:.9,hx:.42,hz:1.1,probe:[-.7,0,.7],radius:.45,armor:1.7,price:6500,color:'#b5342f',sound:'moto'},
+ superbike:{name:'সুপার বাইক',max:190/3.6,top:190/3.6,reverse:2,accel:14.5,brake:25,grip:.29,steady:.0021,mass:205,answer:22,slick:.8,hx:.42,hz:1.08,probe:[-.7,0,.7],radius:.45,armor:1.15,guard:.6,price:55000,color:'#d3202e',sound:'super'},
  leguna:{name:'লেগুনা',max:16,reverse:6,accel:7,brake:14,grip:.22,mass:1500,answer:9,lag:2,slick:1.1,hx:.92,hz:2.15,armor:.9,price:7500,color:'#2d6f9e',sound:'cng',radio:true},
  ambulance:{name:'অ্যাম্বুলেন্স',max:24,reverse:7,accel:10,brake:18,grip:.2,mass:2100,answer:9,lag:2.4,slick:1.1,hx:1,hz:2.35,probe:[-1.35,0,1.35],armor:.6,price:15000,color:'#f1f3ee',sound:'car',radio:true},
  bus:{name:'লোকাল বাস',max:15,reverse:5,accel:4.8,brake:11,grip:.15,mass:7000,answer:4.2,lag:.75,slick:.75,hx:1.25,hz:4.2,probe:[-3,-1.5,0,1.5,3],radius:1.2,armor:.35,price:12000,color:'#b8443a',sound:'bus',radio:true},
@@ -47,7 +48,7 @@ export class Wanted{
 }
 export const fineFor=(stars,cash)=>Math.min(cash,250*Math.max(1,stars));
 export const hospitalBill=cash=>Math.min(cash,400);
-export function crashDamage(speed,spec){return {vehicle:Math.max(0,speed-6.5)**1.3*.36*(spec.armor||1),player:Math.max(0,speed-9)*1.15*(spec.mass<300?2:1)};}
+export function crashDamage(speed,spec){return {vehicle:Math.max(0,speed-6.5)**1.3*.36*(spec.armor||1),player:Math.max(0,speed-9)*1.15*(spec.mass<300?2:1)*(spec.guard||1)};}
 export const repairCost=hp=>Math.ceil((100-clamp(hp,0,100))*6);
 
 // --- Traffic signals ----------------------------------------------------------
