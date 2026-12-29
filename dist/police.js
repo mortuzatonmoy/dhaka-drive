@@ -1,9 +1,10 @@
 // Police cars chase along the street grid; an officer continues on foot when the player does.
-import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-19';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-19';
-import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-19';
-import {stride,stand,sprawl} from './human.js?v=dhaka-19';
-import {vehicleModel,personModel,bake} from './models.js?v=dhaka-19';
+import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-20';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-20';
+import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-20';
+import {falling,lay,upright} from './fall.js?v=dhaka-20';
+import {stride,stand,sprawl} from './human.js?v=dhaka-20';
+import {vehicleModel,personModel,bake} from './models.js?v=dhaka-20';
 const onRoad=v=>{const i=roadIndex(v);return Math.abs(v-ROAD_CENTERS[i])<13?i:-1;};
 /** Where should a car at p steer next to reach t without cutting through a block? */
 /** Between the city and the land outside, everyone goes through the same two gates on the middle street. */
@@ -92,7 +93,7 @@ export class PoliceForce{
  shove(u,normal,amount){if(amount>7.5&&!(u.air&&!u.air.landed)){u.air=toss(Math.min(5.6,amount*.42),(normal.x*Math.cos(u.yaw)-normal.z*Math.sin(u.yaw)>0?-1:1)*(amount>10?Math.PI*2:0),.3);}u.kx-=normal.x*amount;u.kz-=normal.z*amount;if(amount<1)return;u.stun=Math.max(u.stun,Math.min(2.4,.5+amount*.12));u.speed*=.3;}
  punch(x,z,yaw,reach=1.9){for(const u of this.units){const f=u.foot;if(f&&!f.dead&&Math.hypot(f.x-x,f.z-z)<reach){f.stun=2.6;return u;}}return null;}
  /** An officer is shot: the car stands empty where it is, and another is sent. */
- down(u,yaw){const f=u.foot;if(!f||f.dead)return false;f.dead=this.time||.01;f.yaw=yaw+Math.PI;f.side=this.rng()<.5?-1:1;u.speed=0;return true;}
+ down(u,yaw){const f=u.foot;if(!f||f.dead)return false;f.dead=this.time||.01;f.yaw=yaw+Math.PI;f.push={x:Math.sin(yaw),z:Math.cos(yaw)};f.side=this.rng()<.5?-1:1;u.speed=0;return true;}
  /** t: {x,z,speed,onFoot}. Returns what happened this frame. */
  update(dt,t,stars,obstacles){
   const out={seen:false,busted:false,ram:null};this.time+=dt;const wanted=Math.min(this.limit,SENT[stars]),alive=()=>this.units.reduce((n,u)=>n+(u.foot?.dead?0:1),0);if(stars&&!this.called)this.wait=DELAY[stars];else if(stars>this.called)this.wait=Math.min(this.wait,DELAY[stars]);this.called=stars;this.track=Math.max(0,this.track-dt);
@@ -133,7 +134,7 @@ export class PoliceForce{
  }
  draw(u,stars){const g=u.model.group;const pose=u.air?tossPose(u.air,1.7):{y:0,roll:0,pitch:0},hill=sideOf(u)==='west';g.position.set(u.x,groundHeight(u.x,u.z)+pose.y,u.z);g.rotation.order='YXZ';g.rotation.set(pose.pitch-(hill?Math.atan(gradeAt(u.x,u.z,u.yaw)):0),u.yaw,pose.roll);u.model.wheels.forEach(w=>w.rotation.x+=u.speed*.045);
   const on=stars&&Math.floor(this.time*2.6)%2;u.model.lamps[0].material.color.set(on?'#ff4a3d':'#6b2623');u.model.lamps[1].material.color.set(stars&&!on?'#4a8cff':'#23406e');
-  const o=u.officer,f=u.foot;o.group.visible=Boolean(f);if(f){o.group.position.set(f.x,sideOf(f)==='city'?.22:groundHeight(f.x,f.z)+.03,f.z);o.group.rotation.set(0,f.yaw,0);if(f.dead){const k=Math.min(1,(this.time-f.dead)*3.2),e=k*k;o.group.rotation.z=f.side*e*Math.PI/2;o.group.position.y+=.2*e;stand(o);sprawl(o,e,f.side);}else if(f.stun>0||f.phase===f.last){stand(o);if(f.stun>0)o.arms.forEach(a=>a.rotation.x=-2.4);}else stride(o,f.phase,.8);f.last=f.phase;}if(u.model.driver)u.model.driver.group.visible=!f;
+  const o=u.officer,f=u.foot;o.group.visible=Boolean(f);if(f){o.group.position.set(f.x,sideOf(f)==='city'?.22:groundHeight(f.x,f.z)+.03,f.z);o.group.rotation.set(0,f.yaw,0);if(f.dead){stand(o);f.tumble??=falling({yaw:f.yaw,vx:f.push?.x||0,vz:f.push?.z||0,shot:true,rng:this.rng});o.group.position.y+=lay(o,f.tumble,this.time-f.dead,{yaw:f.yaw});o.laid=true;}else if(o.laid){o.laid=false;upright(o);stand(o);}else if(f.stun>0||f.phase===f.last){stand(o);if(f.stun>0)o.arms.forEach(a=>a.rotation.x=-2.4);}else stride(o,f.phase,.8);f.last=f.phase;}if(u.model.driver)u.model.driver.group.visible=!f;
  }
  obstacles(){return this.units.map(inCar).concat(this.blocks.map(u=>{const across=Math.abs(Math.sin(u.yaw))>.5;return {...inCar(u),hx:across?1.9:1,hz:across?1:1.9};}));}
 }

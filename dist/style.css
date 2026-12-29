@@ -111,7 +111,7 @@ body.photo #game>*:not(#world):not(.photo-bar):not(#photo-flash):not(#toast):not
 #bigmap-hint{position:absolute;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);margin:0;padding:7px 16px;border-radius:18px;background:#10282fd9;font-size:13px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .bigmap-zoom{position:absolute;right:max(16px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px}.bigmap-zoom button{width:46px;height:46px;border-radius:50%;border:1px solid #ffffff3d;background:#10282fe6;font-size:22px;line-height:1}
 .bigmap-bar{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;white-space:nowrap}.bigmap-bar button{margin:0;width:auto;padding:12px 22px;font-size:15px}.bigmap-bar .secondary{background:#10282fe6}
-.cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #fff6ddcc;border-radius:50%;z-index:2;pointer-events:none;box-shadow:0 0 0 1px #10262d80}.cross::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ffd21f}.cross.hidden{display:none}
+.cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #fff6ddcc;border-radius:50%;z-index:2;pointer-events:none;box-shadow:0 0 0 1px #10262d80}.cross::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ffd21f}.cross{transform:scale(var(--open,1))}.cross.hidden{display:none}
 .touch .interaction #swap{order:10}.interaction #swap.hidden,body:not(.touch) #swap{display:none}
 .touch.falling .interaction button.touch-only,.touch.riding .interaction button.touch-only{display:none}.touch.flying .nitro-touch{display:block;background:var(--glass)}.touch.riding #brake-label{opacity:.6}
 
@@ -130,3 +130,5 @@ body.photo #game>*:not(#world):not(.photo-bar):not(#photo-flash):not(#toast):not
 
 .ammo{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);z-index:2;padding:2px 10px;border-radius:10px;background:#10282f9c;color:#ffe9b8;font-size:12px;pointer-events:none;white-space:nowrap}.ammo.hidden{display:none}
 body.aiming:not(.touch) .interaction{opacity:0;pointer-events:none}.interaction{transition:opacity .15s}
+
+@media(pointer:coarse),(max-width:760px){body.seat-gun:not(.walking) #kick{display:block;position:absolute;z-index:3;width:60px;height:60px;padding:0;border-radius:50%;border:1px solid #ffd9a6;background:#8a3b2ee0;color:#fff;font-size:12px;touch-action:none;user-select:none}}

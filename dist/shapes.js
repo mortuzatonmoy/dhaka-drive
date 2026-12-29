@@ -1,7 +1,7 @@
 // A small workshop for smooth shapes: curved hulls, tubes, balls and rounded boxes gathered into a few meshes,
 // with lacquer and glass that mirror the sky.
 import * as THREE from './vendor/three.module.js';
-import {weather} from './surface.js?v=dhaka-19';
+import {weather} from './surface.js?v=dhaka-20';
 let light=false;
 /** Fewer corners for phones. */
 export const plainer=on=>{light=on;};
@@ -82,8 +82,8 @@ export class Kit{
   * A curved body drawn through cross-sections: [z, half width, bottom, top, narrowing at the top 0-1].
   * `round` 1 is an ellipse, near 0 a box. Ends are closed.
   */
- hull(stations,c,{sides=18,round=.42,shine=0,shade=null,open=false}={}){
-  const N=light?Math.max(8,Math.round(sides*.6)):sides,P=[],I=[],rings=stations.map(([z,hw,y0,y1,taper=0])=>{const pts=[],m=(y0+y1)/2,hh=(y1-y0)/2;for(let k=0;k<N;k++){const a=(k+.5)/N*Math.PI*2,cs=Math.cos(a),sn=Math.sin(a),u=Math.sign(cs)*Math.abs(cs)**round,w=Math.sign(sn)*Math.abs(sn)**round;pts.push([u*hw*(1-taper*(w+1)/2),m+w*hh,z]);}return pts;});
+ hull(stations,c,{sides=18,round=.42,shine=0,shade=null,open=false,warp=null}={}){
+  const N=light?Math.max(8,Math.round(sides*.6)):sides,P=[],I=[],rings=stations.map(([z,hw,y0,y1,taper=0])=>{const pts=[],m=(y0+y1)/2,hh=(y1-y0)/2;for(let k=0;k<N;k++){const a=(k+.5)/N*Math.PI*2,cs=Math.cos(a),sn=Math.sin(a),u=Math.sign(cs)*Math.abs(cs)**round,w=Math.sign(sn)*Math.abs(sn)**round;const p=[u*hw*(1-taper*(w+1)/2),m+w*hh,z];pts.push(warp?warp(...p):p);}return pts;});
   for(const r of rings)for(const p of r)P.push(...p);
   for(let r=1;r<rings.length;r++)for(let k=0;k<N;k++){const a=(r-1)*N+k,b=(r-1)*N+(k+1)%N;I.push(a,b,a+N,b,b+N,a+N);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const flat=g.toNonIndexed();
@@ -93,6 +93,19 @@ export class Kit{
  /** Any four corners, seen from both sides. */
  quad(a,b,c0,d,c,{shine=0}={}){const A=new THREE.Vector3(...a),n=new THREE.Vector3(...b).sub(A).cross(new THREE.Vector3(...d).sub(A)).normalize(),pos=[],nor=[];for(const [l,s]of [[[a,b,c0,a,c0,d],1],[[a,c0,b,a,d,c0],-1]])for(const p of l){pos.push(...p);nor.push(n.x*s,n.y*s,n.z*s);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return this.put(g,new THREE.Matrix4(),c,shine);}
  mirror(fn){for(const s of [-1,1])fn(s);return this;}
+}
+/** More cross-sections between the given ones, along a curve that never overshoots them. */
+export function flowing(st,n){
+ st=[...st].sort((a,b)=>a[0]-b[0]).map(s=>[0,1,2,3,4].map(k=>s[k]||0));if(light)n=Math.max(st.length,Math.round(n*.45));const m=st.length,h=[],slope=[];for(let i=0;i<m-1;i++){h.push(st[i+1][0]-st[i][0]);slope.push([1,2,3,4].map(k=>(st[i+1][k]-st[i][k])/h[i]));}
+ const tan=st.map((_,i)=>[0,1,2,3].map(k=>{if(!i)return slope[0][k];if(i===m-1)return slope[m-2][k];const a=slope[i-1][k],b=slope[i][k];return a*b<=0?0:3*(h[i-1]+h[i])/((2*h[i]+h[i-1])/a+(h[i]+2*h[i-1])/b);})),at=z=>{let i=0;while(i<m-2&&z>st[i+1][0])i++;const t=(z-st[i][0])/h[i],a=2*t**3-3*t*t+1,b=t**3-2*t*t+t,c=3*t*t-2*t**3,d=t**3-t*t;return [z,...[0,1,2,3].map(k=>a*st[i][k+1]+b*h[i]*tan[i][k]+c*st[i+1][k+1]+d*h[i]*tan[i+1][k])];};
+ const zs=new Set(st.map(s=>s[0])),z0=st[0][0],z1=st[m-1][0];for(let i=1;i<n;i++){const z=z0+(z1-z0)*i/n;if(![...zs].some(q=>Math.abs(q-z)<(z1-z0)/n*.45))zs.add(z);}
+ const out=[...zs].sort((a,b)=>a-b).map(at);out.at=at;return out;
+}
+/** Where the skin of a flowing hull lies: half width at a height, height of the top at a side distance, and how far forward it reaches. */
+export function skinOf(st,round,warp=null){
+ const cut=(z)=>{const [,hw,y0,y1,t=0]=st.at(z);return {hw,m:(y0+y1)/2,hh:(y1-y0)/2,t};},side=(z,y)=>{const {hw,m,hh,t}=cut(z),w=Math.max(-1,Math.min(1,(y-m)/hh)),s=Math.abs(w)**(1/round);return Math.sqrt(Math.max(0,1-s*s))**round*hw*(1-t*(w+1)/2);};
+ return {side,top(z,x){const {hw,m,hh}=cut(z),c=Math.min(1,Math.abs(x)/hw)**(1/round),y=m+Math.sqrt(Math.max(0,1-c*c))**round*hh;return warp?warp(x,y,z)[1]:y;},
+  end(x,y,way=1){const z0=st[0][0],z1=st[st.length-1][0];for(let k=0;k<=120;k++){const z=way>0?z1-(z1-z0)*k/240:z0+(z1-z0)*k/240,{m,hh}=cut(z);if(Math.abs(y-m)<=hh&&side(z,y)>=Math.abs(x))return z;}return way>0?z1:z0;}};
 }
 const pack=list=>{const n=list.length/10,pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3),sh=new Float32Array(n);for(let i=0;i<n;i++){for(let k=0;k<3;k++){pos[i*3+k]=list[i*10+k];nor[i*3+k]=list[i*10+3+k];col[i*3+k]=list[i*10+6+k];}sh[i]=list[i*10+9];}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('gloss',new THREE.BufferAttribute(sh,1));return g;};
 const built=new Map();

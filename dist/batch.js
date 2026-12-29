@@ -1,9 +1,9 @@
 // Draws many people and vehicles in a few calls: every shape they share becomes one batch, and only those in view are sent.
 import * as THREE from './vendor/three.module.js';
-import {gloss,lacquer as varnish,pane} from './shapes.js?v=dhaka-19';
-import {textured} from './pbr.js?v=dhaka-19';
-import {wearing} from './human.js?v=dhaka-19';
-import {FarField} from './low.js?v=dhaka-19';
+import {gloss,lacquer as varnish,pane} from './shapes.js?v=dhaka-20';
+import {textured} from './pbr.js?v=dhaka-20';
+import {wearing} from './human.js?v=dhaka-20';
+import {FarField} from './low.js?v=dhaka-20';
 const cloth=textured(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.86,vertexColors:true}),'cloth',26,.006),plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.88}),lacquer=varnish({color:'#ffffff'}),glass=gloss(pane.clone(),'glass');
 const dress=m=>m.material.map?m.material:m.material.transparent?glass:m.geometry.attributes.gloss?lacquer:m.geometry.attributes.color?cloth:plain;
 /** Is something at p worth drawing? eye is {x,z,yaw}: near things always are (they cast shadows), far ones only in front. */
@@ -26,9 +26,9 @@ const look3=[0,0,0];
 export class Batches{
  /** owners: [{group, ...}]; every mesh below a group belongs to that owner. */
  constructor(scene,owners,groupOf=o=>o.group){
-  this.groupOf=groupOf;this.far=new FarField(scene,owners);  const sets=new Map();for(const a of owners)groupOf(a).traverse(m=>{if(!m.isMesh)return;const key=m.geometry.userData.key||m.geometry.type+JSON.stringify(m.geometry.parameters);if(!sets.has(key))sets.set(key,{geometry:m.geometry,material:dress(m),parts:[]});sets.get(key).parts.push({m,a});});
+  this.groupOf=groupOf;for(const a of owners)(a.driver||a.rider)?.group?.traverse?.(m=>{m.userData.man=true;});this.far=new FarField(scene,owners);  const sets=new Map();for(const a of owners)groupOf(a).traverse(m=>{if(!m.isMesh)return;const key=m.geometry.userData.key||m.geometry.type+JSON.stringify(m.geometry.parameters);if(!sets.has(key))sets.set(key,{geometry:m.geometry,material:dress(m),parts:[]});sets.get(key).parts.push({m,a});});
   this.list=[...sets.values()].map(({geometry,material,parts})=>{const mesh=new THREE.InstancedMesh(geometry,material,parts.length);mesh.castShadow=material!==glass&&!material.map;mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);const c=new Float32Array(parts.length*3);mesh.instanceColor=new THREE.InstancedBufferAttribute(c,3);mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);mesh.count=0;scene.add(mesh);let face=null;if(geometry.userData.face){mesh.geometry=geometry.clone();mesh.material=faces;face=new THREE.InstancedBufferAttribute(new Float32Array(parts.length*3),3);face.setUsage(THREE.DynamicDrawUsage);mesh.geometry.setAttribute('iFace',face);}return {mesh,parts,face};});
  }
  /** Send what is wanted this frame. `shown` answers for an owner. */
- draw(shown,distant=()=>false,time=0){const away=a=>Boolean(a.stand)&&shown(a)&&distant(a);this.far.draw(away,this.groupOf);for(const {mesh,parts,face}of this.list){const M=mesh.instanceMatrix.array,C=mesh.instanceColor.array;let n=0;for(const {m,a}of parts){if(!shown(a)||away(a)||m.userData.cloak&&!wearing.shawl)continue;if(face){faceOf(a,time,look3);face.array.set(look3,n*3);}const e=m.matrixWorld.elements,k=n*16,c=m.material.map?null:m.material.color;for(let i=0;i<16;i++)M[k+i]=e[i];C[n*3]=c?c.r:1;C[n*3+1]=c?c.g:1;C[n*3+2]=c?c.b:1;n++;}mesh.count=n;mesh.visible=n>0;mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;if(face)face.needsUpdate=true;}}
+ draw(shown,distant=()=>false,time=0){const away=a=>Boolean(a.stand)&&shown(a)&&distant(a);this.far.draw(away,this.groupOf);for(const {mesh,parts,face}of this.list){const M=mesh.instanceMatrix.array,C=mesh.instanceColor.array;let n=0;for(const {m,a}of parts){if(!shown(a)||away(a)||m.userData.cloak&&!wearing.shawl||a.empty&&m.userData.man)continue;if(face){faceOf(a,time,look3);face.array.set(look3,n*3);}const e=m.matrixWorld.elements,k=n*16,c=m.material.map?null:m.material.color;for(let i=0;i<16;i++)M[k+i]=e[i];const ash=a.burnt?.09:1;C[n*3]=(c?c.r:1)*ash;C[n*3+1]=(c?c.g:1)*ash;C[n*3+2]=(c?c.b:1)*ash;n++;}mesh.count=n;mesh.visible=n>0;mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;if(face)face.needsUpdate=true;}}
 }

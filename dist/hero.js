@@ -1,8 +1,8 @@
 // The player's own body: a leather jacket and dark glasses, a waist that bends, feet that roll, and a walk and a run drawn
 // from how people really move. The rules for speed and stride are pure; only `hero` builds meshes.
 import * as THREE from './vendor/three.module.js';
-import {textured} from './pbr.js?v=dhaka-19';
-import {kit,personModel,tint} from './human.js?v=dhaka-19';
+import {textured} from './pbr.js?v=dhaka-20';
+import {kit,personModel,tint} from './human.js?v=dhaka-20';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,RAD=Math.PI/180;
 export const WALK=2.2,RUN=6,SPRINT=8.4;
 /** Speed after dt: quick off the mark, then a longer pull up to full sprint; stopping takes a step or two. */
@@ -90,7 +90,7 @@ function shell(rings,sides=18){const pos=[],col=[],index=[],c=new THREE.Color();
 /** Two days without a razor: the jaw and the upper lip a shade darker and cooler. */
 function stubble(all){const p=all[1];for(let k=0;k<p.pos.length;k+=3){const y=p.pos[k+1],z=p.pos[k+2],d=y<1.5&&z>.005?clamp((1.5-y)/.045,0,1)*.42:0;p.col[k]*=1-d;p.col[k+1]*=1-d*.86;p.col[k+2]*=1-d*.7;}return all;}
 const parts={
- jacket:()=>shape('hero-jacket',()=>[shell([[.735,.182,.142,.5,.002,'#9a9a9a'],[.775,.186,.146,.48,.002,'#9a9a9a'],[.785,.194,.152,.47,.002],[.88,.178,.137,.44],[1,.184,.139,.4],[1.1,.202,.147,.4,.004],[1.19,.216,.147,.42,.004],[1.25,.222,.138,.46],[1.295,.21,.122,.54],[1.325,.172,.106,.6],[1.348,.132,.094,.64],[1.372,.1,.088,.7]]),
+ jacket:()=>shape('hero-jacket',()=>[shell([[.735,.182,.142,.5,.002,'#9a9a9a'],[.775,.186,.146,.48,.002,'#9a9a9a'],[.785,.194,.152,.47,.002],[.88,.178,.137,.44],[1,.184,.139,.4],[1.1,.202,.147,.4,.004],[1.19,.216,.147,.42,.004],[1.25,.226,.139,.46],[1.29,.224,.126,.54],[1.318,.196,.112,.6],[1.342,.146,.097,.64],[1.372,.1,.088,.7]]),
   // Collar turned up, lapels, pocket flaps.
   shell([[1.352,.122,.104,.78,-.004],[1.39,.106,.097,1.05,-.01,'#d8d8d8'],[1.428,.106,.098,1.6,-.016,'#c4c4c4']],14),...[-1,1].flatMap(s=>[loft([[1.13,.006,.012,s*.082,.136,'#b8b8b8'],[1.21,.03,.013,s*.088,.13,'#d0d0d0'],[1.29,.04,.014,s*.088,.108,'#d8d8d8'],[1.345,.026,.014,s*.07,.09,'#c8c8c8']],6),loft([[1.135,.034,.007,s*.135,.114,'#a8a8a8'],[1.15,.034,.007,s*.135,.114,'#a8a8a8']],6),loft([[.85,.006,.006,s*.075,.124,'#e0c98a'],[1.1,.006,.006,s*.075,.138,'#e0c98a']],4)])]),
  tee:()=>shape('hero-tee',()=>[loft([[.785,.15,.108,0,0,'#cfcfcf'],[.83,.156,.113],[.94,.152,.108],[1.04,.168,.12],[1.13,.186,.134,0,.004],[1.2,.19,.132,0,.004],[1.26,.182,.114],[1.31,.157,.096],[1.345,.115,.08],[1.372,.08,.068]],16),loft([[1.36,.075,.073,0,.002,'#b8b8b8'],[1.382,.068,.067,0,.004,'#b8b8b8']],12)]),
@@ -99,7 +99,12 @@ const parts={
   // Hair brushed up and back from the forehead, cut close at the sides.
   loft([[1.62,.074,.03,.008,.078,HAIR],[1.65,.084,.05,.006,.066,'#241812'],[1.683,.078,.07,.002,.034,HAIR],[1.708,.056,.062,0,.01,'#2a1c15'],[1.718,.018,.026,0,0,HAIR]],14),...[-.05,-.022,.008,.036].map((x,k)=>egg(x,1.672+.008*Math.sin(k*2),.07,.021,.03,.03,k%2?'#241812':HAIR,7,4))],NECK),
  shades:()=>shape('hero-shades',()=>[...[-1,1].flatMap(s=>[loft([[1.526,.017,.006,s*.0385,.116,'#ffffff'],[1.537,.0275,.0075,s*.0395,.1175,'#ffffff'],[1.556,.031,.0075,s*.039,.1175,'#ffffff'],[1.5685,.0285,.0065,s*.0375,.1165,'#ffffff']],12),egg(s*.0915,1.561,.052,.0045,.005,.05,'#ffffff',5,4),egg(s*.079,1.561,.1,.014,.0045,.006,'#ffffff',5,3)]),loft([[1.559,.013,.004,0,.119,'#ffffff'],[1.564,.013,.004,0,.119,'#ffffff']],6)],NECK),
- sleeve:()=>shape('hero-sleeve',()=>[loft([[-.305,.05,.054],[-.2,.053,.058,0,0,'#e2e2e2'],[-.1,.06,.065],[-.03,.065,.07],[.01,.058,.064],[.034,.04,.046],[.046,.018,.02]],12)]),
+ // The sleeve head leans in under the yoke, so that arm and shoulder read as one.
+ sleeve:s=>shape('hero-sleeve'+s,()=>[loft([[-.305,.05,.054],[-.2,.053,.058,0,0,'#e2e2e2'],[-.1,.058,.064],[-.04,.062,.07,-s*.004],[0,.063,.072,-s*.012],[.026,.058,.068,-s*.026],[.044,.048,.058,-s*.046],[.056,.034,.044,-s*.068],[.064,.016,.022,-s*.09]],14)]),
+ /** A real hand: palm, four fingers that curl, and a thumb. The palm faces the thigh. */
+ fist:s=>shape('hero-hand'+s,()=>[loft([[-.262,.024,.028],[-.278,.0225,.027],[-.295,.021,.032],[-.32,.02,.0385],[-.345,.0185,.041,-s*.001],[-.362,.016,.039,-s*.002],[-.37,.009,.032,-s*.003]],12),
+  ...[[-.029,.052,.0082],[-.0098,.06,.0088],[.0098,.063,.009],[.0285,.056,.0087]].flatMap(([z,l,r])=>{const y=-.36,a=y-l*.46,b=y-l*.82;return [loft([[y+.006,r*1.12,r*1.12,-s*.002,z],[y-l*.2,r*1.02,r,-s*.004,z],[a,r*1.06,r*1.03,-s*.009,z],[b,r*.95,r*.94,-s*.019,z*.97],[y-l,r*.8,r*.8,-s*.027,z*.95],[y-l-.005,r*.35,r*.4,-s*.03,z*.95]].reverse(),7),loft([[y-l-.001,r*.5,r*.5,-s*.0225,z*.95,'#f4ddd0'],[y-l*.86,r*.5,r*.62,-s*.0165+s*.0045,z*.96,'#f4ddd0']],5)];}),
+  loft([[-.366,.005,.006,-s*.02,.053],[-.358,.0085,.0095,-s*.018,.052],[-.34,.0095,.011,-s*.014,.049],[-.32,.0105,.013,-s*.009,.043],[-.302,.012,.016,-s*.004,.032],[-.288,.009,.014,0,.02]],8)]),
  cuff:()=>shape('hero-cuff',()=>[loft([[-.262,.042,.047,0,0,'#a8a8a8'],[-.236,.043,.048,0,0,'#a8a8a8'],[-.23,.047,.052],[-.12,.05,.055,0,0,'#e6e6e6'],[0,.052,.057],[.035,.044,.049]],12)]),
  shin:()=>shape('hero-shin',()=>[loft([[-.345,.05,.058,0,.002,'#bdbdbd'],[-.3,.049,.058],[-.16,.055,.066,0,-.006],[0,.056,.063],[.036,.052,.057]],12)]),
  boot:()=>shape('hero-boot',()=>[loft([[-.058,.043,.106,0,.046,'#4a4a4a'],[-.04,.045,.109,0,.046,'#4a4a4a'],[-.036,.043,.106,0,.045],[-.01,.041,.092,0,.036],[.018,.039,.056,0,.006,'#dadada'],[.052,.04,.047,0,0]],12)]),
@@ -113,7 +118,7 @@ export function hero(){return kit.detailed(()=>{
  const add=(to,g,mat)=>{const o=new THREE.Mesh(g,mat);o.castShadow=o.receiveShadow=true;to.add(o);return o;},key=o=>o.geometry?.userData.key;
  for(const o of [...m.body.children])if(key(o)==='human-torso-shirt')m.body.remove(o);m.body.remove(m.face);add(m.body,parts.tee(),tint(TEE));add(m.body,parts.jacket(),polish);add(m.body,parts.belt(),tint('#ffffff')).userData.low=true;
  m.face=add(m.body,parts.head(),tint(skin));m.face.position.y=NECK;m.shades=add(m.face,parts.shades(),new THREE.MeshStandardMaterial({color:'#101316',roughness:.12,metalness:.6}));
- m.feet=[];m.arms.forEach((a,i)=>{const e=m.elbows[i];for(const o of [...a.children])if(o!==e)a.remove(o);add(a,parts.sleeve(),polish);for(const o of [...e.children])if(key(o)?.startsWith('human-cuff'))e.remove(o);add(e,parts.cuff(),polish);if(i)add(e,parts.watch(),tint('#ffffff'));a.position.x*=1.05;a.position.y-=.004;a.rotation.order='YXZ';});
+ m.feet=[];m.arms.forEach((a,i)=>{const e=m.elbows[i];for(const o of [...a.children])if(o!==e)a.remove(o);add(a,parts.sleeve(i?1:-1),polish);for(const o of [...e.children])e.remove(o);add(e,parts.cuff(),polish);add(e,parts.fist(i?1:-1),tint(skin));if(i)add(e,parts.watch(),tint('#ffffff'));a.position.x*=1.05;a.position.y-=.004;a.rotation.order='YXZ';});
  m.knees.forEach((k,i)=>{k.clear();add(k,parts.shin(),tint(JEANS));const f=new THREE.Group();f.position.y=-SHIN;add(f,parts.boot(),tint(BOOT));k.add(f);m.feet.push(f);m.legs[i].children.forEach(o=>{if(o!==k)o.scale.set(1.08,1,1.06);});});
  waist(m);m.group.scale.setScalar(1.06);m.hero=true;return m;
 });}

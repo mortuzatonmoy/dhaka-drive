@@ -19,6 +19,10 @@ export class Effects{
  envelope(volume,duration,at){const g=this.ctx.createGain();g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),at+.006);g.gain.exponentialRampToValueAtTime(.0001,at+duration);g.connect(this.out);return g;}
  tone(f,duration=.2,volume=.15,type='sine',delay=0,to=f){const at=this.ctx.currentTime+delay,o=this.ctx.createOscillator(),g=this.envelope(volume,duration,at);o.type=type;o.frequency.setValueAtTime(f,at);if(to!==f)o.frequency.exponentialRampToValueAtTime(to,at+duration);o.connect(g);o.start(at);o.stop(at+duration+.02);o.onended=()=>g.disconnect();}
  burst(type,f,q,duration,volume,delay=0){const at=this.ctx.currentTime+delay,s=this.ctx.createBufferSource(),x=this.filter(type,f,q),g=this.envelope(volume,duration,at);s.buffer=this.noise;s.loop=true;s.connect(x);x.connect(g);s.start(at,Math.random());s.stop(at+duration+.02);s.onended=()=>g.disconnect();}
+ /** A tank going up: a deep thud, a long roll, things raining down. */
+ boom(v=1){this.tone(74,.9,.95*v,'sine',0,24);this.burst('lowpass',420,.5,1.5,1*v);this.burst('lowpass',1500,.6,.35,.8*v);this.burst('bandpass',240,.5,2.4,.4*v,.18);for(let k=0;k<9;k++)this.burst('bandpass',1500+Math.random()*2200,3,.09,.1*v,.5+Math.random()*1.3);}
+ clink(v=1){this.tone(3400+Math.random()*1500,.07,.05*v,'triangle');}
+ impact(kind,v=1){if(kind==='metal'){this.tone(1500+Math.random()*900,.16,.1*v,'triangle');this.burst('bandpass',3200,2.5,.07,.25*v);}else{this.burst('bandpass',1500,1.2,.09,.3*v);this.burst('lowpass',700,.8,.12,.2*v);}}
  crash(force){const v=Math.min(1,.25+force/18);this.tone(120,.28,.55*v,'sine',0,42);this.burst('lowpass',900+force*70,.6,.3+v*.25,.6*v);this.burst('bandpass',2600,1.4,.2,.28*v,.02);if(force>9)for(let k=0;k<4;k++)this.tone(2100+Math.random()*2600,.12,.05,'triangle',.05+k*.05);}
  punch(hit){this.burst('bandpass',hit?420:1100,.9,hit?.13:.1,hit?.6:.16);if(hit)this.tone(150,.12,.5,'sine',0,60);}
  /** A shot: the crack, the thump behind it, and its echo off the houses. */

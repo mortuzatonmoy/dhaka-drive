@@ -1,7 +1,7 @@
 // People: rounded bodies in the clothes Dhaka wears, many heads of hair, different builds, and limbs that bend.
 // Shapes are shared and colours are per person, so a crowd of one outfit is drawn in a few calls.
 import * as THREE from './vendor/three.module.js';
-import {textured} from './pbr.js?v=dhaka-19';
+import {textured} from './pbr.js?v=dhaka-20';
 const color=new THREE.Color(),tints=new Map(),shapes=new Map();
 let light=false;
 /** Fewer corners and fewer different heads, for phones. Call before anyone is made. */
