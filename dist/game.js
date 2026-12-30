@@ -1,60 +1,60 @@
 import * as THREE from './vendor/three.module.js';
-import {toss,stepToss,tossPose,PULL,advanceCar,exitCar,walkPlayer,carObstacle,vehicleBounds,pointBlocked,roadAt} from './physics.js?v=dhaka-23';
-import {ROAD_CENTERS,ROAD_WIDTH,GAPS,SPECIAL,districtType,clamp,midOf,WORLD_MIN,WORLD_MAX,CITY_SPAN,roadIndex,blockIndex,bn} from './city-layout.js?v=dhaka-23';
-import {Breakables} from './breakables.js?v=dhaka-23';
-import {Shutters,isShut,hoursOf} from './shutters.js?v=dhaka-23';
-import {Talk,TEMPERS} from './talk.js?v=dhaka-23';
-import {CityWorld,outdoors} from './city-world.js?v=dhaka-23';
-import {Skyline} from './skyline.js?v=dhaka-23';
-import {Combo,Guard,MOVES,PEACE,reel,reelStep,reelPose,guardPose,blowPose} from './brawl.js?v=dhaka-23';
-import {SEASONS,SEASON_CHOICES,seasonFor} from './season.js?v=dhaka-23';
-import {Drift} from './drift.js?v=dhaka-23';
-import {weather} from './surface.js?v=dhaka-23';
-import {settle,newBody,jolt as shake,wetSpec,gather} from './feel.js?v=dhaka-23';
-import {personModel,vehicleModel,fuchkaCart,chuteModel,weaponModel,cashModel} from './models.js?v=dhaka-23';
-import {VEHICLES,PAINTS,money,Wanted,fineFor,hospitalBill,crashDamage,repairCost,signalState,junctionAt,clockText,rushHour,floodAt,CLOCK_RATE,DAY_MINUTES,SAVE_KEY,newSave,readSave} from './rules.js?v=dhaka-23';
-import {PLACES,PEOPLE,STORY,JOBS,MissionRunner,makeJob,place} from './missions.js?v=dhaka-23';
-import {PoliceForce} from './police.js?v=dhaka-23';
-import {Sky} from './sky.js?v=dhaka-23';
-import {GameAudio} from './audio.js?v=dhaka-23';
-import {Stunts,boosted,isDrifting,nearMiss} from './stunts.js?v=dhaka-23';
-import {Rivals,playerProgress,raceLine,lineAt} from './rivals.js?v=dhaka-23';
-import {ZONES,zoneAt} from './districts.js?v=dhaka-23';
-import {OutScene,ParkedCars,RoomScene} from './outland-scene.js?v=dhaka-23';
-import {BANK,WEST,BEACH,SHORE,PIER,AIR,RUNWAY,JETTIES,ROOM,OUTROADS,LAND,groundHeight,gradeAt,sideOf,insideWorld,nearestOutroad,landObstacles,outName} from './outlands.js?v=dhaka-23';
-import {RAIL_X,trainHits} from './railway.js?v=dhaka-23';
-import {DEEDS,ROOM_NAMES} from './interiors.js?v=dhaka-23';
-import {SITES} from './landmarks.js?v=dhaka-23';
-import {StreetLife,SNACK,SNACK_HEALTH} from './streetlife.js?v=dhaka-23';
-import {routeWorld,newPhoto,movePhoto,photoCamera} from './route.js?v=dhaka-23';
-import {fly,drop,jump,fallHarm,roofUnder,topOf} from './flight.js?v=dhaka-23';
-import {RIDES,boardable,board,rideStep,stepOff,toLocal,toWorld} from './rides.js?v=dhaka-23';
-import {WEAPONS,ORDER,canBuy,nextWeapon,aimAt,Magazine,pellets,pocket} from './weapons.js?v=dhaka-23';
-import {Blood} from './blood.js?v=dhaka-23';
-import {wearing,stride,stand,sprawl,simplify} from './human.js?v=dhaka-23';
-import {hero,heroAtSea,carryOn,straighten,aimPose,raise,stoop,footwork,pickUp,turnover,WALK,RUN,SPRINT} from './hero.js?v=dhaka-23';
-import {Surroundings} from './pbr.js?v=dhaka-23';
-import {plainer,clearCoats} from './shapes.js?v=dhaka-23';
-import {thin} from './trees.js?v=dhaka-23';
-import {spinFrom,MASS} from './crash.js?v=dhaka-23';
-import {OutLife} from './outlife.js?v=dhaka-23';
-import {GOSSIP,Crowd,Everyone} from './crowd.js?v=dhaka-23';
-import {BigMap} from './bigmap.js?v=dhaka-23';
-import {POSES,newSelfie,moveSelfie,nextPose,selfieCamera,selfiePose,drawn,phoneModel} from './selfie.js?v=dhaka-23';
-import {gallop,suit} from './mounts.js?v=dhaka-23';
-import {falling as fallPlan,lay} from './fall.js?v=dhaka-23';
-import {Fumes,FIRE} from './fumes.js?v=dhaka-23';
-import {glowMap} from './finish.js?v=dhaka-23';
-import {GunMarks} from './marks.js?v=dhaka-23';
-import {Occlusion} from './occlude.js?v=dhaka-23';
-import {touch,dent,char,burns,blast,seen as sightline,Debris,canLose,nextPart,scar,dress,mend,PARTS} from './damage.js?v=dhaka-23';
-import {Scenery} from './scenery.js?v=dhaka-23';
-import {STATIONS,METRO_X,DECK,FARE,hasLine,nearestStation,rideMinutes,rideText} from './metro.js?v=dhaka-23';
-import {Look,swing,tiltCamera,clearView} from './look.js?v=dhaka-23';
-import {LEAP,TREAD,waterAt,swimStep,ledge,doorSpot} from './moves.js?v=dhaka-23';
-import {Pad,mergeControls,PAD_HELP} from './gamepad.js?v=dhaka-23';
-import {CIRCUITS,MEDALS,MEDAL_CASH,trialMission,survivalMission,survivalPay,medalFor,timeText,recordTrial,recordSurvival,challengeHash,readChallenge,beats,QUALITY,FESTIVALS,nextOption,festivalFor,Pace,lower} from './modes.js?v=dhaka-23';
-import {UPGRADES,MAX_LEVEL,newUpgrades,upgradeCost,tuned,KEEPSAKES,KEEPSAKE_CASH,SET_CASH,ALL_CASH,GOLD,HIDDEN,DAILY_CASH,DAILY_BONUS,today,newDaily,taskOf,trackDaily} from './extras.js?v=dhaka-23';
+import {toss,stepToss,tossPose,PULL,advanceCar,leapOut,walkPlayer,carObstacle,vehicleBounds,pointBlocked,roadAt} from './physics.js?v=dhaka-24';
+import {ROAD_CENTERS,ROAD_WIDTH,GAPS,SPECIAL,districtType,clamp,midOf,WORLD_MIN,WORLD_MAX,CITY_SPAN,roadIndex,blockIndex,bn} from './city-layout.js?v=dhaka-24';
+import {Breakables} from './breakables.js?v=dhaka-24';
+import {Shutters,isShut,hoursOf} from './shutters.js?v=dhaka-24';
+import {Talk,TEMPERS} from './talk.js?v=dhaka-24';
+import {CityWorld,outdoors} from './city-world.js?v=dhaka-24';
+import {Skyline} from './skyline.js?v=dhaka-24';
+import {Combo,Guard,MOVES,PEACE,reel,reelStep,reelPose,guardPose,blowPose} from './brawl.js?v=dhaka-24';
+import {SEASONS,SEASON_CHOICES,seasonFor} from './season.js?v=dhaka-24';
+import {Drift} from './drift.js?v=dhaka-24';
+import {weather} from './surface.js?v=dhaka-24';
+import {settle,newBody,jolt as shake,wetSpec,gather} from './feel.js?v=dhaka-24';
+import {personModel,vehicleModel,fuchkaCart,chuteModel,weaponModel,cashModel} from './models.js?v=dhaka-24';
+import {VEHICLES,PAINTS,money,Wanted,fineFor,hospitalBill,crashDamage,repairCost,signalState,junctionAt,clockText,rushHour,floodAt,CLOCK_RATE,DAY_MINUTES,SAVE_KEY,newSave,readSave} from './rules.js?v=dhaka-24';
+import {PLACES,PEOPLE,STORY,JOBS,MissionRunner,makeJob,place} from './missions.js?v=dhaka-24';
+import {PoliceForce} from './police.js?v=dhaka-24';
+import {Sky} from './sky.js?v=dhaka-24';
+import {GameAudio} from './audio.js?v=dhaka-24';
+import {Stunts,boosted,isDrifting,nearMiss} from './stunts.js?v=dhaka-24';
+import {Rivals,playerProgress,raceLine,lineAt} from './rivals.js?v=dhaka-24';
+import {ZONES,zoneAt} from './districts.js?v=dhaka-24';
+import {OutScene,ParkedCars,RoomScene} from './outland-scene.js?v=dhaka-24';
+import {BANK,WEST,BEACH,SHORE,PIER,AIR,RUNWAY,JETTIES,ROOM,OUTROADS,LAND,groundHeight,gradeAt,sideOf,insideWorld,nearestOutroad,landObstacles,outName} from './outlands.js?v=dhaka-24';
+import {RAIL_X,trainHits} from './railway.js?v=dhaka-24';
+import {DEEDS,ROOM_NAMES} from './interiors.js?v=dhaka-24';
+import {SITES} from './landmarks.js?v=dhaka-24';
+import {StreetLife,SNACK,SNACK_HEALTH} from './streetlife.js?v=dhaka-24';
+import {routeWorld,newPhoto,movePhoto,photoCamera} from './route.js?v=dhaka-24';
+import {fly,drop,jump,fallHarm,roofUnder,topOf} from './flight.js?v=dhaka-24';
+import {RIDES,boardable,board,rideStep,stepOff,toLocal,toWorld} from './rides.js?v=dhaka-24';
+import {WEAPONS,ORDER,canBuy,nextWeapon,aimAt,Magazine,pellets,pocket} from './weapons.js?v=dhaka-24';
+import {Blood} from './blood.js?v=dhaka-24';
+import {wearing,stride,stand,sprawl,simplify} from './human.js?v=dhaka-24';
+import {hero,heroAtSea,carryOn,straighten,aimPose,raise,stoop,footwork,pickUp,turnover,WALK,RUN,SPRINT} from './hero.js?v=dhaka-24';
+import {Surroundings} from './pbr.js?v=dhaka-24';
+import {plainer,clearCoats} from './shapes.js?v=dhaka-24';
+import {thin} from './trees.js?v=dhaka-24';
+import {spinFrom,MASS} from './crash.js?v=dhaka-24';
+import {OutLife} from './outlife.js?v=dhaka-24';
+import {GOSSIP,Crowd,Everyone} from './crowd.js?v=dhaka-24';
+import {BigMap} from './bigmap.js?v=dhaka-24';
+import {POSES,newSelfie,moveSelfie,nextPose,selfieCamera,selfiePose,drawn,phoneModel} from './selfie.js?v=dhaka-24';
+import {gallop,suit} from './mounts.js?v=dhaka-24';
+import {falling as fallPlan,lay} from './fall.js?v=dhaka-24';
+import {Fumes,FIRE} from './fumes.js?v=dhaka-24';
+import {glowMap} from './finish.js?v=dhaka-24';
+import {GunMarks} from './marks.js?v=dhaka-24';
+import {Occlusion} from './occlude.js?v=dhaka-24';
+import {touch,dent,char,burns,blast,seen as sightline,Debris,canLose,nextPart,scar,dress,mend,PARTS} from './damage.js?v=dhaka-24';
+import {Scenery} from './scenery.js?v=dhaka-24';
+import {STATIONS,METRO_X,DECK,FARE,hasLine,nearestStation,rideMinutes,rideText} from './metro.js?v=dhaka-24';
+import {Look,swing,tiltCamera,clearView} from './look.js?v=dhaka-24';
+import {LEAP,TREAD,waterAt,swimStep,ledge,doorSpot} from './moves.js?v=dhaka-24';
+import {Pad,mergeControls,PAD_HELP} from './gamepad.js?v=dhaka-24';
+import {CIRCUITS,MEDALS,MEDAL_CASH,trialMission,survivalMission,survivalPay,medalFor,timeText,recordTrial,recordSurvival,challengeHash,readChallenge,beats,QUALITY,FESTIVALS,nextOption,festivalFor,Pace,lower} from './modes.js?v=dhaka-24';
+import {UPGRADES,MAX_LEVEL,newUpgrades,upgradeCost,tuned,KEEPSAKES,KEEPSAKE_CASH,SET_CASH,ALL_CASH,GOLD,HIDDEN,DAILY_CASH,DAILY_BONUS,today,newDaily,taskOf,trackDaily} from './extras.js?v=dhaka-24';
 
 const $=id=>document.getElementById(id),keys=new Set(),compact=matchMedia('(pointer:coarse)').matches||innerWidth<760;simplify(compact);plainer(compact);thin(compact);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -245,6 +245,17 @@ function lend(kind){
 }
 function clearAround(p,radius){for(const a of city.actors)if(Math.hypot(a.pose.x-p.x,a.pose.z-p.z)<radius)city.spawn(a,car,true);}
 /** Some missions leave their vehicle waiting for you; keep one there until it is taken. */
+/** A car whose driver has jumped out rolls on until it slows down or meets something. */
+function coast(dt){
+ if(!car.rolls)return;if(!walking()||car.spec.air||car.toss){car.rolls=false;return;}
+ const {x,z,yaw,speed}=car,r=advanceCar({x,z,yaw,speed,steer:0,slip:0},{},dt,obstacles.concat(city.dynamic,street.obstacles(car,car.speed),folk.obstacles(),vehicles.filter(v=>v!==car&&(v.abs??0)<groundHeight(v.x,v.z)+3).map(vehicleBounds),police.obstacles(),rivals.obstacles()),car.spec);
+ Object.assign(car,r.car);car.speed-=Math.sign(car.speed)*Math.min(Math.abs(car.speed),2.4*dt);followGround(dt,groundHeight(x,z));
+ for(const k of r.contacts){const a=k.obstacle.actor;let force=k.speed;
+  if(a?.rival)rivals.shove(a.rival,k.normal,Math.min(9,k.impulse/300));else if(a?.police)police.shove(a,k.normal,Math.min(14,k.impulse/1300));
+  else if(a){const e=a.wild?folk.impact(k):city.impact(k);if(!e)continue;if(e.fallen)bleed(a,k.obstacle,k.speed,{x:-k.normal.x,z:-k.normal.z});if(e.kind==='person'){force=0;if(e.fallen){crime('person');city.panic(car.x,car.z,24);}}}
+  if(force>1.5&&cooldown<=0){audio.crash(force);cooldown=.7;}if(force>2.4&&!car.spec.alive)bash(car,k.normal,k.point,force);car.hp=Math.max(0,car.hp-crashDamage(force,car.spec).vehicle);if(car.owned)car.owned.hp=car.hp;}
+ if(Math.abs(car.speed)<.25){car.speed=0;car.rolls=false;}
+}
 function parkLoan(){const s=missions.step;if(s?.type!=='get'||s.x===undefined||LAND.slots.some(q=>q.kind===s.kind&&Math.hypot(q.x-s.x,q.z-s.z)<12&&!carParks.taken.has(q.seed))||vehicles.some(v=>v.kind===s.kind&&v.hp>0&&Math.hypot(v.x-s.x,v.z-s.z)<12))return;clearAround(s,7);addVehicle({kind:s.kind,color:VEHICLES[s.kind].color,x:s.x,z:s.z,yaw:0});syncMode();}
 function startTrial(){
  mount();const c=missions.mission.circuit;if(car.hp<30){car.hp=30;if(car.owned)car.owned.hp=30;}Object.assign(car,lineAt(raceLine(c.start,c.points),-6,2.6),{speed:0,steer:0,slip:0});stunts.clearChain();
@@ -315,9 +326,9 @@ function act(deed){
 function interact(force=false){if(chat){endChat();return;}if(frozen()||falling()||boarding||walker?.step)return;if(walker?.swim){toast('আগে পাড়ে ওঠো।');return;}if(riding){if(force===true)changeDeck();else getOff();return;}if(inside){const s=deedHere();if(s)act(s.deed);else if(atExit())leave();return;}force=force===true;
  if(flying()&&alt(car)-roofHere(car)>2){bail();return;}
  if(!walking()){
-  if(Math.abs(car.speed)>1.2){toast('আগে ব্রেক করে থামো।');return;}
-  const p=(car.abs??0)>groundHeight(car.x,car.z)+2.6?{x:car.x+Math.cos(car.yaw)*1.6,z:car.z-Math.sin(car.yaw)*1.6,y:.22,yaw:car.yaw,speed:0}:exitCar(car,obstacles.concat(city.dynamic,vehicles.filter(v=>v!==car).map(carObstacle)));if(!p){toast('পাশে জায়গা নেই। একটু সরিয়ে নাও।');return;}
-  car.speed=0;car.slip=0;walker={...p,y:Math.max(p.y+groundHeight(p.x,p.z),(car.abs??0)>2.6?car.abs:0),vy:0};{const side=(p.x-car.x)*Math.cos(car.yaw)-(p.z-car.z)*Math.sin(car.yaw)>0?1:-1;if(!car.spec.air){openDoor(car,car.kind,side,car.color,car.lost);swingDoor.a=.9;stepTo({x:car.x+Math.cos(car.yaw)*side*car.hx*.4,z:car.z-Math.sin(car.yaw)*side*car.hx*.4,y:walker.y+.1},{...walker},.42,'out');}}mode='walking';clearKeys();syncMode();updateCamera(1,true);return;
+  if(car.toss&&!car.toss.landed)return;const pace=car.speed,moving=Math.abs(pace)>1.2;let out=null;
+  const p=(car.abs??0)>groundHeight(car.x,car.z)+2.6?{x:car.x+Math.cos(car.yaw)*1.6,z:car.z-Math.sin(car.yaw)*1.6,y:.22,yaw:car.yaw,speed:0}:(out=leapOut(car,obstacles.concat(city.dynamic,vehicles.filter(v=>v!==car).map(carObstacle))))?.p;if(!p){toast('পাশে জায়গা নেই। একটু সরিয়ে নাও।');return;}
+  if(car.spec.air){if(moving)car.abs=Math.min(car.abs??0,roofHere(car));car.speed=0;}else if(!moving||!out)car.speed=0;car.slip=car.steer=0;car.rolls=Math.abs(car.speed)>.2;stunts.burning=false;walker={...p,y:Math.max(p.y+groundHeight(p.x,p.z),(car.abs??0)>2.6?car.abs:0),vy:0};{const side=(p.x-car.x)*Math.cos(car.yaw)-(p.z-car.z)*Math.sin(car.yaw)>0?1:-1;if(!car.spec.air){openDoor(car,car.kind,side,car.color,car.lost);swingDoor.a=.9;if(moving)swingDoor.to=0;else stepTo({x:car.x+Math.cos(car.yaw)*side*car.hx*.4,z:car.z-Math.sin(car.yaw)*side*car.hx*.4,y:walker.y+.1},{...walker},.42,'out');}}mode='walking';clearKeys();if(out?.roll){walker.toss=toss(out.roll.up,Math.PI*2*(Math.random()<.5?-1:1));walker.knock={x:out.roll.x,z:out.roll.z};hurt(Math.min(out.harm,Math.max(0,state.health-8)));audio.crash(Math.min(6,2+Math.abs(pace)*.12));}syncMode();updateCamera(1,!moving);return;
  }
  const vessel=canBoard();if(vessel){getOn(vessel);return;}
  const near=reachable();
@@ -1005,7 +1016,7 @@ function simulate(dt){
  for(const s of out.village.birds.sounds)audio.play(s);
  for(const s of life.sounds)if(s==='bark')audio.bark(1);else if(s==='bite'){hurt(4);audio.punch(true);toast('কুকুরে কামড় দিয়েছে! দৌড়িও না, দাঁড়িয়ে যাও অথবা ঘুসি মেরে তাড়াও।');}else if(s==='moo')audio.tone(150,.9,.12,'sawtooth');else audio.tone(620,.16,.05,'sawtooth');
  for(const e of city.events)if(e.type==='struck'||e.type==='smash')cityCrash(e);else if(e.type==='thud'){if(state.settings.blood)blood.land(e.x,e.z,e.force,kerb(e));}else if(e.type==='punched')takeBlow(e.damage,e.actor,e.move);else if(e.type==='peace'){if(e.foe?.brawl){e.foe.brawl=null;e.foe.away=true;}blows=0;if(state.speech)talk(e.actor,'পথচারী',PEACE);if(armed())walker.reel=reel(Math.atan2(walker.x-e.actor.pose.x,walker.z-e.actor.pose.z),{push:1.5,stun:.22},elapsed);}else if(e.type==='landed')audio.crash(e.force);else if(e.type==='stop'){if(Math.hypot(e.x-f.x,e.z-f.z)<30)e.kind==='bus'?audio.door():audio.bell();}else if(e.type==='honk'){const d=Math.hypot(e.x-f.x,e.z-f.z);if(d<60&&elapsed>quiet){quiet=elapsed+.5;audio.tone(e.kind==='bus'?230:e.kind==='cng'||e.kind==='moto'?520:390,.22,.075*(1-d/60),'sawtooth');}}
- if(walking()){walk(dt);stunts.burning=false;for(const e of stunts.update(dt,false))if(e.type==='bank')pay(e.amount);}else{drive(dt);tendSeat(dt);}
+ if(walking()){coast(dt);walk(dt);stunts.burning=false;for(const e of stunts.update(dt,false))if(e.type==='bank')pay(e.amount);}else{drive(dt);tendSeat(dt);}
  if(rivals.line){const beat=rivals.update(dt,rivals.racing&&missions.step?.type==='race'?playerProgress(rivals.line,missions.point,focus()):rivals.line.total,city.dynamic);if(beat==='beep')audio.tone(520,.18,.2,'square');if(beat==='go')audio.tone(1040,.5,.22,'square');}
  if(trialWait>0){const before=Math.ceil(trialWait);trialWait=Math.max(0,trialWait-dt);if(!trialWait)audio.tone(1040,.5,.22,'square');else if(Math.ceil(trialWait)!==before)audio.tone(520,.18,.2,'square');}
  if(missions.step?.type==='survive'){wanted.raise(Math.max(2,missions.point));huntTimer-=dt;if(huntTimer<=0){huntTimer=11;police.alert();}}

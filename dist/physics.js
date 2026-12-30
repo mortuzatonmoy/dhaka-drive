@@ -1,6 +1,6 @@
-import {MASS} from './crash.js?v=dhaka-23';
-import {insideWorld} from './outlands.js?v=dhaka-23';
-export {ROAD_CENTERS,roadAt} from './city-layout.js?v=dhaka-23';
+import {MASS} from './crash.js?v=dhaka-24';
+import {insideWorld} from './outlands.js?v=dhaka-24';
+export {ROAD_CENTERS,roadAt} from './city-layout.js?v=dhaka-24';
 export function freshCar(){return {x:-2.5,z:16,yaw:Math.PI,speed:0,steer:0};}
 function approach(value,target,step){return value<target?Math.min(value+step,target):Math.max(value-step,target);}
 const DEFAULT_SPEC={max:19,reverse:7,accel:9.5,brake:15,grip:.21,mass:1200,probe:[-1.12,0,1.12],radius:1};
@@ -32,6 +32,14 @@ export function advanceCar(input,controls,dt,obstacles=[],spec=DEFAULT_SPEC){
 export function pointBlocked(x,z,obstacles,radius=.34){if(!insideWorld(x,z,radius))return true;return obstacles.some(o=>{const rx=x-o.x,rz=z-o.z,s=Math.sin(o.yaw||0),c=Math.cos(o.yaw||0),dx=Math.max(Math.abs(rx*c-rz*s)-o.hx,0),dz=Math.max(Math.abs(rx*s+rz*c)-o.hz,0);return dx*dx+dz*dz<radius*radius;});}
 export function carObstacle(car){return {x:car.x,z:car.z,hx:car.hx||1.03,hz:car.hz||2.15,yaw:car.yaw,kind:'parked'};}
 export function exitCar(car,obstacles=[]){if(Math.abs(car.speed)>1.2)return null;const reach=(car.hx||1.03)+1.12;for(const side of [-1,1])for(const offset of [0,-1.4,1.4]){const x=car.x+Math.cos(car.yaw)*side*reach+Math.sin(car.yaw)*offset,z=car.z-Math.sin(car.yaw)*side*reach+Math.cos(car.yaw)*offset;if(!pointBlocked(x,z,obstacles.concat(carObstacle(car))))return {x,z,y:.22,yaw:car.yaw,speed:0};}return null;}
+/** Getting out without waiting for the car to stop: beside it if there is room, else behind or in front. Above a jog the player tumbles along with the speed he had. */
+export function leapOut(car,obstacles=[]){
+ const v=car.speed||0,fast=Math.abs(v),still={...car,speed:0};let p=exitCar(still,obstacles);
+ if(!p)for(const side of [-1,1]){const d=side*((car.hz||2.15)+.9),x=car.x+Math.sin(car.yaw)*d,z=car.z+Math.cos(car.yaw)*d;if(!pointBlocked(x,z,obstacles.concat(carObstacle(still)))){p={x,z,y:.22,yaw:car.yaw,speed:0};break;}}
+ if(!p)return null;if(fast<=5)return {p,roll:null,harm:0};
+ const go=Math.sign(v)*Math.min(12,fast*.62),dx=p.x-car.x,dz=p.z-car.z,d=Math.hypot(dx,dz)||1;
+ return {p,roll:{up:Math.min(3.4,1.1+fast*.07),x:Math.sin(car.yaw)*go+dx/d*2.2,z:Math.cos(car.yaw)*go+dz/d*2.2},harm:Math.max(0,Math.min(34,(fast-8)*1.15))};
+}
 export function canEnterCar(walker,car){return Math.hypot(walker.x-car.x,walker.z-car.z)<=3.5+Math.max(0,(car.hz||2.15)-2.15)&&(walker.y||0)<1;}
 export function walkPlayer(input,controls,dt,obstacles=[]){const p={...input},h=Math.max(0,Math.min(.1,dt));p.yaw+=((controls.left?1:0)-(controls.right?1:0))*2.7*h;const direction=(controls.up?1:0)-(controls.down?1:0);p.speed=controls.pace??direction*(controls.run?6:2.2);const steps=Math.max(1,Math.ceil(h/.012));for(let i=0;i<steps;i++){const dx=Math.sin(p.yaw)*p.speed*h/steps,dz=Math.cos(p.yaw)*p.speed*h/steps;if(!pointBlocked(p.x+dx,p.z,obstacles))p.x+=dx;if(!pointBlocked(p.x,p.z+dz,obstacles))p.z+=dz;}return p;}
 

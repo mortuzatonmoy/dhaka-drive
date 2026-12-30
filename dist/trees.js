@@ -1,9 +1,9 @@
 // Trees of Bangladesh: mango, krishnachura, coconut palm, banyan and banana. Each has a leafy shape for close by and a
 // plain one for far away; the crown takes its colour from the instance and stirs a little in the wind.
 import * as THREE from './vendor/three.module.js';
-import {Rough,OWN,TOP} from './low.js?v=dhaka-23';
-import {weather} from './surface.js?v=dhaka-23';
-import {seededRandom} from './city-layout.js?v=dhaka-23';
+import {Rough,OWN,TOP} from './low.js?v=dhaka-24';
+import {weather} from './surface.js?v=dhaka-24';
+import {seededRandom} from './city-layout.js?v=dhaka-24';
 export const TREES=['mango','krishna','palm','banyan','banana','kadam'];
 /** Crown radius and height at size 1, used by the skyline and by anyone who must keep clear. */
 export const CROWN={mango:{r:2.2,y:4.2,h:2.1},krishna:{r:3,y:5.1,h:1},palm:{r:1.8,y:7.6,h:.7},banyan:{r:4.6,y:5.6,h:2.3},banana:{r:1,y:2,h:1},kadam:{r:2.1,y:5,h:1.9}};

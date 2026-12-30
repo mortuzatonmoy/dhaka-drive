@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {freshCar,exitCar,canEnterCar,walkPlayer,pointBlocked,carObstacle,advanceCar,collisionImpulse} from '../dist/physics.js';
+import {freshCar,exitCar,leapOut,canEnterCar,walkPlayer,pointBlocked,carObstacle,advanceCar,collisionImpulse} from '../dist/physics.js';
 import {WORLD_MIN,WORLD_MAX} from '../dist/city-layout.js';
 
 test('exit works at every car angle and refuses a moving or completely blocked car',()=>{
@@ -31,3 +31,5 @@ test('car collision substeps report a single dynamic impact and allow reversing 
  const result=advanceCar({x:0,z:0,yaw:0,speed:19,steer:0},{up:true},.1,[obstacle]);assert(result.hit);assert.equal(result.contacts.length,1);assert(result.contacts[0].broken);assert(result.car.speed>0&&result.car.speed<19);
  const away=advanceCar({...result.car,speed:-4},{down:true},.1,[obstacle]);assert(away.car.z<result.car.z);
 });
+
+test('the player can get out at any speed, tumbling with the car when it is fast',()=>{for(const speed of [0,3,-4,12,30,53])for(let yaw=0;yaw<6.3;yaw+=.7){const car={...freshCar(),yaw,speed},r=leapOut(car);assert(r?.p&&!pointBlocked(r.p.x,r.p.z,[carObstacle(car)]));if(Math.abs(speed)<=5){assert.equal(r.roll,null);assert.equal(r.harm,0);}else{assert(r.roll.x*Math.sin(yaw)+r.roll.z*Math.cos(yaw)>3);assert(r.harm<=34);}}assert(leapOut({...freshCar(),speed:53}).harm>leapOut({...freshCar(),speed:12}).harm);const c=freshCar(),wide=[-1,1].map(s=>({x:c.x+s*2.2*Math.cos(c.yaw),z:c.z-s*2.2*Math.sin(c.yaw),hx:Math.abs(Math.cos(c.yaw))>.7?1:4,hz:Math.abs(Math.cos(c.yaw))>.7?4:1}));assert(leapOut({...c,speed:20},wide));});

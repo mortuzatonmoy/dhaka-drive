@@ -1,6 +1,6 @@
 // Smoke, fire, dust and sparks as soft, turning, billowing puffs that always face the eye. Everything goes out in one draw.
 import * as THREE from './vendor/three.module.js';
-import {weather} from './surface.js?v=dhaka-23';
+import {weather} from './surface.js?v=dhaka-24';
 export const SMOKE=0,FIRE=1,SPARK=2;
 const VERTEX=`attribute vec4 iAt,iTint;attribute vec4 iWay;varying vec2 vP;varying vec4 vTint;varying vec3 vWay;varying float vDeep,vUp;
 void main(){vP=position.xy*2.;vTint=iTint;vWay=iWay.yzw;vec4 mv=viewMatrix*vec4(iAt.xyz,1.);float s=sin(iWay.x),c=cos(iWay.x);vec2 q=mat2(c,s,-s,c)*position.xy;vUp=q.y*2.;mv.xy+=q*iAt.w;mv.z+=iAt.w*.3;vDeep=-mv.z;gl_Position=projectionMatrix*mv;}`;
