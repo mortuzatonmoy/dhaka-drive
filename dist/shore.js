@@ -1,12 +1,12 @@
 // The seaside up close: sand with ripples, footprints and shells, a wet edge that shines, waves that run up it in lace, breakers,
 // and what people bring along. Everything is worked out by the graphics card or built once.
 import * as THREE from './vendor/three.module.js';
-import {weather} from './surface.js?v=dhaka-25';
-import {BUMP} from './pbr.js?v=dhaka-25';
-import {assemble,flowing,PAINT} from './shapes.js?v=dhaka-25';
-import {SHORE,SEA,BEACH,BANK,groundHeight} from './outlands.js?v=dhaka-25';
-import {seededRandom} from './city-layout.js?v=dhaka-25';
-import {pieceShape,grassPiece} from './facade.js?v=dhaka-25';
+import {weather} from './surface.js?v=dhaka-26';
+import {BUMP} from './pbr.js?v=dhaka-26';
+import {assemble,flowing,PAINT} from './shapes.js?v=dhaka-26';
+import {SHORE,SEA,BEACH,BANK,groundHeight} from './outlands.js?v=dhaka-26';
+import {seededRandom} from './city-layout.js?v=dhaka-26';
+import {pieceShape,grassPiece} from './facade.js?v=dhaka-26';
 const LINE=SHORE-1,f1=v=>v.toFixed(1),NOISE=`float s21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float sn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(s21(i),s21(i+vec2(1,0)),f.x),mix(s21(i+vec2(0,1)),s21(i+vec2(1,1)),f.x),f.y);}
 /** How far up the sand the water has run just here. */

@@ -5,6 +5,11 @@ export const TIP={rickshaw:7,cng:6.5,leguna:8.2,car:8.5,ambulance:9,gt:10,storm:
 /** Hardest braking and usual pick-up in m/s²: a loaded bus needs far more road than a car. */
 export const BRAKES={person:30,bike:4.5,rickshaw:3.6,cng:7,car:8,gt:10,storm:10,moto:8,superbike:11,leguna:6,ambulance:7,bus:4.2};
 export const PICKUP={person:30,bike:1.6,rickshaw:1.2,cng:2.4,car:3,gt:5,storm:5.5,moto:4,superbike:7,leguna:2,ambulance:3,bus:1.3};
+/**
+ * How fast to go behind somebody: gap is the clear space between the two, ahead the speed of the one in front. Leaves room
+ * to stop, settles at the same speed a little way back, and never lets the space run out.
+ */
+export function follow(kind,gap,ahead,rest=1.5){const v=Math.max(0,ahead),want=rest+v*.55;if(gap<=.35)return v*.6;if(gap<want)return v*(gap-.35)/(want-.35);return Math.min(Math.sqrt(v*v+1.1*(BRAKES[kind]||8)*(gap-want)),v+(gap-.35)/.45);}
 export const stopping=(kind,v)=>v*v/(2*(BRAKES[kind]||8));
 /** Turn rate (rad/s) from a push of `impulse` along -normal at an offset (rx, rz) from the centre. */
 export function spinFrom(rx,rz,normal,impulse,mass,hx,hz){const t=rx*normal.z-rz*normal.x;return Math.max(-4.6,Math.min(4.6,.55*t*impulse/(mass*(hx*hx+hz*hz)/3)));}

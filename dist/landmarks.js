@@ -1,9 +1,17 @@
 // The well-known places of the city. Pure: each fills one block with plain boxes, drums and domes.
-import {seededRandom} from './city-layout.js?v=dhaka-25';
-export const SITES={stadium:'জাতীয় ক্রীড়া মাঠ',fort:'পুরোনো কেল্লা',university:'নগর বিশ্ববিদ্যালয়',zoo:'চিড়িয়াখানা',mall:'আলোর মেলা মল',cinema:'রূপছায়া সিনেমা',station:'কমলা রেলস্টেশন',hospital:'হাসপাতাল',thana:'থানা',pump:'পেট্রোল পাম্প',parking:'পার্কিং',assembly:'সংসদ এলাকা',shapla:'শাপলা চত্বর',campus:'টিএসসি চত্বর',lake:'হাতিরঝিল',karwan:'কারওয়ান বাজার',sadarghat:'সদরঘাট',mosque:'জামে মসজিদ',school:'নগর উচ্চ বিদ্যালয়'};
+import {onPlot,plotGround} from './plots.js?v=dhaka-26';
+import {railGround} from './platforms.js?v=dhaka-26';
+import {seededRandom} from './city-layout.js?v=dhaka-26';
+export const SITES={estate:'অভিজাত নিবাস',stadium:'জাতীয় ক্রীড়া মাঠ',fort:'পুরোনো কেল্লা',university:'নগর বিশ্ববিদ্যালয়',zoo:'চিড়িয়াখানা',mall:'আলোর মেলা মল',cinema:'রূপছায়া সিনেমা',station:'কমলা রেলস্টেশন',hospital:'হাসপাতাল',thana:'থানা',pump:'পেট্রোল পাম্প',parking:'পার্কিং',assembly:'সংসদ এলাকা',shapla:'শাপলা চত্বর',campus:'টিএসসি চত্বর',lake:'হাতিরঝিল',karwan:'কারওয়ান বাজার',sadarghat:'সদরঘাট',mosque:'জামে মসজিদ',school:'নগর উচ্চ বিদ্যালয়'};
 const TAU=Math.PI*2;
 /** kit: a(w,h,d,dx,y,dz,color,turn) box; glow the same but lit at night; drum(r,h,...); dome(w,h,...); solid(dx,dz,hx,hz); door(dx,dz,yaw,room); slot(dx,dz,yaw); W,D: size inside the pavement. */
 export const SITE={
+ estate({a,ground,door,slot,W,D,plots}){
+  // Lawns and paved paths; estate.js draws the houses, gardens, walls and pools that stand on them.
+  a(W-1,.06,D-1,0,.27,0,'#7fae5f');for(const p of plots){const g=plotGround(p),along=Math.abs(Math.sin(p.yaw))>.5,pave=(lx,lz,w,d,c)=>{const q=onPlot(p,lx,lz);a(along?d:w,.05,along?w:d,q.x,.302,q.z,c);},f=p.front;
+   pave(0,(f+4)/2,3.4,f-4,'#c9c0ac');pave(7.95,(f+3.6)/2,5.6,f-3.6,'#8f8b80');pave(0,-10.4,15,7.6,'#d6ccb6');pave(0,-.4,18,12.2,'#b8b0a0');pave(11.7,-10.4,4,4,'#c4b48f');
+   ground({surfaces:g.surfaces,solids:g.solids,rails:[]});door(g.door.x,g.door.z,g.door.yaw,g.door.room,{seed:g.door.seed,title:p.name});slot(g.slot.x,g.slot.z,g.slot.yaw,{fine:p.n%3?'gt':'car'});}
+ },
  stadium({a,glow,solid,drum,W,D}){
   a(W-20,.08,D-20,0,.3,0,'#6f9f4f');for(let k=-3;k<=3;k++)a(5,.02,D-22,k*6,.36,0,k%2?'#79ab57':'#6a994b');a(3,.03,16,0,.39,0,'#d8c08a');
   const n=30,rx=W/2-6.5,rz=D/2-6.5;for(let k=0;k<n;k++){const t=k/n*TAU,x=Math.sin(t)*rx,z=Math.cos(t)*rz;if(x<0&&Math.abs(z)<6.5)continue;const yaw=Math.atan2(Math.sin(t)/rx,Math.cos(t)/rz),s=Math.sin(yaw),c=Math.cos(yaw);
@@ -50,11 +58,9 @@ export const SITE={
   const w=30,d=D-14,front=-w/2+4;a(W-2,.06,D-2,0,.27,0,'#bdb5a2');a(w,13,d,4,6.7,0,'#8d3b45');a(w+.5,.8,d+.5,4,13.5,0,'#f0d9a2');a(4,18,6,front+1,9.2,0,'#f0d9a2');glow(.3,12,1.6,front-1.1,11,0,'#ff5a5a');for(const s of [-1,1])for(let k=0;k<5;k++)glow(.3,10-k*1.6,.5,front-.2,6.5+k*.3,s*(4+k*1.5),['#ffd23d','#ff8a3d','#ff5a8a','#b06aff','#5ad1ff'][k]);
   a(5,.6,20,front-2.2,4.8,0,'#5a2430');for(let k=-9;k<=9;k++)glow(.35,.35,.35,front-4.8,4.8,k*1.05,k%2?'#fff0b0':'#ffb84d');for(const s of [-1,1]){a(.3,5,3.6,front-.2,8.6,s*(d/2-4),'#2f6f92');a(.32,2.6,2.4,front-.25,8.8,s*(d/2-4),'#e8a92d');drum(.3,4.4,front-4.2,2.4,s*8,'#f0d9a2');}a(.2,3.2,4.4,front-.1,1.8,0,'#2b1a20');solid(4,0,w/2,d/2);door(front-1,0,-Math.PI/2,'cinema');
  },
- station({a,glow,solid,drum,door,W,D}){
-  // West side: the hall. Middle: tracks. East side: the far platform.
-  a(W-1,.06,D-1,0,.27,0,'#b9b2a0');a(8,6.5,D-10,-W/2+6,3.4,0,'#c97a3e');a(8.6,.5,D-9.4,-W/2+6,6.8,0,'#f0dfb8');a(5,4,8,-W/2+6,8.8,0,'#c97a3e');a(5.6,.4,8.6,-W/2+6,11,0,'#f0dfb8');glow(.15,2.2,2.2,-W/2+3.4,9,0,'#fff6d8');for(let z=-9;z<=9;z+=4.5)if(z)a(.12,3,2,-W/2+1.95,2.4,z,'#4b6c74');a(.12,3.4,3,-W/2+1.95,2,0,'#3a2b20');solid(-W/2+6,0,4,D/2-5);door(-W/2+1,0,-Math.PI/2,'terminal');
-  for(const s of [-1,1]){const x=s*5.6;a(4.2,.9,D-6,x,.65,0,'#cfc6ad');a(.3,.03,D-6,x-s*1.9,1.12,0,'#f0c45c');for(let z=-D/2+6;z<D/2-4;z+=6){drum(.16,4.4,x+s*.6,3.2,z,'#4f6a6e');}a(5,.22,D-9,x+s*.4,5.5,0,s<0?'#3f7a86':'#3f7a86');for(let z=-10;z<=10;z+=5)glow(.4,.1,2,x,5.3,z,'#fff0c4');solid(x,0,2.1,D/2-3);}
-  a(3,2.6,3,W/2-4,1.6,-D/2+5,'#7a5b44');solid(W/2-4,-D/2+5,1.5,1.5);
+ station({a,solid,door,ground,W,D}){
+  // West side: the hall. Middle: tracks. East side: the far platform. stations.js draws it all.
+  a(W-1,.06,D-1,0,.27,0,'#b9b2a0');solid(-W/2+6,0,4,D/2-5);door(-W/2+1,0,-Math.PI/2,'terminal');ground(railGround(W,D));
  },
  hospital({a,glow,solid,door,leafy,W,D}){
   const w=W-9,d=Math.min(44,D-12);a(W-2,.06,D-2,0,.27,0,'#c4c8bf');a(w,15,d,2.5,7.7,0,'#eef1ee');a(w+.4,.6,d+.4,2.5,15.4,0,'#5aa39a');const f0=2.5-w/2;for(let f=0;f<4;f++)for(let z=-d/2+3;z<d/2-2;z+=3.6)if(f||Math.abs(z)>4)(f+Math.floor(z)&1?glow:a)(.12,1.8,2.2,f0-.03,2.4+f*3.5,z,'#5f8f99');glow(.3,3.6,1.1,f0-.25,12.6,0,'#ff3f3a');glow(.3,1.1,3.6,f0-.25,12.6,0,'#ff3f3a');a(5,.4,9,f0-2,4,0,'#5aa39a');for(const z of [-4,4])a(.35,3.8,.35,f0-4,2,z,'#dfe5e0');a(.15,3,3.6,f0-.1,1.7,0,'#4b6c74');solid(2.5,0,w/2,d/2);door(f0-1,0,-Math.PI/2,'hospital');for(const s of [-1,1])leafy(-W/2+3.4,s*(D/2-4),.7);

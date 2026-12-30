@@ -1,8 +1,8 @@
 // Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
-import {ROAD_CENTERS,midOf,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-25';
-import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-25';
-import {readWeapons,GIVEN} from './weapons.js?v=dhaka-25';
-import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-25';
+import {ROAD_CENTERS,midOf,STOP_LINE,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-26';
+import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-26';
+import {readWeapons,GIVEN} from './weapons.js?v=dhaka-26';
+import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-26';
 
 export const VEHICLES={
  gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:.8,price:18000,color:'#f36b35',sound:'sport',radio:true},
@@ -59,11 +59,13 @@ export function signalState(axis,ix,iz,time){
  const t=(((time+((ix*7+iz*5)%4)*6)%SIGNAL_CYCLE)+SIGNAL_CYCLE)%SIGNAL_CYCLE,local=axis==='z'?t:(t+SIGNAL_CYCLE/2)%SIGNAL_CYCLE;
  return local<9.5?'green':local<11.5?'yellow':'red';
 }
+/** May people set out over the street that this axis crosses? Only early in the green, so that they reach the far side. */
+export function walkSign(axis,ix,iz,time){const t=(((time+((ix*7+iz*5)%4)*6)%SIGNAL_CYCLE)+SIGNAL_CYCLE)%SIGNAL_CYCLE;return (axis==='z'?t:(t+SIGNAL_CYCLE/2)%SIGNAL_CYCLE)<4.5;}
 /** Must this lane follower wait at the next junction? half is half its length. */
 export function mustStop(plan,half,time){
- const next=roadAhead(plan.along,plan.sign);
+ const next=roadAhead(plan.along,plan.sign),walker=plan.kind==='person';
  if(next<0||next>=GRID_SIZE)return false;
- const gap=Math.abs(ROAD_CENTERS[next]-plan.along)-11.6-half;if(gap<0||gap>2.4)return false;
+ const gap=Math.abs(ROAD_CENTERS[next]-plan.along)-(walker?11.05:STOP_LINE+.3)-half;if(gap<0||gap>2.4)return false;if(walker)return !walkSign(plan.axis,plan.axis==='z'?plan.road:next,plan.axis==='z'?next:plan.road,time);
  return signalState(plan.axis,plan.axis==='z'?plan.road:next,plan.axis==='z'?next:plan.road,time)!=='green';
 }
 export function junctionAt(x,z){const ix=roadIndex(x),iz=roadIndex(z);return Math.abs(x-ROAD_CENTERS[ix])<11&&Math.abs(z-ROAD_CENTERS[iz])<11?{ix,iz}:null;}

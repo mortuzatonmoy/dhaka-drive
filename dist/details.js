@@ -1,6 +1,6 @@
 // Small things that make a block look lived in: washing and plants on roofs, AC boxes, posters, bins, tangled wires. Pure.
-import {seededRandom} from './city-layout.js?v=dhaka-25';
-import {washing} from './facade.js?v=dhaka-25';
+import {seededRandom} from './city-layout.js?v=dhaka-26';
+import {washing} from './facade.js?v=dhaka-26';
 const POSTER=['#e9dfc2','#d9b04a','#c9564a','#8fb7c4','#e6e6e0'];
 export const BLADES=['হোটেল','ফার্মেসি','বিরিয়ানি','মোবাইল','জুস বার','সেলুন','চা-কফি','রেস্তোরাঁ','মিষ্টি','ফাস্টফুড'];
 export const NEON=['#ff3f7f','#28d7ff','#ffd23d','#5dff8f','#b06bff','#ff7a2f'];

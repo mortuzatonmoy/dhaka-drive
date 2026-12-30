@@ -1,12 +1,12 @@
 // What makes a street and its walls look used: covers, drains, broken kerbs, posters, windows on every side, planted
 // dividers, fallen leaves, and grass, flowers and water plants wherever the ground is green or wet. Pure: fills block.pieces.
-import {ROAD_CENTERS,GAPS,midOf,seededRandom,roadworkAt,isCircle} from './city-layout.js?v=dhaka-25';
-import {plant} from './trees.js?v=dhaka-25';
+import {ROAD_CENTERS,GAPS,midOf,seededRandom,roadworkAt,isCircle} from './city-layout.js?v=dhaka-26';
+import {plant} from './trees.js?v=dhaka-26';
 const rgb=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)),kinds=new Map(),kindOf=c=>{if(!kinds.has(c)){const [r,g,b]=rgb(c);kinds.set(c,g>r+8&&g>b+20?'green':b>r+34&&g>r+24?'water':'');}return kinds.get(c);};
 export const isGreen=c=>kindOf(c)==='green',isWater=c=>kindOf(c)==='water';
 /** A flat sheet of water among a block's boxes. */
 export const waterBox=c=>c.h<.3&&c.w>4&&c.d>4&&c.y<1.2&&isWater(c.c);
-const PLAIN=new Set(['stadium','fort','zoo','mosque','shapla','assembly','lake','parking']);
+const PLAIN=new Set(['estate','station','stadium','fort','zoo','mosque','shapla','assembly','lake','parking']);
 /** Roads split by a planted strip, away from the starting streets, islands and works. */
 export const dividerAt=(i,j)=>i%4===1&&i>1&&i<GAPS.length-1&&j>0&&j<GAPS.length-1&&(i*7+j*3)%5!==0&&!isCircle(i,j)&&!isCircle(i,j+1)&&!roadworkAt(i,j);
 export function dividerParts(i,j){if(!dividerAt(i,j))return null;const z0=ROAD_CENTERS[j]+17,z1=ROAD_CENTERS[j]+GAPS[j]-17;return z1-z0<8?null:{x:ROAD_CENTERS[i],z0,z1};}

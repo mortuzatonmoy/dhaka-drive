@@ -1,8 +1,9 @@
 // Rooms behind the doors. Pure: walls, furniture, people and the spots where something can be done.
-import {fittings} from './furnish.js?v=dhaka-25';
-import {FOOT} from './decor.js?v=dhaka-25';
-import {seededRandom} from './city-layout.js?v=dhaka-25';
-export const ROOM_NAMES={shop:'দোকান',flat:'বাসা',tin:'টিনের ঘর',lobby:'অ্যাপার্টমেন্ট',hospital:'হাসপাতাল',thana:'থানা',mall:'শপিং মল',cinema:'সিনেমা হল',museum:'কেল্লার জাদুঘর',library:'পাঠাগার',terminal:'যাত্রী হল',cafe:'রেস্তোরাঁ',salon:'সেলুন',garment:'গার্মেন্টস কারখানা',office:'অফিস',cyber:'কম্পিউটারের দোকান',canteen:'ক্যান্টিন',classroom:'ক্লাসরুম',depot:'আড়ত',hall:'সভাকক্ষ',prayer:'মসজিদ',duplex:'দোতলা বাড়ি'};
+import {fittings} from './furnish.js?v=dhaka-26';
+import {FOOT} from './decor.js?v=dhaka-26';
+import {makeVilla,villaFloor,storeyOf} from './villa.js?v=dhaka-26';
+import {seededRandom} from './city-layout.js?v=dhaka-26';
+export const ROOM_NAMES={shop:'দোকান',flat:'বাসা',tin:'টিনের ঘর',lobby:'অ্যাপার্টমেন্ট',hospital:'হাসপাতাল',thana:'থানা',mall:'শপিং মল',cinema:'সিনেমা হল',museum:'কেল্লার জাদুঘর',library:'পাঠাগার',terminal:'যাত্রী হল',cafe:'রেস্তোরাঁ',salon:'সেলুন',garment:'গার্মেন্টস কারখানা',office:'অফিস',cyber:'কম্পিউটারের দোকান',canteen:'ক্যান্টিন',classroom:'ক্লাসরুম',depot:'আড়ত',hall:'সভাকক্ষ',prayer:'মসজিদ',duplex:'দোতলা বাড়ি',villa2:'রাজকীয় ডুপ্লেক্স',villa3:'রাজকীয় ট্রিপ্লেক্স'};
 const pick=(l,r)=>l[Math.floor(r()*l.length)];
 /** Things to do. cost in taka, health gained, minutes that pass. */
 export const DEEDS={
@@ -15,7 +16,9 @@ export const DEEDS={
  trim:{label:'চুল কাটাও',cost:80,health:10,minutes:30,said:'চুল-দাড়ি একদম ফিটফাট!'},sew:{label:'এক ঘণ্টা সেলাইয়ের কাজ করো',cost:-120,minutes:60,said:'এক ঘণ্টা কাজ করে ৳১২০ পেলে।'},look2:{label:'কাজ দেখো',cost:0,said:'সুপারভাইজার: “এই চালান কালকেই যাবে, হাত চালান সবাই!”'},
  desk:{label:'ফাইলের কাজ করে দাও',cost:-150,minutes:90,said:'দেড় ঘণ্টা ফাইল গুছিয়ে ৳১৫০ পেলে।'},interview:{label:'বসের সাথে কথা বলো',cost:0,said:'“আপনার সিভি রেখে যান, আমরা জানাব।”'},game:{label:'কম্পিউটারে গেম খেলো',cost:40,health:15,minutes:45,said:'পঁয়তাল্লিশ মিনিট কোথা দিয়ে গেল!'},
  lunch:{label:'ভাত-তরকারি খাও',cost:60,health:35,said:'গরম ভাত, ডাল আর ভর্তা!'},lesson:{label:'ক্লাসে বসো',cost:0,health:5,minutes:45,said:'ম্যাডাম: “বাড়ির কাজ কে কে করেছ, হাত তোলো।”'},haul:{label:'বস্তা টানার কাজ করো',cost:-100,minutes:45,said:'বস্তা টেনে ৳১০০ পেলে। ভালোই খাটনি!'},
- listen:{label:'বক্তৃতা শোনো',cost:0,health:5,minutes:30,said:'লম্বা বক্তৃতা… দু-একজন ঘুমিয়েও পড়েছে।'},quiet:{label:'চুপচাপ একটু বসো',cost:0,health:20,minutes:20,said:'চারদিক শান্ত। মনটা হালকা লাগছে।'},up:{label:'সিঁড়ি দিয়ে ওপরে ওঠো',cost:0,said:''},roof:{label:'ছাদে ওঠো',cost:0,said:''}
+ listen:{label:'বক্তৃতা শোনো',cost:0,health:5,minutes:30,said:'লম্বা বক্তৃতা… দু-একজন ঘুমিয়েও পড়েছে।'},quiet:{label:'চুপচাপ একটু বসো',cost:0,health:20,minutes:20,said:'চারদিক শান্ত। মনটা হালকা লাগছে।'},up:{label:'সিঁড়ি দিয়ে ওপরে ওঠো',cost:0,said:''},roof:{label:'ছাদে ওঠো',cost:0,said:''},
+ bath:{label:'গোসল করো',cost:0,health:30,minutes:25,said:'গরম পানিতে গোসল। একদম ফ্রেশ!'},gym:{label:'ব্যায়াম করো',cost:0,health:15,minutes:40,said:'চল্লিশ মিনিট দৌড়ে ঘাম ঝরল!'},theatre:{label:'বাসার সিনেমা হলে ছবি দেখো',cost:0,health:25,minutes:120,said:'নিজের বাসায় বসে সিনেমা। আর কী চাই!'},
+ piano:{label:'পিয়ানো বাজাও',cost:0,health:5,minutes:10,said:'টুং টাং… মন্দ না!'},feast:{label:'রাজকীয় খাবার খাও',cost:0,health:60,minutes:40,said:'পোলাও, রোস্ট, রেজালা আর ফিরনি। পেট ভরে গেল!'},watch:{label:'সোফায় বসে টিভি দেখো',cost:0,health:10,minutes:30,said:'আধা ঘণ্টা টিভি দেখে আরাম।'},billiard:{label:'বিলিয়ার্ড খেলো',cost:0,health:5,minutes:25,said:'শেষ বলটাও পকেটে! দারুণ খেলা।'}
 };
 /** Size, floor (kind, two colours) and wall (kind, colour, lower colour) of each room. */
 const PLANS={
@@ -27,6 +30,7 @@ const PLANS={
 };
 /** A room centred on 0,0. The way in is on the side of negative z. */
 export function makeRoom(kind,seed=1,stairs=null){
+ if(kind==='villa2'||kind==='villa3')return makeVilla(kind,seed,stairs);
  const room=kind,rng=seededRandom(seed*7919+kind.length*131);rng();
  const [w,d,floor,wall]=PLANS[kind],W=w/2,D=d/2,R=Math.PI/2,back=D-.06,high=kind==='tin'?2.4:kind==='duplex'?6:3.2;
  const boxes=[],glows=[],solids=[],people=[],spots=[],props=[],b=(w,h,d,x,y,z,c,ry=0)=>boxes.push({w,h,d,x,y,z,c,ry}),glow=(...args)=>{b(...args);glows.push(boxes.pop());},solid=(x,z,hx,hz)=>solids.push({x,z,hx,hz}),block=(w,h,d,x,z,c,y=0)=>{b(w,h,d,x,y+h/2,z,c);solid(x,z,w/2,d/2);},
@@ -161,9 +165,11 @@ export function makeRoom(kind,seed=1,stairs=null){
 /** The upper floor of the two-storey house: its height, where its edge runs, and the stairs that climb to it along one wall. */
 export const LOFT={y:3,z:1.6,stair:{x0:5.3,z0:-1.9,z1:3.7}};
 /** How high the floor is under somebody who is already at height y. */
-export function floorAt(room,x,z,y=0){const l=room?.loft;if(!l)return 0;const s=l.stair;if(x>s.x0&&z>s.z0&&z<s.z1)return l.y*(z-s.z0)/(s.z1-s.z0);return y>l.y/2?l.y:0;}
+export function floorAt(room,x,z,y=0){if(room?.villa)return villaFloor(room,x,z,y);const l=room?.loft;if(!l)return 0;const s=l.stair;if(x>s.x0&&z>s.z0&&z<s.z1)return l.y*(z-s.z0)/(s.z1-s.z0);return y>l.y/2?l.y:0;}
 /** What stands in the way at that height: things on the other storey do not. */
-export const inTheWay=(room,y=0)=>room.loft?room.solids.filter(o=>o.lvl===undefined||o.lvl===(y>room.loft.y/2?1:0)):room.solids;
+/** Which storey somebody at this height is on. */
+export const levelOf=(room,y=0)=>room?.villa?storeyOf(y):room?.loft&&y>room.loft.y/2?1:0;
+export const inTheWay=(room,y=0)=>room.villa?room.solids.filter(o=>o.lvl===storeyOf(y)):room.loft?room.solids.filter(o=>o.lvl===undefined||o.lvl===(y>room.loft.y/2?1:0)):room.solids;
 /** Half width, height, and height on the wall (none: it stands on the floor). */
 const SMALL={bin:[.18,.42],mop:[.34,1.3],broom:[.3,1.1],gas:[.2,.7],cartons:[.5,.7],shoes:[.45,.55],sandals:[.5,.08],umbrellas:[.18,.9],pedestal:[.26,1.42],toys:[.5,.35],papers:[.2,.24],cat:[.26,.2],switchboard:[.16,.2,1.35],extinguisher:[.14,.55,1.05],wallshelf:[.58,.95,1.6],photos:[.55,.75,1.85],hooks:[.52,.8,1.75],meter:[.27,.55,1.9],bunting:[1.55,.45,2.86],ivy:[.2,.9,2.1]};
 const LIVED={

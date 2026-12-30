@@ -1,9 +1,9 @@
 // Draws many people and vehicles in a few calls: every shape they share becomes one batch, and only those in view are sent.
 import * as THREE from './vendor/three.module.js';
-import {gloss,lacquer as varnish,pane} from './shapes.js?v=dhaka-25';
-import {textured} from './pbr.js?v=dhaka-25';
-import {wearing} from './human.js?v=dhaka-25';
-import {FarField} from './low.js?v=dhaka-25';
+import {gloss,lacquer as varnish,pane} from './shapes.js?v=dhaka-26';
+import {textured} from './pbr.js?v=dhaka-26';
+import {wearing} from './human.js?v=dhaka-26';
+import {FarField} from './low.js?v=dhaka-26';
 const cloth=textured(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.86,vertexColors:true}),'cloth',26,.006),plain=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.88}),lacquer=varnish({color:'#ffffff'}),glass=gloss(pane.clone(),'glass');
 const dress=m=>m.material.map?m.material:m.material.transparent?glass:m.geometry.attributes.gloss?lacquer:m.geometry.attributes.color?cloth:plain;
 /** Is something at p worth drawing? eye is {x,z,yaw}: near things always are (they cast shadows), far ones only in front. */
