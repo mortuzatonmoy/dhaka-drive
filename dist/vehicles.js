@@ -1,8 +1,8 @@
 // Everything on wheels, drawn smooth: curved bodies, clear glass with seats and a steering wheel behind it,
 // and the painted panels, tassels and flowers that Dhaka's rickshaws and buses wear. All designs are our own.
 import * as THREE from './vendor/three.module.js';
-import {personModel} from './human.js?v=dhaka-24';
-import {assemble,label,PAINT,flowing,skinOf} from './shapes.js?v=dhaka-24';
+import {personModel} from './human.js?v=dhaka-25';
+import {assemble,label,PAINT,flowing,skinOf} from './shapes.js?v=dhaka-25';
 const DARK='#1c2427',SEAT='#3b3f45',CHROME='#c9cfce',GLASS='#4d666c',LAMP='#fff3cf',RED='#d8352c',AMBER='#f2a02c',TAU=Math.PI*2;
 const sill=(x,y)=>y<.4?.3:y<.5?.3+(y-.4)*7:1;
 /** A wheel that turns about its own middle. thin: spokes and a narrow tyre. */

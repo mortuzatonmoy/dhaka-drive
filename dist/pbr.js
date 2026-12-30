@@ -1,7 +1,7 @@
 // Real light for real materials: the sky as it is now, with the city's edge under it, becomes the light and the reflections
 // of everything outdoors; a lit room does the same indoors. Also the small bumps that tar, brick, cloth and leather have.
 import * as THREE from './vendor/three.module.js';
-import {weather} from './surface.js?v=dhaka-24';
+import {weather} from './surface.js?v=dhaka-25';
 // Rough things blur their surroundings so much that the light already gathered for them will do; only smooth ones look again.
 {const C=THREE.ShaderChunk,a='radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );',b='clearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness );';
  C.lights_fragment_maps=C.lights_fragment_maps.replace(a,'if(material.roughness<.7)'+a+'else radiance+=iblIrradiance*RECIPROCAL_PI;').replace(b,'if(material.clearcoat>0.)'+b);}

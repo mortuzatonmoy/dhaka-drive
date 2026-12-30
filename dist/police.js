@@ -1,10 +1,10 @@
 // Police cars chase along the street grid; an officer continues on foot when the player does.
-import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-24';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-24';
-import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-24';
-import {falling,lay,upright} from './fall.js?v=dhaka-24';
-import {stride,stand,sprawl} from './human.js?v=dhaka-24';
-import {vehicleModel,personModel,bake} from './models.js?v=dhaka-24';
+import {ROAD_CENTERS,GRID_SIZE,midOf,roadAhead,skirt,WORLD_MIN,WORLD_MAX,roadIndex,blockIndex,clamp} from './city-layout.js?v=dhaka-25';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-25';
+import {BANK,sideOf,insideWorld,groundHeight,gradeAt} from './outlands.js?v=dhaka-25';
+import {falling,lay,upright} from './fall.js?v=dhaka-25';
+import {stride,stand,sprawl} from './human.js?v=dhaka-25';
+import {vehicleModel,personModel,bake} from './models.js?v=dhaka-25';
 const onRoad=v=>{const i=roadIndex(v);return Math.abs(v-ROAD_CENTERS[i])<13?i:-1;};
 /** Where should a car at p steer next to reach t without cutting through a block? */
 /** Between the city and the land outside, everyone goes through the same two gates on the middle street. */

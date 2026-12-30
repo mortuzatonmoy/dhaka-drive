@@ -1,5 +1,5 @@
 // The well-known places of the city. Pure: each fills one block with plain boxes, drums and domes.
-import {seededRandom} from './city-layout.js?v=dhaka-24';
+import {seededRandom} from './city-layout.js?v=dhaka-25';
 export const SITES={stadium:'জাতীয় ক্রীড়া মাঠ',fort:'পুরোনো কেল্লা',university:'নগর বিশ্ববিদ্যালয়',zoo:'চিড়িয়াখানা',mall:'আলোর মেলা মল',cinema:'রূপছায়া সিনেমা',station:'কমলা রেলস্টেশন',hospital:'হাসপাতাল',thana:'থানা',pump:'পেট্রোল পাম্প',parking:'পার্কিং',assembly:'সংসদ এলাকা',shapla:'শাপলা চত্বর',campus:'টিএসসি চত্বর',lake:'হাতিরঝিল',karwan:'কারওয়ান বাজার',sadarghat:'সদরঘাট',mosque:'জামে মসজিদ',school:'নগর উচ্চ বিদ্যালয়'};
 const TAU=Math.PI*2;
 /** kit: a(w,h,d,dx,y,dz,color,turn) box; glow the same but lit at night; drum(r,h,...); dome(w,h,...); solid(dx,dz,hx,hz); door(dx,dz,yaw,room); slot(dx,dz,yaw); W,D: size inside the pavement. */

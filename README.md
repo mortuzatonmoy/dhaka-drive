@@ -82,6 +82,7 @@ WASD / arrows move · E or F get in / out (at any speed: jump out and the car ro
 - **On foot:** walk to the door, open it and get in; pull a driver out; jump, climb, vault; swim in ponds, the river and the sea (`moves.js`).
 - **Daily life:** school and office hours, prayer times, quiet nights, people using shops, buses and rickshaws, drivers who get out to argue.
 - **Horses, beach bike, selfies:** saddled horses that walk, trot and gallop and four-wheeled bikes wait on the sand (`mounts.js`); on foot, `I` or the phone's camera takes a picture of yourself in five poses (`selfie.js`).
+- **Earlier versions:** five past states of the game live in `old/1`–`old/5` and open from the phone; each keeps its own save and borrows three.js and the sounds from `dist/`.
 - **Inside:** street-side houses have open doors, 22 kinds of room including a two-storey house with a staircase you can walk up, an upstairs flat and a way to the roof (`interiors.js`).
 
 ## Light, seasons and small things
@@ -126,7 +127,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-221 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
+222 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. Blood is slight and stylised, and can be switched off in settings. People get up again. There is no multiplayer.
 

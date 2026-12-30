@@ -1,8 +1,8 @@
 // What a person can do on foot: jump, climb up onto things, swim, and walk round to a vehicle's door. Pure rules.
-import {WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-24';
-import {BANK,BEACH,SHORE,SEA,JETTIES,PIER,groundHeight,insideWorld} from './outlands.js?v=dhaka-24';
-import {pointBlocked} from './physics.js?v=dhaka-24';
-import {topOf} from './flight.js?v=dhaka-24';
+import {WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-25';
+import {BANK,BEACH,SHORE,SEA,JETTIES,PIER,groundHeight,insideWorld} from './outlands.js?v=dhaka-25';
+import {pointBlocked} from './physics.js?v=dhaka-25';
+import {topOf} from './flight.js?v=dhaka-25';
 export const LEAP=4.7,REACH=2.95,RIVER_Y=-.2,TREAD=1.28;
 /** Water deep enough to swim in at a point: {y} for its surface, or null. */
 export function waterAt(x,z,obstacles=[]){

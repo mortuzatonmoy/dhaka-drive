@@ -1,6 +1,6 @@
 // Plaster, brick, paving, grass and tar painted by the graphics card from world positions, so nothing has to download.
 import * as THREE from './vendor/three.module.js';
-import {BUMP} from './pbr.js?v=dhaka-24';
+import {BUMP} from './pbr.js?v=dhaka-25';
 export const weather={uWet:{value:0},uNight:{value:0},uDetail:{value:1},uBump:{value:1},uTime:{value:0},uWind:{value:1},uDry:{value:0},uKadam:{value:0},uSunDir:{value:new THREE.Vector3(0,1,0)},uSky:{value:new THREE.Color('#c3d5cd')}};
 const NOISE=`
 uniform float uWet,uNight,uDetail,uBump,uDry;uniform vec3 uSky;varying vec3 vW,vN,vS,vL;
