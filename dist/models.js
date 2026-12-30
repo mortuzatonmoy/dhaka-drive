@@ -1,9 +1,9 @@
 import * as THREE from './vendor/three.module.js';
-import {bendAt} from './pbr.js?v=dhaka-26';
-import {horseModel,quadModel} from './mounts.js?v=dhaka-26';
-import {personModel,sunHat,SKINS} from './human.js?v=dhaka-26';
-import {PAINT,lacquer,assemble,flowing,skinOf,label} from './shapes.js?v=dhaka-26';
-import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-26';
+import {bendAt} from './pbr.js?v=dhaka-27';
+import {horseModel,quadModel} from './mounts.js?v=dhaka-27';
+import {personModel,sunHat,SKINS} from './human.js?v=dhaka-27';
+import {PAINT,lacquer,assemble,flowing,skinOf,label} from './shapes.js?v=dhaka-27';
+import {wheel as tyre,carModel,policeModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel} from './vehicles.js?v=dhaka-27';
 export {carModel,supercarModel,bicycleModel,rickshawModel,cngModel,motoModel,superbikeModel,legunaModel,ambulanceModel,busModel,policeModel};
 export {personModel};
 const span=(a,b,n,f)=>Array.from({length:n+1},(_,i)=>f(a+(b-a)*i/n));

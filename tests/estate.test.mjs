@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PLOTS,POOL,onPlot,plotGround} from '../dist/plots.js?v=dhaka-26';
-import {makeVilla,villaFloor,storeyOf,FLIGHTS,STOREY} from '../dist/villa.js?v=dhaka-26';
-import {inTheWay,ROOM_NAMES} from '../dist/interiors.js?v=dhaka-26';
-import {makeBlock} from '../dist/city-world.js?v=dhaka-26';
-import {pointBlocked} from '../dist/physics.js?v=dhaka-26';
+import {PLOTS,POOL,onPlot,plotGround} from '../dist/plots.js?v=dhaka-27';
+import {makeVilla,villaFloor,storeyOf,FLIGHTS,STOREY} from '../dist/villa.js?v=dhaka-27';
+import {inTheWay,ROOM_NAMES} from '../dist/interiors.js?v=dhaka-27';
+import {makeBlock} from '../dist/city-world.js?v=dhaka-27';
+import {pointBlocked} from '../dist/physics.js?v=dhaka-27';
 const flood=(free,from,to,step=.25,span=60)=>{const seen=new Set(),q=[[0,0]],near=(a,b,t)=>Math.hypot(from.x+a*step-t.x,from.z+b*step-t.z)<.8,left=new Set(to);while(q.length&&left.size){const [a,b]=q.pop(),k=a+':'+b;if(seen.has(k)||Math.abs(a*step)>span||Math.abs(b*step)>span||!free(from.x+a*step,from.z+b*step))continue;seen.add(k);for(const t of left)if(near(a,b,t))left.delete(t);q.push([a+1,b],[a-1,b],[a,b+1],[a,b-1]);}return left;};
 test('ten great houses, of two and three storeys, each with its own door, pool and car',()=>{
  assert.equal(PLOTS.length,10);assert.equal(new Set(PLOTS.map(p=>p.name)).size,10);assert.equal(new Set(PLOTS.map(p=>p.style)).size,3);

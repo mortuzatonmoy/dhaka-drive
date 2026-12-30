@@ -1,7 +1,7 @@
 // A picture of yourself: the phone comes out of the pocket, the arm goes up and the view passes into the phone.
 import * as THREE from './vendor/three.module.js';
-import {straighten} from './hero.js?v=dhaka-26';
-import {stand} from './human.js?v=dhaka-26';
+import {straighten} from './hero.js?v=dhaka-27';
+import {stand} from './human.js?v=dhaka-27';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-2*t);
 export const POSES=5,DRAW=.9;
 /** yaw is the way the player faces, which is towards the lens. */

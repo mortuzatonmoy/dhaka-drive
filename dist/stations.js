@@ -1,11 +1,11 @@
 // The city's stations: the metro's glass halls over the street, with stairs up from both pavements, and the old railway
 // station with its shell roofs, platforms and footbridge. Where one can stand is pure; the drawing is built when it is near.
 import * as THREE from './vendor/three.module.js';
-import {assemble,label} from './shapes.js?v=dhaka-26';
-import {GAPS,bn} from './city-layout.js?v=dhaka-26';
-import {TOP,HALL,RAIL_TOP,BRIDGE_Y} from './platforms.js?v=dhaka-26';
-import {STATIONS,METRO_X,DECK,hallAt} from './metro.js?v=dhaka-26';
-import {RAIL_X,STATION_BLOCK,STATION_Z} from './railway.js?v=dhaka-26';
+import {assemble,label,release} from './shapes.js?v=dhaka-27';
+import {GAPS,bn} from './city-layout.js?v=dhaka-27';
+import {TOP,HALL,RAIL_TOP,BRIDGE_Y} from './platforms.js?v=dhaka-27';
+import {STATIONS,METRO_X,DECK,hallAt} from './metro.js?v=dhaka-27';
+import {RAIL_X,STATION_BLOCK,STATION_Z} from './railway.js?v=dhaka-27';
 const INK='#24343c',STEELY='#aeb8ba',GLASS='#a9d3d6',LEAFY='#2f7f68',WARM='#fff0c8',PAVE='#d8d3c4';
 // --- Drawing ------------------------------------------------------------------
 const bench=(k,x,y,z,side)=>{for(let q=0;q<4;q++)k.soft(.09,.03,1.9,x+side*(-.17+q*.11),y+.45,z,'#a9713f',{r:.01});for(let q=0;q<3;q++)k.soft(.03,.09,1.9,x+side*.24,y+.6+q*.13,z,'#a9713f',{r:.01});for(const e of [-.75,.75]){k.pipe([[x-side*.2,y,z+e],[x-side*.17,y+.43,z+e],[x+side*.22,y+.43,z+e],[x+side*.27,y+.95,z+e]],.022,INK,{sides:6});k.tube([x+side*.2,y+.43,z+e],[x+side*.24,y,z+e],.022,INK,{sides:6});}};
@@ -79,17 +79,17 @@ function railDesign(k,W,D){
 }
 const board=(g,text,w,h,x,y,z,yaw,fg,bg,size)=>{const m=label(text,w,h,fg,bg,size);m.position.set(x,y,z);m.rotation.y=yaw;g.add(m);};
 function metroModel(station,n){
- const g=new THREE.Group(),h=hallAt(station.block),local={z:h.z-station.z,half:h.half},name=station.name;g.position.set(METRO_X,0,station.z);assemble(g,'metro'+local.z.toFixed(1)+':'+local.half.toFixed(1),k=>metroDesign(k,local));
+ const g=new THREE.Group(),h=hallAt(station.block),local={z:h.z-station.z,half:h.half},name=station.name;g.position.set(METRO_X,0,station.z);assemble(g,'metro'+local.z.toFixed(1)+':'+local.half.toFixed(1),k=>metroDesign(k,local),'#ffffff',{building:true});
  for(const s of [-1,1]){for(const z of [-6,6])board(g,name,3.4,.62,s*6.8,TOP+2.05,z,-s*Math.PI/2,'#ffffff','#1f5f50');for(const z of [-11,11])for(const e of [-1,1])board(g,'প্ল্যাটফর্ম '+bn(s>0?1:2),1.3,.36,s*5.4+e*.056,DECK+3.45,z-.5,e*Math.PI/2,'#ffffff','#24343c');const foot=local.z-local.half+3.2-8.2;board(g,'মেট্রো · '+name,2.95,.6,s*12.75,3.35,foot-.88,Math.PI,'#ffffff','#1f5f50');board(g,name,6,.95,s*11.08,HALL+2.05>7?6.9:6.9,local.z+1.6,s*Math.PI/2,'#ffffff','#1f5f50');}
  board(g,'টিকেট কাউন্টার',3.4,.42,0,HALL+2.42,local.z+local.half-1.41,Math.PI,'#ffd98a','#24343c');return g;
 }
 function railModel(W,D){
- const g=new THREE.Group();g.position.set(RAIL_X,0,STATION_Z);assemble(g,'railstation'+W+':'+D,k=>railDesign(k,W,D));const f=-W/2+2,name='কমলা রেলস্টেশন';
+ const g=new THREE.Group();g.position.set(RAIL_X,0,STATION_Z);assemble(g,'railstation'+W+':'+D,k=>railDesign(k,W,D),'#ffffff',{building:true});const f=-W/2+2,name='কমলা রেলস্টেশন';
  board(g,name,8.6,.86,f-1.15,5.05,0,-Math.PI/2,'#ffe9b0','#24343c');for(const s of [-1,1]){for(const e of [-1,1])board(g,'প্ল্যাটফর্ম '+bn(s<0?1:2),1.9,.42,s*5.6-s*.2+e*.056,3.75,2.2*s,e*Math.PI/2,'#ffffff','#24343c');for(const z of [-D/2+4.2,D/2-4.2]){for(const e of [-1,1])board(g,name,2.6,.6,s*7.2,2.75,z+e*.03,e>0?0:Math.PI,'#1a1f22','#f0c03c');}}
  board(g,'টিকেট ঘর',1.7,.4,-W/2+9.95,4.75,-4,Math.PI/2,'#ffffff','#8a2f28');board(g,'বিশ্রামাগার',1.9,.4,-W/2+9.95,4.75,4,Math.PI/2,'#ffffff','#1f5f50');return g;
 }
 /** Builds each station the first time the player comes near, and shows only those in sight. */
 export class Stations{
  constructor(scene){this.scene=scene;const W=GAPS[18]-22,D=GAPS[STATION_BLOCK]-22;this.list=[...STATIONS.map((s,n)=>({x:METRO_X,z:s.z,make:()=>metroModel(s,n)})),{x:RAIL_X,z:STATION_Z,make:()=>railModel(W,D)}];}
- update(p){let built=false;for(const s of this.list){const d=Math.hypot(s.x-p.x,s.z-p.z);if(d<190&&!s.model&&!built){built=true;s.model=s.make();s.model.updateMatrixWorld(true);s.model.traverse(o=>{o.matrixAutoUpdate=false;o.updateMatrix();});this.scene.add(s.model);}if(s.model)s.model.visible=d<230;}}
+ update(p){let built=false;for(const s of this.list){const d=Math.hypot(s.x-p.x,s.z-p.z);if(d<190&&!s.model&&!built){built=true;s.model=s.make();s.model.updateMatrixWorld(true);s.model.traverse(o=>{o.matrixAutoUpdate=false;o.updateMatrix();});this.scene.add(s.model);}if(s.model&&d>320){this.scene.remove(s.model);release(s.model);s.model=null;}if(s.model)s.model.visible=d<230;}}
 }

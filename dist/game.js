@@ -1,67 +1,70 @@
 import * as THREE from './vendor/three.module.js';
-import {toss,stepToss,tossPose,PULL,advanceCar,leapOut,walkPlayer,carObstacle,vehicleBounds,pointBlocked,roadAt} from './physics.js?v=dhaka-26';
-import {ROAD_CENTERS,ROAD_WIDTH,GAPS,SPECIAL,districtType,clamp,midOf,WORLD_MIN,WORLD_MAX,CITY_SPAN,roadIndex,blockIndex,bn} from './city-layout.js?v=dhaka-26';
-import {Breakables} from './breakables.js?v=dhaka-26';
-import {Shutters,isShut,hoursOf} from './shutters.js?v=dhaka-26';
-import {Talk,TEMPERS} from './talk.js?v=dhaka-26';
-import {CityWorld,outdoors} from './city-world.js?v=dhaka-26';
-import {Skyline} from './skyline.js?v=dhaka-26';
-import {Combo,Guard,MOVES,PEACE,reel,reelStep,reelPose,guardPose,blowPose} from './brawl.js?v=dhaka-26';
-import {SEASONS,SEASON_CHOICES,seasonFor} from './season.js?v=dhaka-26';
-import {Drift} from './drift.js?v=dhaka-26';
-import {weather} from './surface.js?v=dhaka-26';
-import {settle,newBody,jolt as shake,wetSpec,gather} from './feel.js?v=dhaka-26';
-import {personModel,vehicleModel,fuchkaCart,chuteModel,weaponModel,cashModel} from './models.js?v=dhaka-26';
-import {VEHICLES,PAINTS,money,Wanted,fineFor,hospitalBill,crashDamage,repairCost,signalState,junctionAt,clockText,rushHour,floodAt,CLOCK_RATE,DAY_MINUTES,SAVE_KEY,newSave,readSave} from './rules.js?v=dhaka-26';
-import {PLACES,PEOPLE,STORY,JOBS,MissionRunner,makeJob,place} from './missions.js?v=dhaka-26';
-import {PoliceForce} from './police.js?v=dhaka-26';
-import {Sky} from './sky.js?v=dhaka-26';
-import {GameAudio} from './audio.js?v=dhaka-26';
-import {Stunts,boosted,isDrifting,nearMiss} from './stunts.js?v=dhaka-26';
-import {Rivals,playerProgress,raceLine,lineAt} from './rivals.js?v=dhaka-26';
-import {ZONES,zoneAt} from './districts.js?v=dhaka-26';
-import {OutScene,ParkedCars,RoomScene} from './outland-scene.js?v=dhaka-26';
-import {BANK,WEST,BEACH,SHORE,PIER,AIR,RUNWAY,JETTIES,ROOM,OUTROADS,LAND,groundHeight,gradeAt,sideOf,insideWorld,nearestOutroad,landObstacles,outName} from './outlands.js?v=dhaka-26';
-import {RAIL_X,trainHits} from './railway.js?v=dhaka-26';
-import {DEEDS,ROOM_NAMES} from './interiors.js?v=dhaka-26';
-import {SITES} from './landmarks.js?v=dhaka-26';
-import {StreetLife,SNACK,SNACK_HEALTH} from './streetlife.js?v=dhaka-26';
-import {routeWorld,newPhoto,movePhoto,photoCamera} from './route.js?v=dhaka-26';
-import {fly,drop,jump,fallHarm,roofUnder,topOf} from './flight.js?v=dhaka-26';
-import {RIDES,boardable,board,rideStep,stepOff,toLocal,toWorld} from './rides.js?v=dhaka-26';
-import {WEAPONS,ORDER,canBuy,nextWeapon,aimAt,Magazine,pellets,pocket} from './weapons.js?v=dhaka-26';
-import {Blood} from './blood.js?v=dhaka-26';
-import {wearing,stride,stand,sprawl,simplify} from './human.js?v=dhaka-26';
-import {hero,heroAtSea,carryOn,straighten,aimPose,raise,stoop,footwork,pickUp,turnover,WALK,RUN,SPRINT} from './hero.js?v=dhaka-26';
-import {Surroundings} from './pbr.js?v=dhaka-26';
-import {plainer,clearCoats} from './shapes.js?v=dhaka-26';
-import {thin} from './trees.js?v=dhaka-26';
-import {spinFrom,MASS} from './crash.js?v=dhaka-26';
-import {OutLife} from './outlife.js?v=dhaka-26';
-import {GOSSIP,Crowd,Everyone} from './crowd.js?v=dhaka-26';
-import {BigMap} from './bigmap.js?v=dhaka-26';
-import {POSES,newSelfie,moveSelfie,nextPose,selfieCamera,selfiePose,drawn,phoneModel} from './selfie.js?v=dhaka-26';
-import {gallop,suit} from './mounts.js?v=dhaka-26';
-import {falling as fallPlan,lay} from './fall.js?v=dhaka-26';
-import {Fumes,FIRE} from './fumes.js?v=dhaka-26';
-import {glowMap} from './finish.js?v=dhaka-26';
-import {GunMarks} from './marks.js?v=dhaka-26';
-import {Occlusion} from './occlude.js?v=dhaka-26';
-import {touch,dent,char,burns,blast,seen as sightline,Debris,canLose,nextPart,scar,dress,mend,PARTS} from './damage.js?v=dhaka-26';
-import {Scenery} from './scenery.js?v=dhaka-26';
-import {STATIONS,METRO_X,DECK,FARE,hasLine,nearestStation,rideMinutes,rideText} from './metro.js?v=dhaka-26';
-import {Look,swing,tiltCamera,clearView} from './look.js?v=dhaka-26';
-import {LEAP,TREAD,waterAt,swimStep,ledge,doorSpot} from './moves.js?v=dhaka-26';
-import {Pad,mergeControls,PAD_HELP} from './gamepad.js?v=dhaka-26';
-import {CIRCUITS,MEDALS,MEDAL_CASH,trialMission,survivalMission,survivalPay,medalFor,timeText,recordTrial,recordSurvival,challengeHash,readChallenge,beats,QUALITY,FESTIVALS,nextOption,festivalFor,Pace,lower} from './modes.js?v=dhaka-26';
-import {UPGRADES,MAX_LEVEL,newUpgrades,upgradeCost,tuned,KEEPSAKES,KEEPSAKE_CASH,SET_CASH,ALL_CASH,GOLD,HIDDEN,DAILY_CASH,DAILY_BONUS,today,newDaily,taskOf,trackDaily} from './extras.js?v=dhaka-26';
+import {toss,stepToss,tossPose,PULL,advanceCar,leapOut,walkPlayer,carObstacle,vehicleBounds,pointBlocked,roadAt} from './physics.js?v=dhaka-27';
+import {ROAD_CENTERS,ROAD_WIDTH,GAPS,SPECIAL,districtType,clamp,midOf,WORLD_MIN,WORLD_MAX,CITY_SPAN,roadIndex,blockIndex,bn} from './city-layout.js?v=dhaka-27';
+import {Breakables} from './breakables.js?v=dhaka-27';
+import {Shutters,isShut,hoursOf} from './shutters.js?v=dhaka-27';
+import {Talk,TEMPERS} from './talk.js?v=dhaka-27';
+import {CityWorld,outdoors} from './city-world.js?v=dhaka-27';
+import {Skyline} from './skyline.js?v=dhaka-27';
+import {Combo,Guard,MOVES,PEACE,reel,reelStep,reelPose,guardPose,blowPose} from './brawl.js?v=dhaka-27';
+import {SEASONS,SEASON_CHOICES,seasonFor} from './season.js?v=dhaka-27';
+import {Drift} from './drift.js?v=dhaka-27';
+import {weather} from './surface.js?v=dhaka-27';
+import {settle,newBody,jolt as shake,wetSpec,gather} from './feel.js?v=dhaka-27';
+import {personModel,vehicleModel,fuchkaCart,chuteModel,weaponModel,cashModel} from './models.js?v=dhaka-27';
+import {VEHICLES,PAINTS,money,Wanted,fineFor,hospitalBill,crashDamage,repairCost,signalState,junctionAt,clockText,rushHour,floodAt,CLOCK_RATE,DAY_MINUTES,SAVE_KEY,newSave,readSave} from './rules.js?v=dhaka-27';
+import {PLACES,PEOPLE,STORY,JOBS,MissionRunner,makeJob,place} from './missions.js?v=dhaka-27';
+import {PoliceForce} from './police.js?v=dhaka-27';
+import {Sky} from './sky.js?v=dhaka-27';
+import {GameAudio} from './audio.js?v=dhaka-27';
+import {Stunts,boosted,isDrifting,nearMiss} from './stunts.js?v=dhaka-27';
+import {Rivals,playerProgress,raceLine,lineAt} from './rivals.js?v=dhaka-27';
+import {ZONES,zoneAt} from './districts.js?v=dhaka-27';
+import {OutScene,ParkedCars,RoomScene} from './outland-scene.js?v=dhaka-27';
+import {BANK,WEST,BEACH,SHORE,PIER,AIR,RUNWAY,JETTIES,ROOM,OUTROADS,LAND,groundHeight,gradeAt,sideOf,insideWorld,nearestOutroad,landObstacles,outName} from './outlands.js?v=dhaka-27';
+import {RAIL_X,trainHits} from './railway.js?v=dhaka-27';
+import {DEEDS,ROOM_NAMES} from './interiors.js?v=dhaka-27';
+import {isPhone,firstRenderer,NO_3D,whyNo3D} from './device.js?v=dhaka-27';
+import {SITES} from './landmarks.js?v=dhaka-27';
+import {StreetLife,SNACK,SNACK_HEALTH} from './streetlife.js?v=dhaka-27';
+import {routeWorld,newPhoto,movePhoto,photoCamera} from './route.js?v=dhaka-27';
+import {fly,drop,jump,fallHarm,roofUnder,topOf} from './flight.js?v=dhaka-27';
+import {RIDES,boardable,board,rideStep,stepOff,toLocal,toWorld} from './rides.js?v=dhaka-27';
+import {WEAPONS,ORDER,canBuy,nextWeapon,aimAt,Magazine,pellets,pocket} from './weapons.js?v=dhaka-27';
+import {Blood} from './blood.js?v=dhaka-27';
+import {wearing,stride,stand,sprawl,simplify} from './human.js?v=dhaka-27';
+import {hero,heroAtSea,carryOn,straighten,aimPose,raise,stoop,footwork,pickUp,turnover,WALK,RUN,SPRINT} from './hero.js?v=dhaka-27';
+import {Surroundings} from './pbr.js?v=dhaka-27';
+import {plainer,clearCoats} from './shapes.js?v=dhaka-27';
+import {thin} from './trees.js?v=dhaka-27';
+import {spinFrom,MASS} from './crash.js?v=dhaka-27';
+import {OutLife} from './outlife.js?v=dhaka-27';
+import {GOSSIP,Crowd,Everyone} from './crowd.js?v=dhaka-27';
+import {BigMap} from './bigmap.js?v=dhaka-27';
+import {POSES,newSelfie,moveSelfie,nextPose,selfieCamera,selfiePose,drawn,phoneModel} from './selfie.js?v=dhaka-27';
+import {gallop,suit} from './mounts.js?v=dhaka-27';
+import {falling as fallPlan,lay} from './fall.js?v=dhaka-27';
+import {Fumes,FIRE} from './fumes.js?v=dhaka-27';
+import {glowMap} from './finish.js?v=dhaka-27';
+import {GunMarks} from './marks.js?v=dhaka-27';
+import {Occlusion} from './occlude.js?v=dhaka-27';
+import {touch,dent,char,burns,blast,seen as sightline,Debris,canLose,nextPart,scar,dress,mend,PARTS} from './damage.js?v=dhaka-27';
+import {Scenery} from './scenery.js?v=dhaka-27';
+import {STATIONS,METRO_X,DECK,FARE,hasLine,nearestStation,rideMinutes,rideText} from './metro.js?v=dhaka-27';
+import {Look,swing,tiltCamera,clearView} from './look.js?v=dhaka-27';
+import {LEAP,TREAD,waterAt,swimStep,ledge,doorSpot} from './moves.js?v=dhaka-27';
+import {Pad,mergeControls,PAD_HELP} from './gamepad.js?v=dhaka-27';
+import {CIRCUITS,MEDALS,MEDAL_CASH,trialMission,survivalMission,survivalPay,medalFor,timeText,recordTrial,recordSurvival,challengeHash,readChallenge,beats,QUALITY,FESTIVALS,nextOption,festivalFor,Pace,lower} from './modes.js?v=dhaka-27';
+import {UPGRADES,MAX_LEVEL,newUpgrades,upgradeCost,tuned,KEEPSAKES,KEEPSAKE_CASH,SET_CASH,ALL_CASH,GOLD,HIDDEN,DAILY_CASH,DAILY_BONUS,today,newDaily,taskOf,trackDaily} from './extras.js?v=dhaka-27';
 
-const $=id=>document.getElementById(id),keys=new Set(),compact=matchMedia('(pointer:coarse)').matches||innerWidth<760;simplify(compact);plainer(compact);thin(compact);
+const $=id=>document.getElementById(id),keys=new Set(),compact=isPhone({coarse:matchMedia('(pointer:coarse)').matches,width:innerWidth,touch:navigator.maxTouchPoints||0,screen:Math.min(screen.width,screen.height)});simplify(compact);plainer(compact);thin(compact);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 
 // --- Scene --------------------------------------------------------------------
 const scene=new THREE.Scene();scene.background=new THREE.Color('#c3d5cd');scene.fog=new THREE.Fog('#c3d5cd',65,148);
-let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(error){showError('এই ব্রাউজারে 3D চালু করা যায়নি। WebGL সমর্থিত ব্রাউজারে খোলো।');throw error;}
+let renderer,weak=false;try{const got=firstRenderer(o=>new THREE.WebGLRenderer(o));renderer=got.renderer;weak=got.light;}catch(error){showError(NO_3D[whyNo3D(kind=>document.createElement('canvas').getContext(kind))]);throw error;}
+// Start gently after the graphics gave out last time.
+const TIRED='dhaka-drive-tired';try{if(localStorage.getItem(TIRED)){weak=true;localStorage.removeItem(TIRED);}}catch{/* no storage */}
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;$('world').appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.16,700),ambient=new THREE.HemisphereLight('#e2f3f2','#997e64',2.1);scene.add(ambient);
 const sunlight=new THREE.DirectionalLight('#ffdab1',3.2);sunlight.castShadow=true;sunlight.shadow.mapSize.set(compact?1024:2048,compact?1024:2048);Object.assign(sunlight.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:1,far:210});sunlight.shadow.normalBias=.04;sunlight.shadow.bias=-.0002;scene.add(sunlight,sunlight.target);
@@ -75,7 +78,7 @@ function save(){state.station=audio.station;const {model,...rest}=state;try{loca
 // --- Graphics quality ---------------------------------------------------------
 let noShade=false;const FILL=.42,RATIOS=[.75,1,1.5],LEVELS={low:0,medium:1,high:2,auto:2},pace=new Pace();let level=2;
 function setQuality(n){level=n;weather.uDetail.value=n?1:0;const rich=n>(compact?1:0);weather.uBump.value=rich?1:0;around.set(rich);sky.fill=rich?FILL:1;clearCoats(n===2&&!compact);shadeIn.set(n===2&&!compact&&!noShade);sky.far=[190,compact?270:360,compact?300:470][n];renderer.setPixelRatio(Math.min(devicePixelRatio,RATIOS[n]));const size=n===2&&!compact?2048:1024,shadow=sunlight.shadow;sunlight.castShadow=n>0;if(shadow.mapSize.x!==size){shadow.mapSize.set(size,size);shadow.map?.dispose();shadow.map=null;}$('game').dataset.quality=String(n);}
-setQuality(LEVELS[state.settings.quality]);
+setQuality(state.settings.quality==='auto'&&weak?0:LEVELS[state.settings.quality]);
 
 // --- Places and markers -------------------------------------------------------
 const R=ROAD_CENTERS,landmarks=[{name:'পুকুরপাড়',x:R[20],z:midOf(18)},{name:'বইয়ের রাস্তা',x:R[22],z:midOf(19)},{name:'রিকশার মোড়',x:R[18],z:midOf(21)},{name:'মাঠের রাস্তা',x:midOf(21),z:R[22]},{name:'বাজারের রাস্তা',x:R[19],z:R[17]},
@@ -127,7 +130,7 @@ const alt=p=>(p.y??p.abs??0)-(inside?0:groundHeight(p.x,p.z)),flying=()=>!walkin
 const walking=()=>mode==='walking',focus=()=>walking()?walker:car,frozen=()=>paused||menu||down||photo;
 
 function toast(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),3600);}
-function showError(message){$('error').textContent=message;$('error').classList.remove('hidden');const reload=el('button','', 'আবার চেষ্টা করো');reload.onclick=()=>location.reload();$('error').appendChild(reload);}
+function showError(message){$('error').textContent=message;$('error').lang='bn';$('error').classList.remove('hidden');const reload=el('button','', 'আবার চেষ্টা করো');reload.onclick=()=>location.reload();$('error').appendChild(reload);}
 function say(who,lines){dialogQueue.push(...lines.map(text=>({name:PEOPLE[who]?.name||who,text})));}
 function runDialog(){if(elapsed<dialogUntil)return;const next=dialogQueue.shift();$('dialog').classList.toggle('hidden',!next);if(next){$('dialog-name').textContent=next.name;$('dialog-text').textContent=next.text;dialogUntil=elapsed+2.4+next.text.length*.045;}}
 function clearKeys(){keys.clear();trigger=false;hornHeld=false;audio.horn(false);document.querySelectorAll('[data-key]').forEach(b=>b.classList.remove('active'));}
@@ -712,7 +715,9 @@ window.addEventListener('gamepadconnected',()=>toast('গেমপ্যাড �
 // A thumb can slide from one steering button to the other without lifting.
 for(const b of document.querySelectorAll('[data-key=ArrowLeft],[data-key=ArrowRight]'))b.addEventListener('pointermove',e=>{if(!b.hasPointerCapture(e.pointerId)||frozen())return;const other=document.querySelector(b.dataset.key==='ArrowLeft'?'[data-key=ArrowRight]':'[data-key=ArrowLeft]'),r=other.getBoundingClientRect(),over=b.dataset.key==='ArrowLeft'?e.clientX>r.left:e.clientX<r.right,[on,off]=over?[other,b]:[b,other];keys.add(on.dataset.key);keys.delete(off.dataset.key);on.classList.add('active');off.classList.remove('active');});
 for(const n of ['pointerup','pointercancel'])for(const b of document.querySelectorAll('[data-key=ArrowLeft],[data-key=ArrowRight]'))b.addEventListener(n,()=>{for(const k of ['ArrowLeft','ArrowRight']){keys.delete(k);document.querySelector('[data-key='+k+']').classList.remove('active');}});
-window.addEventListener('hashchange',()=>{challenge=readChallenge(location.hash);if(challenge)toast('চ্যালেঞ্জ: '+challengeText());});renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();pause(true);showError('3D প্রদর্শন বন্ধ হয়ে গেছে। আবার চেষ্টা করো।');});
+window.addEventListener('hashchange',()=>{challenge=readChallenge(location.hash);if(challenge)toast('চ্যালেঞ্জ: '+challengeText());});renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{localStorage.setItem(TIRED,'1');}catch{/* no storage */}pause(true);showError('3D প্রদর্শন বন্ধ হয়ে গেছে। একটু অপেক্ষা করো, নিজে থেকে ফিরতে পারে। না ফিরলে ব্রাউজারের রিলোড বোতাম চাপো।');});
+// The browser gave the graphics back: carry on where the game stopped, with lighter pictures.
+renderer.domElement.addEventListener('webglcontextrestored',()=>{setQuality(0);$('error').classList.add('hidden');toast('3D ফিরে এসেছে, এখন হালকা গ্রাফিক্সে চলছে।');});
 
 // --- Photo mode ---------------------------------------------------------------
 const touches=new Map();

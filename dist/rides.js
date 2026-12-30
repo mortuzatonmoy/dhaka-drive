@@ -1,8 +1,8 @@
 // Riding on trains and the river launch: where the decks are and how to get on and off. Pure rules: no DOM or Three.js.
-import {clamp} from './city-layout.js?v=dhaka-26';
-import {JETTIES,BANK,PIER,insideWorld} from './outlands.js?v=dhaka-26';
-import {WORLD_MIN} from './city-layout.js?v=dhaka-26';
-import {railAt,RAIL_X} from './railway.js?v=dhaka-26';
+import {clamp} from './city-layout.js?v=dhaka-27';
+import {JETTIES,BANK,PIER,insideWorld} from './outlands.js?v=dhaka-27';
+import {WORLD_MIN} from './city-layout.js?v=dhaka-27';
+import {railAt,RAIL_X} from './railway.js?v=dhaka-27';
 // --- The launch: a round trip from the terminal, out to sea and back by the beach pier --------
 const W=WORLD_MIN,POINTS=[[W-44.9,JETTIES[0]],[W-45.5,JETTIES[0]+44],[W-54,JETTIES[0]+70],[W-66,JETTIES[0]+60],[W-71,JETTIES[0]+20],[W-52,-520],[BANK+4,-680],[BANK-60,-790],[BANK-190,-850],[BANK-340,-810],[BANK-350,-735],[BANK-210,-705],[BANK-50,-700],[PIER.x1+6,-625],[PIER.x1+6.2,-555],[PIER.x1+6,PIER.z],[PIER.x1+6.4,-448],[W-52,-425]];
 const LOOP=(()=>{const n=POINTS.length,out=[];for(let k=0;k<n;k++){const [a,b,c,d]=[-1,0,1,2].map(q=>POINTS[(k+q+n)%n]),m=Math.max(4,Math.round(Math.hypot(c[0]-b[0],c[1]-b[1])/3));for(let s=0;s<m;s++){const t=s/m,f=i=>.5*(2*b[i]+(c[i]-a[i])*t+(2*a[i]-5*b[i]+4*c[i]-d[i])*t*t+(3*b[i]-a[i]-3*c[i]+d[i])*t*t*t);out.push({x:f(0),z:f(1),k:s?-1:k,s:0});}}let s=0;out.forEach((p,i)=>{if(i)s+=Math.hypot(p.x-out[i-1].x,p.z-out[i-1].z);p.s=s;});return {points:out,length:s+Math.hypot(out[0].x-out.at(-1).x,out[0].z-out.at(-1).z)};})();

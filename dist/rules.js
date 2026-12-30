@@ -1,8 +1,8 @@
 // Pure game rules: no DOM or Three.js, so every rule here can be unit tested.
-import {ROAD_CENTERS,midOf,STOP_LINE,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-26';
-import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-26';
-import {readWeapons,GIVEN} from './weapons.js?v=dhaka-26';
-import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-26';
+import {ROAD_CENTERS,midOf,STOP_LINE,roadAhead,GRID_SIZE,roadIndex,blockIndex,clamp,bn} from './city-layout.js?v=dhaka-27';
+import {readUpgrades,readDaily,HIDDEN} from './extras.js?v=dhaka-27';
+import {readWeapons,GIVEN} from './weapons.js?v=dhaka-27';
+import {newRecords,readRecords,newSettings,readSettings} from './modes.js?v=dhaka-27';
 
 export const VEHICLES={
  gt:{name:'ঢাকা জিটি',max:27,reverse:8,accel:12,brake:22,grip:.21,mass:1200,hx:1.03,hz:2.15,armor:.8,price:18000,color:'#f36b35',sound:'sport',radio:true},

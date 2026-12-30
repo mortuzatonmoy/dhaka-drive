@@ -1,6 +1,6 @@
 // What a gun leaves behind: brass that hops across the road and holes in the plaster.
 import * as THREE from './vendor/three.module.js';
-import {groundHeight} from './outlands.js?v=dhaka-26';
+import {groundHeight} from './outlands.js?v=dhaka-27';
 /** The side of a wall that a shot meets at (x, z): its outward normal. */
 export function faceOf(x,z,o){const a=[[o.x-o.hx-x,-1,0],[x-o.x-o.hx,1,0],[o.z-o.hz-z,0,-1],[z-o.z-o.hz,0,1]].sort((p,q)=>Math.abs(p[0])-Math.abs(q[0]))[0];return {x:a[1],z:a[2]};}
 /** The wall nearest to a point, if one is within reach. */

@@ -1,7 +1,7 @@
 // Where one can stand in the stations: stairs, halls, platforms and footbridge, and the rails that keep people on them.
 // Pure rules: no DOM or Three.js.
-import {midOf} from './city-layout.js?v=dhaka-26';
-import {METRO_X,DECK,hallAt} from './metro.js?v=dhaka-26';
+import {midOf} from './city-layout.js?v=dhaka-27';
+import {METRO_X,DECK,hallAt} from './metro.js?v=dhaka-27';
 export const TOP=DECK+.8,HALL=5.5;
 const flight=(out,x,hx,z0,z1,y0,y1,n,kind)=>{for(let k=0;k<n;k++){const u=(k+.5)/n;out.push({x,z:z0+(z1-z0)*u,hx,hz:Math.abs(z1-z0)/n/2+.02,y:y0+(y1-y0)*(k+1)/n,kind});}};
 /** What a metro station adds to its block to walk on and bump into. */

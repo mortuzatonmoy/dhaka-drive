@@ -1,7 +1,7 @@
 // A small workshop for smooth shapes: curved hulls, tubes, balls and rounded boxes gathered into a few meshes,
 // with lacquer and glass that mirror the sky.
 import * as THREE from './vendor/three.module.js';
-import {weather} from './surface.js?v=dhaka-26';
+import {weather} from './surface.js?v=dhaka-27';
 let light=false;
 /** Fewer corners for phones. */
 export const plainer=on=>{light=on;};
@@ -56,21 +56,22 @@ const color=new THREE.Color(),cubeFlat=new THREE.BoxGeometry(1,1,1).toNonIndexed
 const made=new Map();
 const share=(key,make)=>{if(!made.has(key)){const g=make(),f=g.index?g.toNonIndexed():g;made.set(key,f);}return made.get(key);};
 export class Kit{
- constructor(){this.lists={paint:[],trim:[],glass:[]};this.sheen=.42;}
+ /** rough: for whole buildings on phones, with plain corners and without the tiniest parts. */
+ constructor(rough=false){this.lists={paint:[],trim:[],glass:[]};this.sheen=.42;this.rough=rough;}
  put(geometry,matrix,c,shine=0,shade=null){
   const list=shine==='glass'?this.lists.glass:c===PAINT?this.lists.paint:this.lists.trim,p=geometry.attributes.position,n=geometry.attributes.normal,base=geometry.attributes.color;nm.getNormalMatrix(matrix);color.set(c===PAINT?'#ffffff':c);const flip=matrix.determinant()<0,g=shine==='glass'?1:shine||(c===PAINT?this.sheen:0);
   for(let i=0;i<p.count;i++){const k=flip?i-i%3+[0,2,1][i%3]:i;v.fromBufferAttribute(p,k).applyMatrix4(matrix);const y=v.y,x=v.x,z=v.z;v.fromBufferAttribute(n,k).applyMatrix3(nm).normalize();const s=shade?shade(x,y,z,v):1;list.push(x,y,z,v.x,v.y,v.z,color.r*s*(base?base.getX(k):1),color.g*s*(base?base.getY(k):1),color.b*s*(base?base.getZ(k):1),g);}
   return this;
  }
- box(w,h,d,x,y,z,c,{rx=0,ry=0,rz=0,shine=0}={}){q.setFromEuler(new THREE.Euler(rx,ry,rz));return this.put(cubeFlat,place.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(w,h,d)),c,shine);}
+ box(w,h,d,x,y,z,c,{rx=0,ry=0,rz=0,shine=0}={}){if(this.rough&&[w,h,d].sort((a,b)=>a-b)[1]<.045)return this;q.setFromEuler(new THREE.Euler(rx,ry,rz));return this.put(cubeFlat,place.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(w,h,d)),c,shine);}
  /** A rounded block. */
- soft(w,h,d,x,y,z,c,{r=.08,rx=0,ry=0,rz=0,shine=0}={}){
+ soft(w,h,d,x,y,z,c,{r=.08,rx=0,ry=0,rz=0,shine=0}={}){if(this.rough)return this.box(w,h,d,x,y,z,c,{rx,ry,rz,shine});
   const g=share('soft'+[w,h,d,r].join(),()=>{const s=new THREE.BoxGeometry(1,1,1,light?2:3,light?2:3,light?2:3),p=s.attributes.position,n=s.attributes.normal,hw=w/2,hh=h/2,hd=d/2,t=Math.min(r,hw,hh,hd);const snap=(u,H)=>{const a=Math.abs(u)*2;return Math.sign(u)*(a>.99?H:light?0:H-t);};for(let i=0;i<p.count;i++){const a=new THREE.Vector3(snap(p.getX(i),hw),snap(p.getY(i),hh),snap(p.getZ(i),hd)),c0=new THREE.Vector3(Math.max(-hw+t,Math.min(hw-t,a.x)),Math.max(-hh+t,Math.min(hh-t,a.y)),Math.max(-hd+t,Math.min(hd-t,a.z))),o=a.clone().sub(c0),l=o.length();if(l>0){o.multiplyScalar(1/l);const b=c0.addScaledVector(o,t);p.setXYZ(i,b.x,b.y,b.z);n.setXYZ(i,o.x,o.y,o.z);}}return s;});
   q.setFromEuler(new THREE.Euler(rx,ry,rz));return this.put(g,place.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1)),c,shine);
  }
- ball(x,y,z,rx,ry,rz,c,{shine=0,sides=10}={}){const s=light?6:sides,g=share('ball'+s,()=>new THREE.SphereGeometry(1,s,Math.max(3,s>>1)));return this.put(g,place.compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(rx,ry,rz)),c,shine);}
+ ball(x,y,z,rx,ry,rz,c,{shine=0,sides=10}={}){const big=Math.max(rx,ry,rz);if(this.rough&&big<.06)return this;const s=this.rough&&big>.8?14:light?6:sides,g=share('ball'+s,()=>new THREE.SphereGeometry(1,s,Math.max(3,s>>1)));return this.put(g,place.compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(rx,ry,rz)),c,shine);}
  /** A straight tube between two points. */
- tube(a,b,r,c,{shine=0,sides=7,r2=r}={}){const s=light?5:sides,A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),l=A.distanceTo(B),g=share('tube'+s+':'+(r2/r).toFixed(2),()=>new THREE.CylinderGeometry(r2/r,1,1,s,1));q.setFromUnitVectors(up,B.clone().sub(A).normalize());return this.put(g,place.compose(A.add(B).multiplyScalar(.5),q,new THREE.Vector3(r,l,r)),c,shine);}
+ tube(a,b,r,c,{shine=0,sides=7,r2=r}={}){const wide=Math.max(r,r2),thin=this.rough&&wide<.1,s=this.rough?(wide>1?16:wide>.3?10:wide>.12?6:wide>.05?4:3):light?5:sides,A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),l=A.distanceTo(B);if(this.rough&&wide<.03&&l<.4)return this;const g=share('tube'+s+':'+(r2/r).toFixed(2)+thin,()=>new THREE.CylinderGeometry(r2/r,1,1,s,1,thin));q.setFromUnitVectors(up,B.clone().sub(A).normalize());return this.put(g,place.compose(A.add(B).multiplyScalar(.5),q,new THREE.Vector3(r,l,r)),c,shine);}
  /** A bent tube through several points. */
  pipe(points,r,c,o){for(let k=1;k<points.length;k++)this.tube(points[k-1],points[k],r,c,o);return this;}
  /** A flat dot of paint facing one way: '+x', '-x', '+z' or '-z'. */
@@ -112,10 +113,12 @@ export function skinOf(st,round,warp=null){
 const pack=list=>{const n=list.length/10,pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3),sh=new Float32Array(n);for(let i=0;i<n;i++){for(let k=0;k<3;k++){pos[i*3+k]=list[i*10+k];nor[i*3+k]=list[i*10+3+k];col[i*3+k]=list[i*10+6+k];}sh[i]=list[i*10+9];}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('gloss',new THREE.BufferAttribute(sh,1));return g;};
 const built=new Map(),HAIR=/^(cow|horse|goat|dog|hen|duck)/;
 /** Add a design to a group: the first time it is worked out, after that its shapes are shared. */
-export function assemble(group,key,design,paint='#ffffff'){
- const id=key+(light?'-l':'');if(!built.has(id)){const k=new Kit();if(HAIR.test(key))k.sheen=.04;design(k);built.set(id,Object.entries(k.lists).filter(([,l])=>l.length).map(([part,l])=>{const g=pack(l);g.userData.key='kit-'+id+'-'+part;g.userData.shared=true;return {part,g};}));}
- return built.get(id).map(({part,g})=>{const m=new THREE.Mesh(g,part==='glass'?pane:coat(part==='paint'?paint:'#ffffff'));m.castShadow=part!=='glass';m.receiveShadow=true;group.add(m);return m;});
+export function assemble(group,key,design,paint='#ffffff',{building=false}={}){
+ const id=key+(light?'-l':'');if(!built.has(id)){const k=new Kit(building&&light);if(HAIR.test(key))k.sheen=.04;design(k);built.set(id,Object.entries(k.lists).filter(([,l])=>l.length).map(([part,l])=>{const g=pack(l);g.userData.key='kit-'+id+'-'+part;g.userData.shared=true;g.userData.kit=id;g.userData.uses=0;return {part,g};}));}
+ return built.get(id).map(({part,g})=>{g.userData.uses++;const m=new THREE.Mesh(g,part==='glass'?pane:coat(part==='paint'?paint:'#ffffff'));m.castShadow=part!=='glass';m.receiveShadow=true;group.add(m);return m;});
 }
+/** Give back the memory of a design that nobody shows any more. */
+export function release(group){group.traverse(o=>{const u=o.geometry?.userData;if(!u?.kit||--u.uses>0)return;o.geometry.dispose();const parts=built.get(u.kit);if(parts?.every(p=>p.g.userData.uses<=0))built.delete(u.kit);});}
 /** A signboard with real letters. */
 const boards=new Map();
 export function label(text,w,h,fg='#fff4ca',bg='#8a2f28',size=.62){

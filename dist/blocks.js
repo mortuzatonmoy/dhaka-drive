@@ -1,16 +1,20 @@
 // Boxes and other fixed pieces of the city, kept ready block by block. Only blocks in front of the player are sent to the
 // graphics card, and small pieces only when they are near enough to be seen.
 import * as THREE from './vendor/three.module.js';
-import {FLAT,PIECES,pieceShape,pieceMaterial} from './facade.js?v=dhaka-26';
-import {TREES,treeShape,treeMaterial} from './trees.js?v=dhaka-26';
-import {midOf} from './city-layout.js?v=dhaka-26';
+import {FLAT,PIECES,pieceShape,pieceMaterial} from './facade.js?v=dhaka-27';
+import {TREES,treeShape,treeMaterial} from './trees.js?v=dhaka-27';
+import {midOf} from './city-layout.js?v=dhaka-27';
 const pose=new THREE.Object3D(),colors=new Map(),tone=c=>{if(!colors.has(c))colors.set(c,new THREE.Color(c));return colors.get(c);};
 const WHITE='#ffffff';
+/** Room for this many pieces at first; a bank takes more memory only when it has more to show. */
+const START=256;
 export class BlockBank{
  /** pick takes the pieces out of a block; near limits how far away its blocks may be. */
- constructor(scene,geometry,material,capacity,pick,{near=Infinity,from=-1,shadow=true,kind=null}={}){this.kind=kind;this.on=true;this.pick=pick;this.near=near;this.from=from;this.cache=new WeakMap();const m=this.mesh=new THREE.InstancedMesh(geometry,material,capacity);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(capacity*3),3);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.count=0;m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;scene.add(m);}
+ constructor(scene,geometry,material,most,pick,{near=Infinity,from=-1,shadow=true,kind=null}={}){this.kind=kind;this.on=true;this.pick=pick;this.near=near;this.from=from;this.cache=new WeakMap();this.most=most;const capacity=Math.min(most,START);const m=this.mesh=new THREE.InstancedMesh(geometry,material,capacity);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(capacity*3),3);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.count=0;m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;scene.add(m);}
  ready(block){let q=this.cache.get(block);if(q)return q;const items=this.pick(block)||[],m=new Float32Array(items.length*16),c=new Float32Array(items.length*3);items.forEach((p,i)=>{pose.position.set(p.x,p.y,p.z);pose.rotation.set(p.rx||0,p.ry||0,p.rz||0);pose.scale.set(p.w,p.h,p.d);pose.updateMatrix();m.set(pose.matrix.elements,i*16);const k=tone(p.c||WHITE);c[i*3]=k.r;c[i*3+1]=k.g;c[i*3+2]=k.b;});this.cache.set(block,q={m,c,n:items.length});return q;}
- show(blocks){const {mesh}=this,M=mesh.instanceMatrix.array,C=mesh.instanceColor.array,cap=mesh.instanceMatrix.count;let n=0;if(this.on)for(const {b,d}of blocks){if(d>this.near||d<=this.from)continue;const q=this.ready(b);if(n+q.n>cap)throw Error('City instance capacity exceeded');M.set(q.m,n*16);C.set(q.c,n*3);n+=q.n;}mesh.count=n;mesh.visible=n>0;mesh.instanceMatrix.clearUpdateRanges();mesh.instanceColor.clearUpdateRanges();mesh.instanceMatrix.addUpdateRange(0,n*16);mesh.instanceColor.addUpdateRange(0,n*3);mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;}
+ /** Make room for n pieces. */
+ grow(n){const mesh=this.mesh;if(n<=mesh.instanceMatrix.count)return;if(n>this.most)throw Error('City instance capacity exceeded');const size=Math.min(this.most,Math.ceil(n*1.35));mesh.dispose();for(const [k,w]of [['instanceMatrix',16],['instanceColor',3]]){mesh[k]=new THREE.InstancedBufferAttribute(new Float32Array(size*w),w);mesh[k].setUsage(THREE.DynamicDrawUsage);}}
+ show(blocks){const {mesh}=this;if(this.on){let need=0;for(const {b,d}of blocks)if(d<=this.near&&d>this.from)need+=this.ready(b).n;this.grow(need);}const M=mesh.instanceMatrix.array,C=mesh.instanceColor.array;let n=0;if(this.on)for(const {b,d}of blocks){if(d>this.near||d<=this.from)continue;const q=this.ready(b);M.set(q.m,n*16);C.set(q.c,n*3);n+=q.n;}mesh.count=n;mesh.visible=n>0;mesh.instanceMatrix.clearUpdateRanges();mesh.instanceColor.clearUpdateRanges();mesh.instanceMatrix.addUpdateRange(0,n*16);mesh.instanceColor.addUpdateRange(0,n*3);mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;}
 }
 /** The loaded blocks worth sending for this eye {x,z,yaw,h}: everything close by, and whatever lies in a wide cone ahead. */
 export function inFront(chunks,eye){

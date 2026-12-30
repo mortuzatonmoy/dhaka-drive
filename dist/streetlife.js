@@ -1,11 +1,11 @@
 // Dogs, cows, crows and jhalmuri sellers. Dogs and crows get out of the way; a cow that is run into is shoved or bowled over,
 // gets up and trots off; a seller's tray goes flying. No animal is ever killed.
 import * as THREE from './vendor/three.module.js';
-import {ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-26';
-import {zoneAt} from './districts.js?v=dhaka-26';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-26';
-import {stride,stand,pace as tempo} from './human.js?v=dhaka-26';
-import {dogModel,cowModel,crowModel,jhalmuriModel} from './models.js?v=dhaka-26';
+import {ROAD_CENTERS,GAPS,midOf,districtType,specialAt,visibleBlocks,WORLD_MIN,WORLD_MAX,clamp} from './city-layout.js?v=dhaka-27';
+import {zoneAt} from './districts.js?v=dhaka-27';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-27';
+import {stride,stand,pace as tempo} from './human.js?v=dhaka-27';
+import {dogModel,cowModel,crowModel,jhalmuriModel} from './models.js?v=dhaka-27';
 export const SNACK=20,SNACK_HEALTH=10;
 const SHARE={old:.62,market:.75,slum:.5,mid:.35,posh:.12,industry:.3};
 /** Where a block's jhalmuri seller stands, or null. Always the same corner of the same block. */

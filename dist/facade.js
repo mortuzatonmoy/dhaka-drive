@@ -1,8 +1,8 @@
 // The small pieces that make a wall look like Dhaka: window grilles, balcony bars, washing on a line, and the arches,
 // columns and balustrades of old houses. Every piece is one shape, about a metre across, stretched to fit.
 import * as THREE from './vendor/three.module.js';
-import {Rough,TOP,OWN} from './low.js?v=dhaka-26';
-import {weather} from './surface.js?v=dhaka-26';
+import {Rough,TOP,OWN} from './low.js?v=dhaka-27';
+import {weather} from './surface.js?v=dhaka-27';
 const flat=(k,x0,y0,x1,y1,z,c='#ffffff',role=TOP)=>k.quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],c,role);
 /** Cloth hanging from its top edge, in soft folds. outline: rows of [y, half width]. */
 function hang(k,rows,shade=()=>'#ffffff'){for(let r=1;r<rows.length;r++){const [y0,a]=rows[r-1],[y1,b]=rows[r];for(let n=0;n<4;n++){const u=n/2-1,v=(n+1)/2-1,z=(t,y)=>Math.sin(t*5.2+1)*.07*(-y+.25);k.quad([u*b,y1,z(u,y1)],[v*b,y1,z(v,y1)],[v*a,y0,z(v,y0)],[u*a,y0,z(u,y0)],shade(n,r),TOP);}}}

@@ -1,0 +1,13 @@
+// What kind of machine this is, and how to get a 3D picture out of a weak or tired one.
+/** A phone, even one that has been asked for the desktop site: fingers, a narrow window, or a touch screen of a phone's size. */
+export const isPhone=({coarse=false,width=1200,touch=0,screen=1200}={})=>coarse||width<760||touch>0&&screen<600;
+/** Ways to ask for a 3D canvas, the best one first. */
+export const ASKS=[{antialias:true,powerPreference:'high-performance'},{antialias:false,powerPreference:'default'},{antialias:false,powerPreference:'low-power'}];
+/** The first renderer that can be made. `light` tells that only a weaker one could. */
+export function firstRenderer(make,asks=ASKS){let last;for(let n=0;n<asks.length;n++)try{return {renderer:make(asks[n]),light:n>0};}catch(e){last=e;}throw last;}
+/** What to tell somebody whose browser gives no 3D. */
+export const NO_3D={
+ old:'এই ব্রাউজারে WebGL 2 নেই, তাই 3D চালু করা গেল না। Chrome বা ব্রাউজারটা আপডেট করে আবার খোলো।',
+ blocked:'ব্রাউজার এখন 3D চালু করতে দিচ্ছে না। আগে একবার 3D বন্ধ হয়ে গিয়ে থাকলে এমন হয়। ব্রাউজারের নিজের রিলোড বোতাম চাপো। কাজ না হলে ব্রাউজার পুরো বন্ধ করে আবার খোলো, অন্য ট্যাবগুলোও বন্ধ রাখো।'};
+/** Why there is no 3D: `ask` tries a kind of context on a fresh canvas. */
+export const whyNo3D=ask=>{try{return !ask('webgl2')&&ask('webgl')?'old':'blocked';}catch{return 'blocked';}};

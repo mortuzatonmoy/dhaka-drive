@@ -1,7 +1,7 @@
 // Inside the big houses: a hall with stairs on both sides, four rooms to a floor, two floors or three. Pure, like interiors.js.
 // Every piece belongs to a storey (lvl), so the scene can lift off the ones above the player's head.
-import {FOOT} from './decor.js?v=dhaka-26';
-import {seededRandom} from './city-layout.js?v=dhaka-26';
+import {FOOT} from './decor.js?v=dhaka-27';
+import {seededRandom} from './city-layout.js?v=dhaka-27';
 export const STOREY=3.3,HALF_W=9,HALF_D=7,HALL=3;
 /** The flights: which strip they climb along, from which storey, and which way. */
 export const FLIGHTS=[{x0:1.5,x1:2.92,z0:-2.6,z1:3,from:0},{x0:-2.92,x1:-1.5,z0:3,z1:-2.6,from:1}];

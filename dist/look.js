@@ -1,5 +1,5 @@
 // Looking around with the mouse. Pure rules: no DOM or Three.js.
-import {clamp} from './city-layout.js?v=dhaka-26';
+import {clamp} from './city-layout.js?v=dhaka-27';
 const TURN=.0026,TILT=.0021,REST=1.6,LOW=-.05,HIGH=1.4;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class Look{

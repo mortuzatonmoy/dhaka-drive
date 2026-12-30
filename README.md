@@ -29,6 +29,7 @@ An original, stylized 3D browser game inspired by Dhaka. The 40 × 40 street gri
 - **Time trials and survival:** three circuits with gold, silver and bronze times, and a police hunt that gains a star every forty seconds. Personal records are kept in the browser. “চ্যালেঞ্জ দাও” makes a link carrying your time for a friend to beat; there is no server, so the times in links are not verified.
 - **Traffic manners:** people keep to the footpath and cross on the zebra when the light allows; fast vehicles slow down behind slower ones or change lane when it is clear.
 - **The rich quarter (অভিজাত নিবাস):** ten great houses of two or three storeys on the east side, in three styles, with front gardens, fountains, parked cars and swimming pools. Every front door is open and every room can be walked into (`plots.js`, `estate.js`, `villa.js`).
+- **Lighter on phones:** `device.js` recognises a phone even on the desktop site, asks for plainer graphics when the best are refused and carries on when the browser takes them away and gives them back. Great houses and stations have simpler shapes there and leave memory when far away.
 - **Stations:** stairs up to the metro hall and platform, a railway station with platforms, benches, signs and a footbridge (`platforms.js`, `stations.js`).
 - **Metro and river:** an elevated line runs along street 23 with moving trains and five stations. Ride between them for ৳40. Boats row on the ponds and the river beyond the western edge.
 - **Festivals:** Pohela Boishakh (13–15 April) hangs bunting and paints alpana on junctions; Eid brings lights and crescents. They follow the date, or can be chosen in settings. Eid dates are calculated and may differ from the moon sighting by a day.
@@ -130,7 +131,7 @@ node --test tests/*.test.mjs
 
 Open http://127.0.0.1:4173. The self-contained static game is in `dist/`; the root entry serves the same game on GitHub Pages. Three.js r170 and its MIT licence are vendored. WebGL2 is required; there are no external assets or API calls.
 
-231 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
+236 automated checks cover driving, walking, collisions, city streaming, vehicles, wanted level, signals, save data, every story mission, police pursuit and arrest, time trials, records, the metro, festivals, gamepad input, the uneven street grid, routes, neighbourhoods, animals, the land outside the city, railway gates, rooms, narrow lanes, crash physics, street fights, pavement life and long-running traffic.
 
 This is a fictional city with original procedural assets, characters and music. It does not reproduce GTA assets or an exact Dhaka map. Blood is slight and stylised, and can be switched off in settings. People get up again. There is no multiplayer.
 

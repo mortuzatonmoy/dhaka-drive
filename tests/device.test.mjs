@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../dist/vendor/three.module.js';
+import {isPhone,firstRenderer,whyNo3D,ASKS} from '../dist/device.js?v=dhaka-27';
+import {assemble,release,plainer} from '../dist/shapes.js?v=dhaka-27';
+import {BlockBank} from '../dist/blocks.js?v=dhaka-27';
+import {Estate} from '../dist/estate.js?v=dhaka-27';
+import {PLOTS} from '../dist/plots.js?v=dhaka-27';
+const tris=o=>{let n=0;o.traverse(m=>{if(m.isMesh)n+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;});return n;};
+test('a phone is known as one, even on the desktop site; a computer is not',()=>{assert(isPhone({coarse:true,width:980,touch:5,screen:412}));assert(isPhone({width:1326,touch:5,screen:412}));assert(isPhone({width:400}));assert(!isPhone({width:1326,touch:0,screen:768}));assert(!isPhone({width:1326,touch:10,screen:768}));});
+test('a machine that refuses the best picture is asked for a plainer one',()=>{let n=0;const got=firstRenderer(o=>{n++;if(o.antialias)throw Error('no');return o;});assert.equal(n,2);assert(got.light);assert(!firstRenderer(o=>o).light);assert.throws(()=>firstRenderer(()=>{throw Error('none');}),/none/);assert.equal(ASKS.length,3);assert.equal(whyNo3D(k=>k==='webgl'),'old');assert.equal(whyNo3D(()=>null),'blocked');});
+test('shapes shared by two models are given back only when both are gone',()=>{const a=new THREE.Group(),b=new THREE.Group(),make=g=>assemble(g,'try-release',k=>k.box(1,1,1,0,0,0,'#ffffff'))[0].geometry,g=make(a);let gone=0;g.addEventListener('dispose',()=>gone++);assert.equal(make(b),g);release(a);assert.equal(gone,0);release(b);assert.equal(gone,1);assert.notEqual(make(new THREE.Group()),g);});
+test('the great houses are far lighter on phones and leave memory when far away',()=>{const weigh=compact=>{plainer(compact);const s=new THREE.Scene(),e=new Estate(s,compact);for(let n=0;n<14;n++)e.update(PLOTS[4]);assert(s.children.length>5);const t=tris(s);e.update({x:0,z:0});assert.equal(s.children.length,0);return t;};const big=weigh(false),small=weigh(true);plainer(false);assert(small<big*.35,small+' of '+big);});
+test('a bank of pieces starts small, grows when needed and still has a limit',()=>{const b=new BlockBank(new THREE.Scene(),new THREE.BoxGeometry(),new THREE.MeshBasicMaterial(),1000,q=>q.list),block=n=>({b:{list:Array.from({length:n},(_,i)=>({x:i,y:0,z:0,w:1,h:1,d:1}))},d:0});b.show([block(10)]);assert.equal(b.mesh.count,10);assert(b.mesh.instanceMatrix.count<=256);b.show([block(600)]);assert.equal(b.mesh.count,600);assert.equal(b.mesh.instanceMatrix.array[599*16+12],599);assert.throws(()=>b.show([block(1001)]),/capacity/);});

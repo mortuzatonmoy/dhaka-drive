@@ -1,7 +1,7 @@
 // Flying a helicopter or a small plane, landing on roofs, and parachutes. Pure rules: no DOM or Three.js.
-import {clamp} from './city-layout.js?v=dhaka-26';
-import {WEST,AIR,BEACH} from './outlands.js?v=dhaka-26';
-import {WORLD_MIN,WORLD_MAX} from './city-layout.js?v=dhaka-26';
+import {clamp} from './city-layout.js?v=dhaka-27';
+import {WEST,AIR,BEACH} from './outlands.js?v=dhaka-27';
+import {WORLD_MIN,WORLD_MAX} from './city-layout.js?v=dhaka-27';
 export const CEILING=150,TAKEOFF=21,STALL=17,SKY={x0:WEST.x0-220,x1:AIR.x1+220,z0:Math.min(WORLD_MIN,BEACH.z0)-260,z1:WORLD_MAX+220};
 const toward=(v,t,s)=>v<t?Math.min(v+s,t):Math.max(v-s,t),HEIGHTS={water:0,stairs:6.2,works:1.6,gate:1.6,post:1.1,island:4,seller:2,cow:1.8,tree:6,pillar:9};
 /** How tall an obstacle is; anything unmarked is an ordinary vehicle. */
