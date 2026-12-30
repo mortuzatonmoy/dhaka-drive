@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import * as THREE from '../dist/vendor/three.module.js';
-import {CityWorld,makeBlock} from '../dist/city-world.js?v=dhaka-27';
-import {ROAD_CENTERS as R,LANE,LANE_LINES,LANES,ZEBRA,STOP_LINE,GAPS,onRoad,keepOff,seededRandom} from '../dist/city-layout.js?v=dhaka-27';
-import {walkSign,signalState,SIGNAL_CYCLE} from '../dist/rules.js?v=dhaka-27';
-import {follow,touching,BRAKES} from '../dist/crash.js?v=dhaka-27';
+import {CityWorld,makeBlock} from '../dist/city-world.js?v=dhaka-28';
+import {ROAD_CENTERS as R,LANE,LANE_LINES,LANES,ZEBRA,STOP_LINE,GAPS,onRoad,keepOff,seededRandom} from '../dist/city-layout.js?v=dhaka-28';
+import {walkSign,signalState,SIGNAL_CYCLE} from '../dist/rules.js?v=dhaka-28';
+import {follow,touching,BRAKES} from '../dist/crash.js?v=dhaka-28';
 globalThis.document={createElement(){return {width:0,height:0,getContext(){return {fillRect(){},strokeRect(){},fillText(){}};}};}};
 const W={gt:1.02,storm:1.02,bike:.45,rickshaw:.85,cng:.85,car:.85,bus:1.25,moto:.42,leguna:.9,ambulance:.95},H={gt:2.1,storm:2.1,bike:1.15,rickshaw:1.45,cng:1.3,car:1.8,bus:4.2,moto:1.1,leguna:2.1,ambulance:2.3};
 test('every street has three lanes each way, footpaths and four crossings at a junction',()=>{assert.equal(LANE.length,3);for(let k=0;k<3;k++){const a=k?LANE_LINES[k-1]:0,b=LANE_LINES[k]||11;assert(LANE[k]-1.25>=a&&LANE[k]+1.25<=b);}for(const [i,j]of [[21,18],[10,8],[34,16]]){const b=makeBlock(i,j),x0=R[i],z0=R[j],stripes=b.cubes.filter(c=>Math.abs(c.y-.092)<1e-6&&Math.max(c.w,c.d)===2.7);assert.equal(stripes.length,76);for(const [x,z]of [[x0,z0+ZEBRA],[x0,z0+GAPS[j]-ZEBRA],[x0+ZEBRA,z0],[x0+GAPS[i]-ZEBRA,z0]])assert(stripes.some(c=>Math.hypot(c.x-x,c.z-z)<.1),i+':'+j);assert(b.cubes.some(c=>Math.abs(c.y-.226)<1e-6));}});

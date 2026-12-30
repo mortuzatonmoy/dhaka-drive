@@ -1,5 +1,5 @@
 // Time trials, police survival, the record board and challenge links. Pure rules: no DOM or Three.js.
-import {ROAD_CENTERS,bn,clamp} from './city-layout.js?v=dhaka-27';
+import {ROAD_CENTERS,bn,clamp} from './city-layout.js?v=dhaka-28';
 const at=(a,b)=>({x:ROAD_CENTERS[20+a],z:ROAD_CENTERS[20+b]});
 const circuit=(id,name,hint,start,points)=>{let length=0,p=start;for(const q of points){length+=Math.abs(q.x-p.x)+Math.abs(q.z-p.z);p=q;}const gold=Math.round(length/19+points.length*1.2);return {id,name,hint,start,points,length,medals:[gold,Math.round(gold*1.25),Math.round(gold*1.7)]};};
 export const CIRCUITS=[
@@ -41,14 +41,16 @@ export function readChallenge(hash){
 }
 export const beats=(challenge,id,time)=>Boolean(challenge)&&challenge.id===id&&(id==='survival'?time>challenge.time:time<challenge.time);
 // --- Settings and festivals ---------------------------------------------------
-import {SEASON_CHOICES} from './season.js?v=dhaka-27';
+import {SEASON_CHOICES} from './season.js?v=dhaka-28';
 export const QUALITY={auto:'নিজে ঠিক করবে',high:'বেশি',medium:'মাঝারি',low:'কম'};
 export const FESTIVALS={auto:'তারিখ দেখে',boishakh:'পহেলা বৈশাখ',eid:'ঈদ',none:'সাজ নেই'};
 export const newSettings=()=>({quality:'auto',festival:'auto',season:'auto',fps:false,blood:true});
 export function readSettings(raw){const out=newSettings();if(Object.hasOwn(QUALITY,raw?.quality??''))out.quality=raw.quality;if(Object.hasOwn(FESTIVALS,raw?.festival??''))out.festival=raw.festival;if(Object.hasOwn(SEASON_CHOICES,raw?.season??''))out.season=raw.season;out.fps=raw?.fps===true;out.blood=raw?.blood!==false;return out;}
 export const nextOption=(options,now)=>{const k=Object.keys(options);return k[(k.indexOf(now)+1)%k.length];};
 /** Eid dates come from the calculated Islamic calendar; the sighted moon can differ by a day, so the window is wide. */
-export function festivalOn(date=new Date()){
+let known=null;
+export function festivalOn(date=new Date()){const day=date.toDateString();if(known?.day!==day)known={day,value:readFestival(date)};return known.value;}
+function readFestival(date){
  if(date.getMonth()===3&&date.getDate()>=13&&date.getDate()<=15)return 'boishakh';
  try{const parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{month:'numeric',day:'numeric'}).formatToParts(date),n=type=>Number(parts.find(p=>p.type===type)?.value),m=n('month'),d=n('day');
   if((m===10&&d>=1&&d<=5)||(m===12&&d>=10&&d<=14))return 'eid';}catch{/* calendar data can be missing */}
@@ -58,7 +60,12 @@ export const festivalFor=(setting,date)=>setting==='auto'?festivalOn(date):setti
 // --- Frame-rate watch ---------------------------------------------------------
 /** Steps quality down when four seconds in a row average under 32 frames a second. */
 export class Pace{
- constructor(){this.time=0;this.frames=0;this.fps=60;}
- frame(dt){if(dt<=0||dt>.5)return false;this.time+=dt;this.frames++;if(this.time<4)return false;this.fps=this.frames/this.time;this.time=0;this.frames=0;return this.fps<32;}
+ /** limit: pictures a second below which the machine is struggling. The middle one of a few seconds counts, so one hiccup changes nothing. */
+ constructor(limit=32){this.limit=limit;this.list=[];this.time=0;this.fps=60;}
+ reset(){this.time=0;this.list.length=0;}
+ frame(dt){if(dt<=0||dt>.5)return false;this.time+=dt;this.list.push(dt);if(this.time<4)return false;const s=this.list.sort((p,q)=>p-q);this.fps=1/s[s.length>>1];this.reset();return this.fps<this.limit;}
 }
+/** What was learnt about this machine last time: the level it could keep up with. Forgotten after a week, to try again. */
+const WEEK=7*864e5;
+export const recallLevel=(raw,now=Date.now())=>{try{const q=JSON.parse(raw);return Number.isInteger(q.level)&&q.level>=0&&q.level<2&&now-q.at>=0&&now-q.at<WEEK?q.level:null;}catch{return null;}};
 export const lower=level=>clamp(level-1,0,2);

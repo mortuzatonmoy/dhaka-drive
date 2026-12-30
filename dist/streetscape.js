@@ -1,7 +1,7 @@
 // What makes a street and its walls look used: covers, drains, broken kerbs, posters, windows on every side, planted
 // dividers, fallen leaves, and grass, flowers and water plants wherever the ground is green or wet. Pure: fills block.pieces.
-import {ROAD_CENTERS,GAPS,midOf,seededRandom,roadworkAt,isCircle} from './city-layout.js?v=dhaka-27';
-import {plant} from './trees.js?v=dhaka-27';
+import {ROAD_CENTERS,GAPS,midOf,seededRandom,roadworkAt,isCircle} from './city-layout.js?v=dhaka-28';
+import {plant} from './trees.js?v=dhaka-28';
 const rgb=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)),kinds=new Map(),kindOf=c=>{if(!kinds.has(c)){const [r,g,b]=rgb(c);kinds.set(c,g>r+8&&g>b+20?'green':b>r+34&&g>r+24?'water':'');}return kinds.get(c);};
 export const isGreen=c=>kindOf(c)==='green',isWater=c=>kindOf(c)==='water';
 /** A flat sheet of water among a block's boxes. */
@@ -36,7 +36,7 @@ function divide(block,r,put){
 /** Windows, posters, pipes and air conditioners on plain walls, wherever nothing stands in front of them. */
 function walls(block,r,put){
  if(block.site&&PLAIN.has(block.site))return;const tin=block.pieces.filter(p=>p.kind==='tinsheet'),solids=block.cubes.concat(block.glows).filter(c=>c.h>.25&&c.y+c.h/2>1),wide=block.site||block.zone==='industry',bodies=solids.filter(c=>c.w>5.5&&c.d>5.5&&c.h>3&&!c.rx&&!c.rz);
- for(const c of bodies){const s=Math.sin(c.ry||0),k=Math.cos(c.ry||0),top=c.y+c.h/2,foot=c.y-c.h/2;
+ const all=solids;for(const c of bodies){const span=Math.hypot(c.w,c.d)/2+2.5,solids=all.filter(b=>b!==c&&Math.abs(b.x-c.x)<span+(b.w+b.d)/2&&Math.abs(b.z-c.z)<span+(b.w+b.d)/2);const s=Math.sin(c.ry||0),k=Math.cos(c.ry||0),top=c.y+c.h/2,foot=c.y-c.h/2;
   for(const [nx,nz]of [[1,0],[-1,0],[0,1],[0,-1]]){
    const half=nx?c.d/2:c.w/2,out=(nx?c.w:c.d)/2,yaw=(c.ry||0)+Math.atan2(nx,nz),at=(u,o)=>{const lx=nx*(out+o)+nz*u,lz=nz*(out+o)-nx*u;return [c.x+lx*k+lz*s,c.z-lx*s+lz*k];};
    const clear=(u,y,pw,ph)=>{for(const o of [.12,.5]){const [x,z]=at(u,o);for(const b of solids){if(b===c||Math.abs(b.y-y)>b.h/2+ph)continue;const dx=b.x-x,dz=b.z-z,bs=Math.sin(b.ry||0),bk=Math.cos(b.ry||0);if(Math.abs(dx*bk-dz*bs)<b.w/2+(nz?pw:.05)&&Math.abs(dx*bs+dz*bk)<b.d/2+(nx?pw:.05))return false;}}return true;};

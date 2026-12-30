@@ -1,9 +1,9 @@
 // Boxes and other fixed pieces of the city, kept ready block by block. Only blocks in front of the player are sent to the
 // graphics card, and small pieces only when they are near enough to be seen.
 import * as THREE from './vendor/three.module.js';
-import {FLAT,PIECES,pieceShape,pieceMaterial} from './facade.js?v=dhaka-27';
-import {TREES,treeShape,treeMaterial} from './trees.js?v=dhaka-27';
-import {midOf} from './city-layout.js?v=dhaka-27';
+import {FLAT,PIECES,pieceShape,pieceMaterial} from './facade.js?v=dhaka-28';
+import {TREES,treeShape,treeMaterial} from './trees.js?v=dhaka-28';
+import {midOf} from './city-layout.js?v=dhaka-28';
 const pose=new THREE.Object3D(),colors=new Map(),tone=c=>{if(!colors.has(c))colors.set(c,new THREE.Color(c));return colors.get(c);};
 const WHITE='#ffffff';
 /** Room for this many pieces at first; a bank takes more memory only when it has more to show. */

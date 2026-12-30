@@ -1,11 +1,11 @@
 // The city's stations: the metro's glass halls over the street, with stairs up from both pavements, and the old railway
 // station with its shell roofs, platforms and footbridge. Where one can stand is pure; the drawing is built when it is near.
 import * as THREE from './vendor/three.module.js';
-import {assemble,label,release} from './shapes.js?v=dhaka-27';
-import {GAPS,bn} from './city-layout.js?v=dhaka-27';
-import {TOP,HALL,RAIL_TOP,BRIDGE_Y} from './platforms.js?v=dhaka-27';
-import {STATIONS,METRO_X,DECK,hallAt} from './metro.js?v=dhaka-27';
-import {RAIL_X,STATION_BLOCK,STATION_Z} from './railway.js?v=dhaka-27';
+import {assemble,label,release} from './shapes.js?v=dhaka-28';
+import {GAPS,bn} from './city-layout.js?v=dhaka-28';
+import {TOP,HALL,RAIL_TOP,BRIDGE_Y} from './platforms.js?v=dhaka-28';
+import {STATIONS,METRO_X,DECK,hallAt} from './metro.js?v=dhaka-28';
+import {RAIL_X,STATION_BLOCK,STATION_Z} from './railway.js?v=dhaka-28';
 const INK='#24343c',STEELY='#aeb8ba',GLASS='#a9d3d6',LEAFY='#2f7f68',WARM='#fff0c8',PAVE='#d8d3c4';
 // --- Drawing ------------------------------------------------------------------
 const bench=(k,x,y,z,side)=>{for(let q=0;q<4;q++)k.soft(.09,.03,1.9,x+side*(-.17+q*.11),y+.45,z,'#a9713f',{r:.01});for(let q=0;q<3;q++)k.soft(.03,.09,1.9,x+side*.24,y+.6+q*.13,z,'#a9713f',{r:.01});for(const e of [-.75,.75]){k.pipe([[x-side*.2,y,z+e],[x-side*.17,y+.43,z+e],[x+side*.22,y+.43,z+e],[x+side*.27,y+.95,z+e]],.022,INK,{sides:6});k.tube([x+side*.2,y+.43,z+e],[x+side*.24,y,z+e],.022,INK,{sides:6});}};

@@ -1,8 +1,8 @@
 // Rooms behind the doors. Pure: walls, furniture, people and the spots where something can be done.
-import {fittings} from './furnish.js?v=dhaka-27';
-import {FOOT} from './decor.js?v=dhaka-27';
-import {makeVilla,villaFloor,storeyOf} from './villa.js?v=dhaka-27';
-import {seededRandom} from './city-layout.js?v=dhaka-27';
+import {fittings} from './furnish.js?v=dhaka-28';
+import {FOOT} from './decor.js?v=dhaka-28';
+import {makeVilla,villaFloor,storeyOf} from './villa.js?v=dhaka-28';
+import {seededRandom} from './city-layout.js?v=dhaka-28';
 export const ROOM_NAMES={shop:'দোকান',flat:'বাসা',tin:'টিনের ঘর',lobby:'অ্যাপার্টমেন্ট',hospital:'হাসপাতাল',thana:'থানা',mall:'শপিং মল',cinema:'সিনেমা হল',museum:'কেল্লার জাদুঘর',library:'পাঠাগার',terminal:'যাত্রী হল',cafe:'রেস্তোরাঁ',salon:'সেলুন',garment:'গার্মেন্টস কারখানা',office:'অফিস',cyber:'কম্পিউটারের দোকান',canteen:'ক্যান্টিন',classroom:'ক্লাসরুম',depot:'আড়ত',hall:'সভাকক্ষ',prayer:'মসজিদ',duplex:'দোতলা বাড়ি',villa2:'রাজকীয় ডুপ্লেক্স',villa3:'রাজকীয় ট্রিপ্লেক্স'};
 const pick=(l,r)=>l[Math.floor(r()*l.length)];
 /** Things to do. cost in taka, health gained, minutes that pass. */

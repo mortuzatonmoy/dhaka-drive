@@ -1,9 +1,9 @@
 // The player's own body: a leather jacket and dark glasses, a waist that bends, feet that roll, and a walk and a run drawn
 // from how people really move. The rules for speed and stride are pure; only `hero` builds meshes.
 import * as THREE from './vendor/three.module.js';
-import {textured} from './pbr.js?v=dhaka-27';
-import {manHead} from './face.js?v=dhaka-27';
-import {kit,personModel,tint} from './human.js?v=dhaka-27';
+import {textured} from './pbr.js?v=dhaka-28';
+import {manHead} from './face.js?v=dhaka-28';
+import {kit,personModel,tint} from './human.js?v=dhaka-28';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,RAD=Math.PI/180;
 export const WALK=2.2,RUN=6,SPRINT=8.4;
 /** Speed after dt: quick off the mark, then a longer pull up to full sprint; stopping takes a step or two. */

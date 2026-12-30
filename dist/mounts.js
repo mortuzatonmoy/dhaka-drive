@@ -1,8 +1,8 @@
 // To ride on the sand: a saddled horse that walks, trots and gallops, and a four-wheeled beach bike. The player sits on them himself.
 import * as THREE from './vendor/three.module.js';
-import {assemble,flowing,PAINT} from './shapes.js?v=dhaka-27';
-import {hero,heroAtSea} from './hero.js?v=dhaka-27';
-import {SHORE} from './outlands.js?v=dhaka-27';
+import {assemble,flowing,PAINT} from './shapes.js?v=dhaka-28';
+import {hero,heroAtSea} from './hero.js?v=dhaka-28';
+import {SHORE} from './outlands.js?v=dhaka-28';
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),DARK='#1d1712',HOOF='#2b2420',CLOTH='#b5232f',GOLD='#e0b040',LEATHER='#5a3320',CHROME='#c9cfce';
 /** Both of the player's outfits, seated. pose sets the limbs; only the one that suits the place is shown. */
 function riders(g,pose){const seat=new THREE.Group();g.add(seat);const list=[hero(),heroAtSea()].map((m,n)=>{pose(m);m.group.visible=n===0;seat.add(m.group);return m;});return {seat,list};}

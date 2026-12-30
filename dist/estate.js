@@ -1,9 +1,9 @@
 // The rich quarter: ten great houses with gardens in front, pools behind, and their front doors standing open.
 // Plots and ground are pure; the houses are drawn when the player comes near.
 import * as THREE from './vendor/three.module.js';
-import {assemble,label,release} from './shapes.js?v=dhaka-27';
-import {watery} from './surface.js?v=dhaka-27';
-import {PLOTS} from './plots.js?v=dhaka-27';
+import {assemble,label,release} from './shapes.js?v=dhaka-28';
+import {watery} from './surface.js?v=dhaka-28';
+import {PLOTS} from './plots.js?v=dhaka-28';
 const LEAF='#4f8a3f',DEEP='#3d6f35',GOLD='#d8ab4a',IRON='#22282b',STONE='#d9d2c0',WARM='#ffe9b8';
 const glassy='#33505c';
 const pot=(k,x,y,z,s=1,c='#b5653f')=>{k.tube([x,y,z],[x,y+.5*s,z],.2*s,c,{r2:.3*s,sides:14});k.hoop(x,y+.5*s,z,.3*s,.035*s,c,{turn:'z',rx:1.571,sides:14});};

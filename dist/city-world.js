@@ -1,32 +1,32 @@
 import * as THREE from './vendor/three.module.js';
-import {MASS,TIP,BRAKES,PICKUP,stopping,follow,spinFrom,friction,thrown,touching,exchange} from './crash.js?v=dhaka-27';
-import {falling,lay,upright} from './fall.js?v=dhaka-27';
-import {stride,stand,halt,cloak,sprawl,pace} from './human.js?v=dhaka-27';
-import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-27';
-import {dressStreet,waterBox} from './streetscape.js?v=dhaka-27';
-import {watery,contact} from './surface.js?v=dhaka-27';
-import {plant} from './trees.js?v=dhaka-27';
-import {balconies,washing} from './facade.js?v=dhaka-27';
-import {treeBanks,pieceBanks,BlockBank,inFront,moved} from './blocks.js?v=dhaka-27';
-import {Batches,inView,isFar} from './batch.js?v=dhaka-27';
-import {ROAD_CENTERS,GAPS,HOUSES,LANE,LANE_LINES,ZEBRA,STOP_LINE,onRoad,keepOff,roadAhead,isCircle,roadworkAt,specialAt,LOT,midOf,roadIndex,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=dhaka-27';
-import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-27';
-import {painted,weather} from './surface.js?v=dhaka-27';
-import {dressBlock,BLADES} from './details.js?v=dhaka-27';
-import {isShut} from './shutters.js?v=dhaka-27';
-import {gesture} from './gesture.js?v=dhaka-27';
-import {thingsAt} from './breakables.js?v=dhaka-27';
-import {drawSite,alleyOf,ALLEY_HALF} from './landmarks.js?v=dhaka-27';
-import {houseRoom} from './interiors.js?v=dhaka-27';
-import {PLOTS} from './plots.js?v=dhaka-27';
-import {metroGround} from './platforms.js?v=dhaka-27';
-import {RAIL_BLOCK,RAIL_X,mustWait} from './railway.js?v=dhaka-27';
-import {JETTIES} from './outlands.js?v=dhaka-27';
-import {sellerAt,sellerObstacle} from './streetlife.js?v=dhaka-27';
-import {zoneAt,BUILD} from './districts.js?v=dhaka-27';
-import {metroParts,isStation} from './metro.js?v=dhaka-27';
-import {signalState,mustStop,lowStreet} from './rules.js?v=dhaka-27';
-import {personModel,supercarModel,bicycleModel,rickshawModel,cngModel,carModel,busModel,motoModel,legunaModel,ambulanceModel} from './models.js?v=dhaka-27';
+import {MASS,TIP,BRAKES,PICKUP,stopping,follow,spinFrom,friction,thrown,touching,exchange} from './crash.js?v=dhaka-28';
+import {falling,lay,upright} from './fall.js?v=dhaka-28';
+import {stride,stand,halt,cloak,sprawl,pace} from './human.js?v=dhaka-28';
+import {MOVES,reel,reelStep,reelPose,guardPose,blowPose,calmPose,easeOff} from './brawl.js?v=dhaka-28';
+import {dressStreet,waterBox} from './streetscape.js?v=dhaka-28';
+import {watery,contact} from './surface.js?v=dhaka-28';
+import {plant} from './trees.js?v=dhaka-28';
+import {balconies,washing} from './facade.js?v=dhaka-28';
+import {treeBanks,pieceBanks,BlockBank,inFront,moved} from './blocks.js?v=dhaka-28';
+import {Batches,inView,isFar} from './batch.js?v=dhaka-28';
+import {ROAD_CENTERS,GAPS,HOUSES,LANE,LANE_LINES,ZEBRA,STOP_LINE,onRoad,keepOff,roadAhead,isCircle,roadworkAt,specialAt,LOT,midOf,roadIndex,ROAD_WIDTH,WORLD_MIN,WORLD_MAX,CITY_SPAN,visibleBlocks,blockIndex,seededRandom,makeActorPlan,actorPose,advanceActor,districtType} from './city-layout.js?v=dhaka-28';
+import {pointBlocked,toss,stepToss,tossPose} from './physics.js?v=dhaka-28';
+import {painted,weather} from './surface.js?v=dhaka-28';
+import {dressBlock,BLADES} from './details.js?v=dhaka-28';
+import {isShut} from './shutters.js?v=dhaka-28';
+import {gesture} from './gesture.js?v=dhaka-28';
+import {thingsAt} from './breakables.js?v=dhaka-28';
+import {drawSite,alleyOf,ALLEY_HALF} from './landmarks.js?v=dhaka-28';
+import {houseRoom} from './interiors.js?v=dhaka-28';
+import {PLOTS} from './plots.js?v=dhaka-28';
+import {metroGround} from './platforms.js?v=dhaka-28';
+import {RAIL_BLOCK,RAIL_X,mustWait} from './railway.js?v=dhaka-28';
+import {JETTIES} from './outlands.js?v=dhaka-28';
+import {sellerAt,sellerObstacle} from './streetlife.js?v=dhaka-28';
+import {zoneAt,BUILD} from './districts.js?v=dhaka-28';
+import {metroParts,isStation} from './metro.js?v=dhaka-28';
+import {signalState,mustStop,lowStreet} from './rules.js?v=dhaka-28';
+import {personModel,supercarModel,bicycleModel,rickshawModel,cngModel,carModel,busModel,motoModel,legunaModel,ambulanceModel} from './models.js?v=dhaka-28';
 const cube=new THREE.BoxGeometry(1,1,1),cylinder=new THREE.CylinderGeometry(1,1,1,8),leaf=new THREE.IcosahedronGeometry(1,1),plane=new THREE.PlaneGeometry(1,1);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const colored=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9}),built=painted(new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.92}));
@@ -45,6 +45,8 @@ const grounded=b=>{const lift=b.type==='buildings'&&!b.site?.262:b.site?.372:.35
 const wallColors=['#d7bea0','#b2c4b2','#c8a08b','#c6c2b1','#98b9bb','#c3ad93','#aab1bc','#dec8a6'];
 const LANE_ROOMS=['flat','tin','shop','flat','tin','salon'],DOOR={mid:3.86,old:4.32,posh:4.2,market:3.72,slum:4.62,industry:4.64},DOORS={flat:'#2f6b57',shop:'#c9762c',cafe:'#b5342f',salon:'#2f7fae',cyber:'#4a55b8',office:'#5b6f7a',garment:'#7a4f86',depot:'#8a6240',lobby:'#39505a',duplex:'#7a4a2f',tin:'#3b6a86'},FRONT={mid:4.45,old:4.95,posh:4.85,market:6.15,slum:5.2,industry:5.3},TALL={car:1.7,gt:1.3,storm:1.3,bus:2.9,cng:1.9,rickshaw:1.9,leguna:2,ambulance:2.3,person:.5};
 function signMaterial(text,i){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle=['#22675d','#aa483a','#345f79','#99773b'][i%4];ctx.fillRect(0,0,512,128);ctx.strokeStyle='#f1d79b';ctx.lineWidth=3;ctx.strokeRect(7,7,498,114);ctx.fillStyle='#fff4ca';ctx.font='bold 44px "Nirmala UI", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,65,480);const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:texture,roughness:1,emissive:'#ffffff',emissiveMap:texture,emissiveIntensity:0});}
+/** No crossing street within `room` of this place along a road. */
+function awayFromJunctions(along,room){for(const r of ROAD_CENTERS)if(Math.abs(r-along)<=room)return false;return true;}
 function bank(scene,geometry,capacity,material=colored,shadow=true){const m=new THREE.InstancedMesh(geometry,material,capacity);m.count=0;m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m);return m;}
 function fill(mesh,items){if(items.length>mesh.instanceMatrix.count)throw Error('City instance capacity exceeded');mesh.count=items.length;for(let i=0;i<items.length;i++){const p=items[i];transform.position.set(p.x,p.y,p.z);transform.rotation.set(p.rx||0,p.ry||0,p.rz||0);transform.scale.set(p.w,p.h,p.d);transform.updateMatrix();mesh.setMatrixAt(i,transform.matrix);if(p.c)mesh.setColorAt(i,color(p.c));}mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;}
 const YAW=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),body=a=>({x:a.pose.x,z:a.pose.z,yaw:a.pose.yaw,hx:WIDTH[a.kind],hz:HALF[a.kind],mass:MASS[a.kind],vx:a.crash?a.crash.vx:a.velocity?.x||0,vz:a.crash?a.crash.vz:a.velocity?.z||0});
@@ -258,6 +260,8 @@ export class CityWorld{
 
  /** Leaves in winter, petals in spring. */
  setSeason(s){for(const b of this.banks)if(b.kind==='litter')b.on=s.leaves>.3;else if(b.kind==='petals')b.on=s.petals>0;this.look(true);}
+ /** How far small things are drawn, as a share of the usual distance. */
+ setReach(k){for(const b of this.banks){b.full??=[b.near,b.from];b.near=b.full[0]*k;b.from=b.full[1]>0?b.full[1]*k:b.full[1];}this.look(true);}
  /** Send the blocks that can be seen from where the player looks. */
  look(force=false){if(!force&&!moved(this.lookedFrom,this.eye))return;if(!force&&!this.eye)return;this.lookedFrom=this.eye?{...this.eye}:null;const list=inFront(this.chunks,this.eye);for(const b of this.banks)b.show(list);}
  /** Lay out the pools of light again, leaving out lamps that have been knocked down. */
@@ -454,7 +458,7 @@ export class CityWorld{
   const v=actor.v??=actor.plan.speed*(person?1:this.jam),room=person?0:stopping(kind,v);let hard=false;const near=(o,front,side)=>{const dx=o.x-p.x,dz=o.z-p.z,ahead=dx*sin+dz*cos;return ahead>-2&&ahead<front&&Math.abs(dx*cos-dz*sin)<side;};
   const up=(focus.high||0)>4,over=up&&focus===car;let held=!up&&focus!==car&&(Math.hypot(focus.x-p.x,focus.z-p.z)<3.5||(!person&&near(focus,half+3.2+room,2)));held=held||actor.hold>this.time||!over&&person&&near(car,2,2);
   // The fastest this driver may go because of whoever is in front.
-  let cap=Infinity,must=Infinity;const wide=WIDTH[kind],behind=(o,hx,hz,speed,rest)=>{const dx=o.x-p.x,dz=o.z-p.z,d=dx*sin+dz*cos;if(d<=0||d>70)return;const turned=(o.yaw??p.yaw)-p.yaw,c=Math.abs(Math.cos(turned)),n=Math.abs(Math.sin(turned));if(Math.abs(dx*cos-dz*sin)<wide+hx*c+hz*n+.22){const gap=d-half-hz*c-hx*n;cap=Math.min(cap,follow(kind,gap,speed||0,rest));must=Math.min(must,Math.max(0,(speed||0)*.9+(gap-.3)/.4));}};
+  let cap=Infinity,must=Infinity;const wide=WIDTH[kind],behind=(o,hx,hz,speed,rest)=>{const dx=o.x-p.x,dz=o.z-p.z,d=dx*sin+dz*cos;if(d<=0||d>70||Math.abs(dx*cos-dz*sin)>wide+hx+hz+.3)return;const turned=(o.yaw??p.yaw)-p.yaw,c=Math.abs(Math.cos(turned)),n=Math.abs(Math.sin(turned));if(Math.abs(dx*cos-dz*sin)<wide+hx*c+hz*n+.22){const gap=d-half-hz*c-hx*n;cap=Math.min(cap,follow(kind,gap,speed||0,rest));must=Math.min(must,Math.max(0,(speed||0)*.9+(gap-.3)/.4));}};
   if(!person&&!over)behind(car,car.hx||1.03,car.hz||2.15,(car.speed||0)*Math.cos(car.yaw-p.yaw),2);
   // Buses pull in where people wait; rickshaws and CNGs stop for a raised hand.
   let dwelling=false;if(STOPPERS.has(kind)&&!actor.turn&&actor.plan.axis==='z'&&actor.plan.sign===1)for(const q of this.stops){
@@ -463,19 +467,21 @@ export class CityWorld{
    q.by=actor;held=dwelling=true;if(v<.2){if(!q.open){q.open=true;q.since=this.time;this.events.push({type:'stop',kind,x:p.x,z:p.z});}const e=WIDTH[kind]+.25;q.door={x:p.x+e,z:p.z+(kind==='bus'?half*.55:0)};actor.dwell=(actor.dwell||0)+dt;if(actor.dwell>(kind==='bus'?6.5:4)){actor.dwell=0;actor.served=q.key;q.open=false;q.by=null;this.stats.pickups=(this.stats.pickups||0)+1;}}break;}
   const vx=Math.sin(car.yaw)*car.speed,vz=Math.cos(car.yaw)*car.speed;
   if(!over&&(person||Math.cos(car.yaw-p.yaw)*(car.speed||0)<Math.abs(car.speed)*.7)&&Math.hypot(car.x+vx*.5-p.x,car.z+vz*.5-p.z)<3.6&&Math.abs(car.speed)>1)held=true;
-  if(!held)for(const b of this.blockers){if(!person&&!b.crossing){if(b.yaw===undefined)behind({x:b.x,z:b.z},b.hx||1,b.hz||1,0,2);else behind(b,b.hx||1,b.hz||2,(b.speed||0)*Math.cos(b.yaw-p.yaw),2);continue;}if(near(b,person?2:half+4.4+room,1.9)){held=true;break;}}
+  if(!held)for(const b of this.blockers){if(!person&&!b.crossing){if(b.yaw===undefined)behind(b,b.hx||1,b.hz||1,0,2);else behind(b,b.hx||1,b.hz||2,(b.speed||0)*Math.cos(b.yaw-p.yaw),2);continue;}if(near(b,person?2:half+4.4+room,1.9)){held=true;break;}}
   const bends=!person&&kind!=='bike',turning=actor.turn,signal=!turning&&(mustStop(actor.plan,half,this.time)||mustWait(actor.plan,half,this.time)||!person&&this.boxBusy(actor,0)),slowing=!turning&&!signal&&room>.4&&(mustStop(actor.plan,half+room,this.time)||mustWait(actor.plan,half+room,this.time)||!person&&this.boxBusy(actor,room));let queued=false;
   if(bends&&actor.home===undefined||bends&&actor.homeKind!==actor.plan){actor.home=actor.plan.home??=actor.plan.lane;actor.homeKind=actor.plan;}
   // Make way for sirens coming up from behind.
   if(bends&&!turning)for(const q of this.sirens){const dx=q.x-p.x,dz=q.z-p.z,back=dx*sin+dz*cos;if(back<0&&back>-34&&Math.abs(dx*cos-dz*sin)<7){actor.yield=this.time+1.8;break;}}
   const giving=actor.yield>this.time,small=['car','gt','storm','cng','leguna','ambulance'].includes(kind);
   const passing=this.time<=(actor.pass||0);if(!signal)for(const other of this.actors){if(other===actor||other.asleep||other.inside)continue;
+   // Most of the city is behind this one or well to the side: settle that before anything costly.
+   const fx=other.pose.x-p.x,fz=other.pose.z-p.z,fore=fx*sin+fz*cos;if(fore<=0||fore>70||Math.abs(fx*cos-fz*sin)>wide+9)continue;
    if(!person&&other.kind!=='person'){const same=Math.cos(other.pose.yaw-p.yaw)>.6;if(passing&&(!same||other.crash))continue;const u=other.velocity;behind(other.pose,WIDTH[other.kind],HALF[other.kind],u?u.x*sin+u.z*cos:0,kind==='bike'||kind==='rickshaw'?1:1.5);continue;}
    if(person&&other.kind==='person'&&(other.friend===actor||actor.friend===other||Math.cos(other.pose.yaw-p.yaw)<0)||passing&&(person||Math.abs(Math.cos(other.pose.yaw-p.yaw))<.7||other.crash))continue;const ox=other.pose.x-p.x,oz=other.pose.z-p.z,d=ox*sin+oz*cos,gap=person?other.kind==='person'?1.3:3.2:Math.max(HEAVY.has(kind)?5.5:3.2,half+HALF[other.kind]+1.1);if(d>0&&d<gap+room&&Math.abs(ox*cos-oz*sin)<(person&&other.kind==='person'?.5:1.2)){const away=other.velocity?Math.max(0,other.velocity.x*sin+other.velocity.z*cos):0;if(d<gap){queued=hard=true;break;}if(d<gap+room-stopping(kind,away))queued=true;}}
   // Waiting behind something that will not move: sound the horn, then go round it if the next lane is free.
   const pushing=actor.plan.speed*this.jam,slowed=!person&&cap<pushing*.7;actor.stuck=(held||queued||slowed)&&!signal&&!dwelling&&!(actor.hold>this.time)?(actor.stuck||0)+dt:0;
   if(bends&&actor.stuck>4&&v<1.2&&this.time>(actor.honked||0)){actor.honked=this.time+16+this.rng()*30;this.events.push({type:'honk',x:p.x,z:p.z,kind});this.honks++;}
-  if(bends&&!turning){const far=Math.min(...ROAD_CENTERS.map(r=>Math.abs(r-actor.plan.along)))>half+15;
+  if(bends&&!turning){const far=awayFromJunctions(actor.plan.along,half+15);
    if(giving&&actor.home<LANE[1]-.5){if(actor.goal===undefined||actor.goal===3.1)actor.goal=this.laneFree(actor,LANE[1])?LANE[1]:3.1;}
    else if((small||kind==='bus'||kind==='moto')&&actor.stuck>1.2&&far&&actor.goal===undefined){const other=LANE.filter(l=>Math.abs(l-actor.plan.lane)>1&&Math.abs(l-actor.plan.lane)<4).find(l=>this.laneFree(actor,l));if(other){actor.goal=other;actor.shift=this.time+7;this.stats.overtakes=(this.stats.overtakes||0)+1;}}
    else if(actor.goal!==undefined&&!giving&&this.time>actor.shift&&this.laneFree(actor,actor.home))actor.goal=actor.home;
@@ -505,7 +511,7 @@ export class CityWorld{
   for(const actor of this.actors){
    const share=actor.kind==='person'?people:wheels;if(actor.asleep){if(actor.tier<share-.02)this.spawn(actor,focus,true);else continue;}
    const range=Math.hypot(actor.pose.x-focus.x,actor.pose.z-focus.z),c=actor.crash;if(actor.tier>=share&&range>95&&!(actor.gawk&&actor.gawk.angry)){this.sleep(actor);continue;}
-   if(actor.dead&&range<155&&this.time-actor.dead<(range>45?25:70)){this.updateCrash(actor,dt);actor.group.updateMatrixWorld(true);continue;}if(actor.dead)this.spawn(actor,focus,true);
+   if(actor.dead&&range<155&&this.time-actor.dead<(range>45?25:70)){this.updateCrash(actor,dt);continue;}if(actor.dead)this.spawn(actor,focus,true);
    if(actor.friend&&(range>155||c&&c.age>14&&range>65)){this.restore(actor);actor.flee=actor.fight=actor.gawk=null;actor.hp=3;if(!calm(actor.friend))this.spawn(actor,focus,true);else this.beside(actor,dt);}
    else if(range>155||(c&&c.age>14&&range>65))this.spawn(actor,focus,true);
    else if(c&&actor.kind==='person'&&c.age>8){const p={...actor.pose};this.restore(actor);actor.hp=3;actor.flee={until:this.time+6,x:focus.x,z:focus.z};p.yaw=0;actor.pose=p;}
@@ -520,10 +526,9 @@ export class CityWorld{
    else if(actor.friend&&calm(actor.friend)&&(Math.hypot(actor.friend.pose.x-actor.pose.x,actor.friend.pose.z-actor.pose.z)<2.5||range>60))this.beside(actor,dt);
    else this.followLane(actor,dt,focus,car);
    const pose=actor.pose,kind=actor.kind,person=kind==='person',len=LENGTH[kind]||1.25;
-   actor.group.updateMatrixWorld(true);
    if(!(actor.crash?.fall&&actor.crash.age>1.5)&&!actor.inside)this.dynamic.push({x:pose.x,z:pose.z,hx:person?.24:Math.abs(Math.cos(pose.yaw))*WIDTH[kind]+Math.abs(Math.sin(pose.yaw))*len,hz:person?.24:Math.abs(Math.sin(pose.yaw))*WIDTH[kind]+Math.abs(Math.cos(pose.yaw))*len,kind,actor,velocity:actor.crash?{x:actor.crash.vx,z:actor.crash.vz}:(actor.velocity||{x:0,z:0})});
   }
-  for(const a of this.actors)a.seen=!a.asleep&&!a.inside&&inView(a.pose,this.eye,a.kind==='person'?125:158);{const [np,nv]=this.lite?[21,34]:[44,64];this.batches.draw(a=>a.seen,a=>!(a.crash&&a.crash.broken)&&isFar(a.pose,this.eye,a.kind==='person'?np:a.kind==='bus'?nv*1.25:nv),this.time);}
+  for(const a of this.actors){a.seen=!a.asleep&&!a.inside&&inView(a.pose,this.eye,a.kind==='person'?125:158);if(a.seen)a.group.updateMatrixWorld(true);}{const [np,nv]=this.lite?[21,34]:[44,64];this.batches.draw(a=>a.seen,a=>!(a.crash&&a.crash.broken)&&isFar(a.pose,this.eye,a.kind==='person'?np:a.kind==='bus'?nv*1.25:nv),this.time);}
   if(this.night>.02){const beams=[];for(const a of this.actors)if((HEAVY.has(a.kind)||a.kind==='cng'||a.kind==='moto')&&!a.crash){const d=HALF[a.kind]+3.6;beams.push({w:3.4,h:7,d:1,rx:-Math.PI/2,rz:0,x:a.pose.x+Math.sin(a.pose.yaw)*d,y:.15,z:a.pose.z+Math.cos(a.pose.yaw)*d,...(a.plan.axis==='x'?{w:7,h:3.4}:{})});}fill(this.beams,beams);}
   for(const [key,kind]of [['people','person'],['rickshaws','rickshaw'],['bikes','bike'],['cars','car'],['buses','bus'],['motos','moto'],['legunas','leguna']])this.stats[key]=this.actors.filter(a=>a.kind===kind).length;
  }

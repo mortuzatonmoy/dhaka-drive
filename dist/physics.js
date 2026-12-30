@@ -1,6 +1,6 @@
-import {MASS} from './crash.js?v=dhaka-27';
-import {insideWorld} from './outlands.js?v=dhaka-27';
-export {ROAD_CENTERS,roadAt} from './city-layout.js?v=dhaka-27';
+import {MASS} from './crash.js?v=dhaka-28';
+import {insideWorld} from './outlands.js?v=dhaka-28';
+export {ROAD_CENTERS,roadAt} from './city-layout.js?v=dhaka-28';
 export function freshCar(){return {x:-2.5,z:16,yaw:Math.PI,speed:0,steer:0};}
 function approach(value,target,step){return value<target?Math.min(value+step,target):Math.max(value-step,target);}
 const DEFAULT_SPEC={max:19,reverse:7,accel:9.5,brake:15,grip:.21,mass:1200,probe:[-1.12,0,1.12],radius:1};
@@ -8,6 +8,8 @@ function contact(car,obstacles,ignored,spec){const radius=spec.radius||1;const s
 export function collisionImpulse(speed,normal,kind,heading,otherVelocity={x:0,z:0},own=1200){const mass=MASS[kind]||1200,closing=Math.max(0,-((Math.sin(heading)*speed-otherVelocity.x)*normal.x+(Math.cos(heading)*speed-otherVelocity.z)*normal.z)),impulse=1.15*closing/(1/own+1/mass);return {speed:closing,impulse,mass,broken:kind==='bike'&&closing>=4,fallen:(kind==='person'&&closing>=2)||(kind==='bike'&&closing>=3)||(kind==='moto'&&closing>=4)||(kind==='rickshaw'&&closing>=8)};}
 export function advanceCar(input,controls,dt,obstacles=[],spec=DEFAULT_SPEC){
  let car={...input},hit=false;const contacts=[],ignored=new Set();dt=Math.max(0,Math.min(.1,dt));const steps=Math.max(1,Math.ceil(dt/.012)),h=dt/steps;
+ // Only what the car could possibly touch in this moment.
+ const reach=Math.max(...(spec.probe||DEFAULT_SPEC.probe).map(Math.abs))+(spec.radius||1)+(Math.abs(car.speed)+4)*dt+.5;obstacles=obstacles.filter(o=>Math.abs(o.x-car.x)<o.hx+reach&&Math.abs(o.z-car.z)<o.hz+reach);
  for(let i=0;i<steps;i++){
    // Handbrake while turning at speed: the tail steps out and the car slides instead of just stopping.
    const sliding=Boolean(spec.drift&&controls.brake&&car.speed>6&&(controls.left!==controls.right));

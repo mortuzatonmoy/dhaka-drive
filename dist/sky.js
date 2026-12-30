@@ -1,8 +1,8 @@
 // Day, night and rain.
 import * as THREE from './vendor/three.module.js';
-import {daylight,duskGlow} from './rules.js?v=dhaka-27';
-import {SEASONS,mistAt,goldAt} from './season.js?v=dhaka-27';
-import {weather} from './surface.js?v=dhaka-27';
+import {daylight,duskGlow} from './rules.js?v=dhaka-28';
+import {SEASONS,mistAt,goldAt} from './season.js?v=dhaka-28';
+import {weather} from './surface.js?v=dhaka-28';
 const C=c=>new THREE.Color(c),DAY=C('#bcd6de'),NIGHT=C('#141f38'),DUSK=C('#ee8a52'),HIGH=C('#2f7fc8'),HIGH_NIGHT=C('#060a18'),HIGH_DUSK=C('#4d4599'),RAIN=C('#7f9092'),SUN=C('#ffdab1'),MOON=C('#8fa9dc'),LOW=C('#ff9c5a'),WHITE=C('#ffffff'),ROSE=C('#ffb08a'),GOLD=C('#ffc26b'),MIST=C('#ffffff'),AIR=C('#e2f3f2'),WARM=C('#ffdcb4');
 const DOME=`varying vec3 vD;uniform vec3 uLow,uHigh,uCloud,uSun;uniform float uTime,uNight,uRain,uDusk,uRich;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}

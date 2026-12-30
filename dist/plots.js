@@ -1,5 +1,5 @@
 // Where the great houses of the rich quarter stand, and what is solid, wet or walkable on their land. Pure rules.
-import {ROAD_CENTERS,GAPS,midOf,SPECIAL} from './city-layout.js?v=dhaka-27';
+import {ROAD_CENTERS,GAPS,midOf,SPECIAL} from './city-layout.js?v=dhaka-28';
 const NAMES=['নন্দন কানন','রাজবাড়ি','শান্তিনীড়','মেঘমহল','চাঁদের হাট','গুলবাগ','জলসাঘর','সোনার তরী','আনন্দ ভবন','নীলকুঠি'];
 /** x,z: middle of the house; yaw: which way its front looks; front/back: how far the plot reaches from there. */
 export const PLOTS=(()=>{const out=[];for(const [key,site]of Object.entries(SPECIAL)){if(site!=='estate')continue;const [i,j]=key.split(':').map(Number),W=GAPS[i]-22,cx=midOf(i),cz=midOf(j),wide=W>50;for(const s of wide?[-1,1]:[1])for(const e of [-1,1]){const n=out.length;out.push({i,j,n,x:cx+(wide?s*W/4:-3.4),z:cz+e*15.2,yaw:s*Math.PI/2,front:wide?W/4-.5:W/2+2.8,back:wide?W/4-.2:W/2-4,style:n%3,floors:[2,3,2,3,2,3,2,2,3,2][n%10],tint:Math.floor(n/3),name:NAMES[n%10]});}}return out;})();
